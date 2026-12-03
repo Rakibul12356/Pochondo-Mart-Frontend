@@ -12,7 +12,7 @@ export function createPlaceholderArt(label, bg = '#eef2ff', fg = '#4338ca') {
     <rect x="255" y="155" width="90" height="90" rx="20" fill="${fg}" fill-opacity="0.18"/>
     <path d="M276 205l18-20 14 14 18-22 18 28h-68z" fill="${fg}" fill-opacity="0.75"/>
     <text x="300" y="330" text-anchor="middle" font-family="Inter, Arial, sans-serif" font-size="22" font-weight="600" fill="#1e293b">${safeLabel}</text>
-    <text x="300" y="362" text-anchor="middle" font-family="Inter, Arial, sans-serif" font-size="14" fill="#64748b">BanglaMart Verified Item</text>
+    <text x="300" y="362" text-anchor="middle" font-family="Inter, Arial, sans-serif" font-size="14" fill="#64748b">Pochondo Verified Item</text>
   </svg>`;
   return `data:image/svg+xml;utf8,${encodeURIComponent(svg)}`;
 }

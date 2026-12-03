@@ -55,7 +55,7 @@ export function CartProvider({ children }) {
           variant: chosenVariant,
           vendorId: product.vendorId,
           ownerType: product.ownerType,
-          vendorName: product.vendorName || 'BanglaMart Official',
+          vendorName: product.vendorName || 'Pochondo Official',
           categoryId: product.categoryId,
           categoryName: product.categoryName,
         },
@@ -106,7 +106,7 @@ export function CartProvider({ children }) {
       if (!map[key]) {
         map[key] = {
           sellerKey: key,
-          sellerName: item.vendorName || 'BanglaMart Official',
+          sellerName: item.vendorName || 'Pochondo Official',
           ownerType: item.ownerType,
           items: [],
           subtotal: 0,

@@ -37,7 +37,7 @@ export function CustomerRegisterPage() {
     setServerError('');
     try {
       await registerCustomer(values);
-      toast.success('Account created! Welcome to BanglaMart.');
+      toast.success('Account created! Welcome to Pochondo.');
       navigate('/customer', { replace: true });
     } catch (err) {
       setServerError(err.message || 'Registration failed');
@@ -145,7 +145,7 @@ export function VendorRegisterPage() {
     <div className="flex min-h-[calc(100vh-140px)] items-center justify-center py-10 px-4">
       <Card className="w-full max-w-2xl">
         <CardContent className="p-6 sm:p-8">
-          <h1 className="text-2xl font-bold text-slate-900">Apply to Sell on BanglaMart</h1>
+          <h1 className="text-2xl font-bold text-slate-900">Apply to Sell on Pochondo</h1>
           <p className="mt-1 text-sm text-slate-500">
             Submit your store details. An Admin reviews and approves vendor accounts before store publishing opens.
           </p>

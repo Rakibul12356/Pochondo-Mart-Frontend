@@ -8,6 +8,7 @@ import { Button } from '@/components/common/Button';
 import { Card, CardContent } from '@/components/common/Card';
 import { Checkbox } from '@/components/common/Inputs';
 import { FormError } from '@/components/forms/FormFields';
+import { BrandLogo } from '@/components/common/BrandLogo';
 import { useAuth } from '@/context/AuthContext';
 import { loginSchema } from '@/schemas/validationSchemas';
 import { ROLE_HOME_ROUTES } from '@/constants/roles';
@@ -66,7 +67,8 @@ export function LoginPage() {
         <Card className="lg:col-span-3">
           <CardContent className="p-6 sm:p-8">
             <div className="mb-6">
-              <h1 className="text-2xl font-bold text-slate-900">Sign in to BanglaMart</h1>
+              <BrandLogo imgClassName="h-10 w-auto mb-4" />
+              <h1 className="text-2xl font-bold text-slate-900">Sign in to Pochondo</h1>
               <p className="mt-1 text-sm text-slate-500">
                 Access your marketplace account or role dashboard.
               </p>
@@ -131,7 +133,7 @@ export function LoginPage() {
             </form>
 
             <div className="mt-6 border-t border-slate-100 pt-5 text-center text-xs text-slate-600">
-              New to BanglaMart?{' '}
+              New to Pochondo?{' '}
               <Link to="/register/customer" className="font-semibold text-indigo-600 hover:underline">
                 Register as Customer
               </Link>{' '}

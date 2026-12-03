@@ -97,7 +97,7 @@ export function HomePage() {
   const handleNewsletter = (e) => {
     e.preventDefault();
     if (!newsletterEmail.trim()) return;
-    toast.success(`Subscribed ${newsletterEmail} to weekly BanglaMart deals!`);
+    toast.success(`Subscribed ${newsletterEmail} to weekly Pochondo deals!`);
     setNewsletterEmail('');
   };
 
@@ -207,7 +207,7 @@ export function HomePage() {
         <section>
           <SectionHeader
             title="Featured Products"
-            subtitle="Handpicked items from BanglaMart Official and top vendors"
+            subtitle="Handpicked items from Pochondo Official and top vendors"
             to="/products"
           />
           <ProductGrid

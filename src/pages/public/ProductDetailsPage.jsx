@@ -239,7 +239,7 @@ function ProductDetailsPage({ params, navigate }) {
                       </Link>
                     ) : (
                       <p className="text-sm font-semibold text-slate-900">
-                        BanglaMart Official
+                        Pochondo Official
                       </p>
                     )}
                     <p className="mt-0.5 text-[11px] text-slate-500">

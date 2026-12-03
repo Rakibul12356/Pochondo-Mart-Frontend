@@ -15,6 +15,7 @@ import {
   X,
 } from 'lucide-react';
 import { MainContainer } from '@/components/common/MainContainer';
+import { BrandLogo } from '@/components/common/BrandLogo';
 import { Button } from '@/components/common/Button';
 import { useAuth } from '@/context/AuthContext';
 import { useCart } from '@/context/CartContext';
@@ -68,7 +69,7 @@ export function PublicNavbar() {
           </p>
           <div className="hidden sm:flex items-center gap-4 shrink-0">
             <Link to="/register/vendor" className="hover:text-white transition-colors">
-              Sell on BanglaMart
+              Sell on Pochondo
             </Link>
             <Link to="/faq" className="hover:text-white transition-colors">
               Help & FAQ
@@ -89,15 +90,8 @@ export function PublicNavbar() {
             <Menu className="h-5 w-5" />
           </button>
 
-          <Link to="/" className="flex items-center gap-2.5 shrink-0">
-            <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-indigo-600 text-white shadow-xs">
-              <Store className="h-5 w-5" />
-            </div>
-            <div>
-              <span className="text-lg font-extrabold tracking-tight text-slate-900">
-                Bangla<span className="text-indigo-600">Mart</span>
-              </span>
-            </div>
+          <Link to="/" className="flex items-center shrink-0">
+            <BrandLogo imgClassName="h-9 sm:h-10 w-auto" />
           </Link>
         </div>
 
@@ -212,7 +206,7 @@ export function PublicNavbar() {
           <div className="fixed inset-0 bg-slate-900/50" onClick={() => setMobileOpen(false)} />
           <div className="relative z-10 flex h-full w-80 max-w-[85vw] flex-col bg-white p-5 shadow-2xl overflow-y-auto">
             <div className="flex items-center justify-between pb-4 border-b border-slate-100">
-              <span className="text-base font-bold text-slate-900">BanglaMart Menu</span>
+              <span className="text-base font-bold text-slate-900">Pochondo Menu</span>
               <button
                 type="button"
                 onClick={() => setMobileOpen(false)}
@@ -311,14 +305,11 @@ export function PublicFooter() {
       <MainContainer className="py-12">
         <div className="grid gap-8 sm:grid-cols-2 lg:grid-cols-4">
           <div>
-            <div className="flex items-center gap-2">
-              <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-indigo-600 text-white">
-                <Store className="h-4 w-4" />
-              </div>
-              <span className="text-base font-bold text-slate-900">BanglaMart</span>
-            </div>
+            <Link to="/" className="inline-block">
+              <BrandLogo imgClassName="h-10 w-auto" />
+            </Link>
             <p className="mt-3 text-xs leading-relaxed text-slate-500">
-              Bangladesh’s trusted multi-vendor marketplace connecting verified local merchants and official platform essentials with nationwide delivery.
+              Shop Smart • Live Better. Bangladesh’s trusted multi-vendor marketplace connecting verified local merchants and official platform essentials with nationwide delivery.
             </p>
           </div>
 
@@ -359,7 +350,7 @@ export function PublicFooter() {
         </div>
 
         <div className="mt-10 flex flex-wrap items-center justify-between gap-4 border-t border-slate-100 pt-6 text-xs text-slate-500">
-          <p>© {new Date().getFullYear()} BanglaMart Marketplace. All rights reserved.</p>
+          <p>© {new Date().getFullYear()} Pochondo Marketplace. All rights reserved.</p>
           <p>Currency: Bangladeshi Taka (৳ BDT)</p>
         </div>
       </MainContainer>
@@ -410,11 +401,8 @@ export function CustomerNavbar({ unreadCount = 0 }) {
             {mobileMenu ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
           </button>
 
-          <Link to="/" className="flex items-center gap-2">
-            <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-indigo-600 text-white">
-              <Store className="h-4 w-4" />
-            </div>
-            <span className="text-base font-bold text-slate-900">BanglaMart</span>
+          <Link to="/" className="flex items-center shrink-0">
+            <BrandLogo imgClassName="h-8 sm:h-9 w-auto" />
           </Link>
         </div>
 

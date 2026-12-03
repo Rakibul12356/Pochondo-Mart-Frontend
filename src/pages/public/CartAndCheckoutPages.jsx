@@ -53,7 +53,7 @@ export function CartPage() {
         <EmptyState
           icon={ShoppingBag}
           title="Your cart is empty"
-          description="Browse BanglaMart products across electronics, fashion, groceries, and more."
+          description="Browse Pochondo products across electronics, fashion, groceries, and more."
           actionLabel="Start Shopping"
           onAction={() => navigate('/products')}
         />

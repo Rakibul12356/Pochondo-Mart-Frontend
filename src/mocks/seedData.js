@@ -367,14 +367,14 @@ export function createInitialSeedData() {
     ['Premium Cotton Eid Panjabi', 'FSH-2002', 'cat-2', 'Aarong Craft', 2650, 2190, 45, 'vnd-2', 'VENDOR', ['M', 'L', 'XL'], true, true, 4.7, 63],
     ['Rajshahi Pure Silk Festive Saree', 'FSH-2003', 'cat-2', 'Rajshahi Silk', 9500, 8200, 12, 'vnd-4', 'VENDOR', ['Emerald Green', 'Maroon'], true, false, 4.8, 25],
     ['Linen Casual Summer Kurti', 'FSH-2004', 'cat-2', 'Loom Studio', 1850, 1490, 38, 'vnd-2', 'VENDOR', ['S', 'M', 'L'], false, true, 4.5, 31],
-    ['Men Slim Fit Chino Trousers', 'FSH-2005', 'cat-2', 'BanglaMart Basics', 1650, null, 60, null, 'PLATFORM', ['Khaki 32', 'Navy 34'], false, false, 4.4, 22],
+    ['Men Slim Fit Chino Trousers', 'FSH-2005', 'cat-2', 'Pochondo Basics', 1650, null, 60, null, 'PLATFORM', ['Khaki 32', 'Navy 34'], false, false, 4.4, 22],
 
     // Groceries & Essentials (cat-3)
     ['Sylhet Sreemangal Orthodox Black Tea 500g', 'GRC-3001', 'cat-3', 'Sylhet Estate', 620, 540, 120, 'vnd-3', 'VENDOR', ['500g Tin', '500g Pouch'], true, true, 4.9, 88],
     ['Dinajpur Aged Kataribhog Rice 5kg', 'GRC-3002', 'cat-3', 'Agro Bangla', 780, 720, 85, 'vnd-3', 'VENDOR', ['5kg Pack'], true, true, 4.8, 74],
     ['Cold-Pressed Ghani Mustard Oil 2L', 'GRC-3003', 'cat-3', 'Pabna Pure', 690, 630, 54, 'vnd-3', 'VENDOR', ['2 Liter Bottle'], false, true, 4.7, 45],
     ['Bogura Premium Shahi Ghee 500g', 'GRC-3004', 'cat-3', 'Dairy Heritage', 920, 850, 0, 'vnd-3', 'VENDOR', ['500g Glass Jar'], false, false, 4.8, 39],
-    ['Organic Red Lentils (Deshi Moshur Dal) 2kg', 'GRC-3005', 'cat-3', 'BanglaMart Pantry', 340, 310, 110, null, 'PLATFORM', ['2kg Pack'], false, false, 4.6, 28],
+    ['Organic Red Lentils (Deshi Moshur Dal) 2kg', 'GRC-3005', 'cat-3', 'Pochondo Pantry', 340, 310, 110, null, 'PLATFORM', ['2kg Pack'], false, false, 4.6, 28],
 
     // Beauty & Cosmetics (cat-4)
     ['Himalayan Rose & Vitamin C Glow Serum', 'BTY-4001', 'cat-4', 'Botanica BD', 1450, 1150, 42, 'vnd-4', 'VENDOR', ['30ml Dropper'], true, true, 4.8, 56],
@@ -395,7 +395,7 @@ export function createInitialSeedData() {
     ['Anker PowerCore 20000mAh 30W PD Power Bank', 'GAD-6002', 'cat-6', 'Anker', 4500, 3950, 33, 'vnd-1', 'VENDOR', ['20000mAh Black'], true, true, 4.9, 77],
     ['Soundcore Liberty 4 NC Wireless Earbuds', 'GAD-6003', 'cat-6', 'Soundcore', 7200, 6400, 21, 'vnd-1', 'VENDOR', ['Velvet Black', 'Navy'], false, true, 4.8, 38],
     ['Baseus 65W GaN 3-Port Fast Charger', 'GAD-6004', 'cat-6', 'Baseus', 2950, 2550, 0, 'vnd-1', 'VENDOR', ['UK 3-Pin'], false, false, 4.7, 42],
-    ['BanglaMart Magnetic MagSafe Car Mount', 'GAD-6005', 'cat-6', 'BanglaMart Tech', 1250, 990, 44, null, 'PLATFORM', ['Matte Black'], false, false, 4.5, 16],
+    ['Pochondo Magnetic MagSafe Car Mount', 'GAD-6005', 'cat-6', 'Pochondo Tech', 1250, 990, 44, null, 'PLATFORM', ['Matte Black'], false, false, 4.5, 16],
 
     // Books & Stationery (cat-7)
     ['Humayun Ahmed Classic Collector Box (5 Books)', 'BKS-7001', 'cat-7', 'Anyaprokash', 1950, 1650, 26, 'vnd-2', 'VENDOR', ['Hardcover Box'], true, true, 4.9, 91],
@@ -454,7 +454,7 @@ export function createInitialSeedData() {
         rating,
         reviewCount,
         soldCount: 15 + ((idx * 17) % 140),
-        description: `${name} by ${brand}. Carefully sourced and quality checked for BanglaMart customers across Dhaka, Chattogram, Sylhet, Rajshahi, and Tangail with fast nationwide delivery.`,
+        description: `${name} by ${brand}. Carefully sourced and quality checked for Pochondo customers across Dhaka, Chattogram, Sylhet, Rajshahi, and Tangail with fast nationwide delivery.`,
         images: [art, art2],
         discountSchedule: discountPrice ? { startDate: daysAgo(15), endDate: new Date(NOW + 20 * 86400000).toISOString() } : null,
         createdAt: daysAgo(90 - (idx % 60)),
@@ -607,7 +607,7 @@ export function createInitialSeedData() {
         shippingCity: customer.city,
         ownerType: grp.ownerType,
         vendorId: grp.vendorId,
-        sellerName: isVendor ? vendor?.storeName || 'Vendor Store' : 'BanglaMart Official',
+        sellerName: isVendor ? vendor?.storeName || 'Vendor Store' : 'Pochondo Official',
         items: grp.items,
         subtotal: grp.subtotal,
         commissionAmount: grp.commissionAmount,
@@ -853,7 +853,7 @@ export function createInitialSeedData() {
       id: 'ntf-1',
       userId: 'usr-cust-1',
       title: 'Order ORD-1018 Shipped',
-      message: 'Your order is out for delivery with BanglaMart Express.',
+      message: 'Your order is out for delivery with Pochondo Express.',
       type: 'ORDER',
       isRead: false,
       createdAt: hoursAgo(4),
@@ -959,9 +959,9 @@ export function createInitialSeedData() {
   ];
 
   const settings = {
-    marketplaceName: 'BanglaMart',
-    tagline: 'Bangladesh’s Trusted Multi-Vendor Marketplace',
-    supportEmail: 'support@banglamart.com.bd',
+    marketplaceName: 'Pochondo',
+    tagline: 'Shop Smart • Live Better',
+    supportEmail: 'support@pochondo.com.bd',
     supportPhone: '+880 9612-004455',
     defaultHoldHours: 72,
     freeShippingThreshold: 5000,

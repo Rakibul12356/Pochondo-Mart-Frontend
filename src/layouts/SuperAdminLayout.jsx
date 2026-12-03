@@ -65,7 +65,7 @@ export function SuperAdminLayout() {
 
   return (
     <DashboardShell
-      brandTitle="BanglaMart"
+      brandTitle="Pochondo"
       roleLabel="Super Admin"
       navItems={SUPER_ADMIN_NAV}
       unreadCount={unreadCount}

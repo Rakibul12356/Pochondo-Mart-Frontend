@@ -55,7 +55,7 @@ export function AdminLayout() {
 
   return (
     <DashboardShell
-      brandTitle="BanglaMart"
+      brandTitle="Pochondo"
       roleLabel="Admin Control"
       navItems={visibleNav}
       notificationsPath="/admin/notifications"

@@ -88,7 +88,7 @@ export function ResetPasswordPage() {
         <CardContent className="p-6 sm:p-8">
           <h1 className="text-xl font-bold text-slate-900">Set New Password</h1>
           <p className="mt-1 text-xs text-slate-500">
-            Choose a strong password for your BanglaMart account.
+            Choose a strong password for your Pochondo account.
           </p>
           <form onSubmit={handleSubmit(onSubmit)} className="mt-5 space-y-4">
             <FormInput label="New Password" name="password" type="password" register={register} error={errors.password} required />

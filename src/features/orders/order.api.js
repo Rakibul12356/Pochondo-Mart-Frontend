@@ -243,7 +243,7 @@ export const orderApi = {
           shippingCity: shippingAddress.city,
           ownerType: grp.ownerType,
           vendorId: grp.vendorId,
-          sellerName: isVendor ? vendor?.storeName || 'Vendor Store' : 'BanglaMart Official',
+          sellerName: isVendor ? vendor?.storeName || 'Vendor Store' : 'Pochondo Official',
           items: grp.items,
           subtotal: grp.subtotal,
           commissionAmount: grp.commissionAmount,

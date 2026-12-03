@@ -23,7 +23,7 @@ export const productApi = {
         commissionRate: category?.commissionRate || 0,
         vendorName:
           p.ownerType === PRODUCT_OWNER_TYPE.PLATFORM
-            ? 'BanglaMart Official'
+            ? 'Pochondo Official'
             : vendor?.storeName || 'Vendor Store',
         effectivePrice: getEffectivePrice(p),
         discountPercentage: calculateDiscountPercentage(p.regularPrice, p.discountPrice),

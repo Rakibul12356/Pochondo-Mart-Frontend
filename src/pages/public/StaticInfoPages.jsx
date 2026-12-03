@@ -11,7 +11,7 @@ export function AboutPage() {
   return (
     <MainContainer className="py-10 space-y-8">
       <PageHeader
-        title="About BanglaMart"
+        title="About Pochondo"
         subtitle="Building a transparent, reliable multi-vendor marketplace for Bangladesh."
         breadcrumbs={[{ label: 'Home', to: '/' }, { label: 'About Us' }]}
       />
@@ -58,7 +58,7 @@ export function ContactPage() {
     <MainContainer className="py-10">
       <PageHeader
         title="Contact Us"
-        subtitle="Reach out to BanglaMart Marketplace Support"
+        subtitle="Reach out to Pochondo Marketplace Support"
         breadcrumbs={[{ label: 'Home', to: '/' }, { label: 'Contact Us' }]}
       />
       <div className="grid gap-6 lg:grid-cols-12">
@@ -103,7 +103,7 @@ export function ContactPage() {
             <h3 className="text-base font-bold text-slate-900">Bangladesh Headquarters</h3>
             <p>House 42, Road 11, Banani, Dhaka 1213</p>
             <p>Support Hotline: +880 9612-004455</p>
-            <p>Email: support@banglamart.com.bd</p>
+            <p>Email: support@pochondo.com.bd</p>
             <p>Hours: Saturday – Thursday, 9:00 AM – 8:00 PM BST</p>
           </CardContent>
         </Card>
@@ -115,7 +115,7 @@ export function ContactPage() {
 const FAQS = [
   {
     q: 'How does multi-vendor order splitting work?',
-    a: 'When your cart contains items from multiple sellers, BanglaMart creates one Parent Order for you and automatically splits fulfillment into separate Vendor Suborders so each store ships quickly.',
+    a: 'When your cart contains items from multiple sellers, Pochondo creates one Parent Order for you and automatically splits fulfillment into separate Vendor Suborders so each store ships quickly.',
   },
   {
     q: 'When can I cancel an order?',
@@ -127,7 +127,7 @@ const FAQS = [
   },
   {
     q: 'What payment methods are supported?',
-    a: 'BanglaMart supports Online Payment (demo gateway) and Cash on Delivery (COD) across Bangladesh.',
+    a: 'Pochondo supports Online Payment (demo gateway) and Cash on Delivery (COD) across Bangladesh.',
   },
 ];
 
@@ -184,7 +184,7 @@ export function LegalPage({ type = 'privacy' }) {
           {isPrivacy ? (
             <>
               <p>
-                BanglaMart respects your privacy. In this frontend architecture preview, all demo session and order records are persisted locally in your browser via <code>localStorage</code>.
+                Pochondo respects your privacy. In this frontend architecture preview, all demo session and order records are persisted locally in your browser via <code>localStorage</code>.
               </p>
               <p>
                 Customer delivery addresses, phone numbers, and order histories are shared only with the respective fulfilling vendors for order dispatch and with marketplace administrators for support resolution.
@@ -193,7 +193,7 @@ export function LegalPage({ type = 'privacy' }) {
           ) : (
             <>
               <p>
-                By placing an order or registering a vendor store on BanglaMart, you agree to abide by marketplace fulfillment SLAs, honest product descriptions, and transparent category commission schedules.
+                By placing an order or registering a vendor store on Pochondo, you agree to abide by marketplace fulfillment SLAs, honest product descriptions, and transparent category commission schedules.
               </p>
               <p>
                 Category commission rates are locked as order snapshots at the time of checkout. Vendor payouts are subject to a 72-hour post-delivery hold period.
