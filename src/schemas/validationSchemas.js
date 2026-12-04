@@ -109,14 +109,14 @@ export const productSchema = z
 export const subcategoryItemSchema = z.object({
   id: z.string().optional(),
   name: z.string().min(2, 'Subcategory name is required'),
-  otherName: z.string().min(1, 'Other name is required'),
+  otherName: z.string().optional().default(''),
   description: z.string().optional().default(''),
   isActive: z.boolean().default(true),
 });
 
 export const categorySchema = z.object({
   name: z.string().min(2, 'Category name is required'),
-  otherName: z.string().min(1, 'Other name is required'),
+  otherName: z.string().optional().default(''),
   description: z.string().min(5, 'Description is required'),
   commissionRate: z.coerce.number().min(0, 'Min 0%').max(50, 'Max 50%'),
   isCommissionActive: z.boolean().default(true),
@@ -162,4 +162,14 @@ export const adminAccountSchema = z.object({
   department: z.string().min(2, 'Department is required'),
   isActive: z.boolean().default(true),
   permissions: z.array(z.string()),
+});
+
+export const heroSlideSchema = z.object({
+  badge: z.string().min(2, 'Badge is required'),
+  title: z.string().min(4, 'Title is required'),
+  subtitle: z.string().min(10, 'Subtitle must be at least 10 characters'),
+  ctaLabel: z.string().min(2, 'CTA label is required'),
+  ctaLink: z.string().min(1, 'CTA link is required'),
+  sortOrder: z.coerce.number().int().min(0).optional(),
+  isActive: z.boolean().default(true),
 });

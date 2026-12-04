@@ -63,6 +63,7 @@ import { VendorReviewsPage, VendorStoreSettingsPage } from '@/pages/vendor/Vendo
 
 // Admin Pages
 import { AdminOverviewPage } from '@/pages/admin/AdminOverviewPage';
+import { HeroSlidesPage } from '@/pages/admin/HeroSlidesPage';
 import { AdminCustomersPage } from '@/pages/admin/AdminCustomersPage';
 import { AdminVendorDetailPage, AdminVendorsPage } from '@/pages/admin/AdminVendorsPages';
 import {
@@ -289,6 +290,14 @@ export const router = createBrowserRouter([
         ),
       },
       { path: 'notifications', element: <NotificationsPage roleTitle="Admin Notifications" /> },
+      {
+        path: 'hero-slides',
+        element: (
+          <PermissionRoute permission={PERMISSIONS.SETTINGS_MANAGE}>
+            <HeroSlidesPage />
+          </PermissionRoute>
+        ),
+      },
       { path: 'profile', element: <ProfileSettingsPage /> },
       {
         path: 'settings',
@@ -330,6 +339,7 @@ export const router = createBrowserRouter([
       { path: 'coupons', element: <SuperAdminCouponsPage /> },
       { path: 'reviews', element: <AdminReviewsPage /> },
       { path: 'audit-logs', element: <SuperAdminAuditLogsPage /> },
+      { path: 'hero-slides', element: <HeroSlidesPage /> },
       { path: 'website-settings', element: <PlatformSettingsPage mode="website" /> },
       { path: 'system-settings', element: <PlatformSettingsPage mode="system" /> },
       { path: 'profile', element: <ProfileSettingsPage /> },

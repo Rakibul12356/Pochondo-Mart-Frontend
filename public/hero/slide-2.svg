@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="640" viewBox="0 0 1600 640" fill="none">
+  <defs>
+    <linearGradient id="a" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#082f49"/>
+      <stop offset="100%" stop-color="#155e75"/>
+    </linearGradient>
+  </defs>
+  <rect width="1600" height="640" fill="url(#a)"/>
+  <circle cx="1320" cy="200" r="170" fill="#22d3ee" fill-opacity="0.18"/>
+  <circle cx="1480" cy="460" r="130" fill="#ffffff" fill-opacity="0.05"/>
+  <rect x="1140" y="200" width="280" height="280" rx="40" fill="#ffffff" fill-opacity="0.1"/>
+  <rect x="1200" y="250" width="160" height="200" rx="28" fill="#0891b2" fill-opacity="0.55"/>
+  <circle cx="1280" cy="320" r="34" fill="#e0f2fe" fill-opacity="0.8"/>
+  <text x="1160" y="170" fill="#a5f3fc" font-family="Arial, sans-serif" font-size="26" font-weight="700">FLASH SALE</text>
+  <text x="1160" y="520" fill="#ffffff" font-family="Arial, sans-serif" font-size="44" font-weight="800">Gadgets -20%</text>
+</svg>

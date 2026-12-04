@@ -241,7 +241,7 @@ export const ProductFormPage = ({
                 placeholder="Select category"
                 options={categories.map((c) => ({
                   value: c.id,
-                  label: `${c.name}${c.otherName ? ` / ${c.otherName}` : ''} (${c.commissionRate}% commission)`,
+                  label: `${c.name} (${c.commissionRate}% commission)`,
                 }))}
               />
               <FormSelect
@@ -253,7 +253,7 @@ export const ProductFormPage = ({
                 placeholder={selectedCatId ? 'Select subcategory' : 'Select category first'}
                 options={subcategoryOptions.map((s) => ({
                   value: s.id,
-                  label: `${s.name}${s.otherName ? ` / ${s.otherName}` : ''}`,
+                  label: s.name,
                 }))}
               />
             </div>
@@ -261,8 +261,7 @@ export const ProductFormPage = ({
             <FormInput label="Brand" name="brand" register={register} error={errors.brand} required />
 
             {selectedCat && mode === 'vendor' ? <div className="rounded-lg border border-indigo-200 bg-indigo-50/70 px-3.5 py-2 text-xs text-indigo-800">
-                Category commission rate for <strong>{selectedCat.name}</strong>
-                {selectedCat.otherName ? ` (${selectedCat.otherName})` : ''}:{' '}
+                Category commission rate for <strong>{selectedCat.name}</strong>:{' '}
                 <strong>{selectedCat.commissionRate}%</strong>
                 {selectedSubId ? ` · Sub: ${subcategoryOptions.find((s) => s.id === selectedSubId)?.name || ''}` : ''}
                 {' '}(applied to discounted amount on future orders).
@@ -495,7 +494,7 @@ export const VendorCategoriesPage = () => {
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         {isLoading ? null : categories.map(c => <Card key={c.id}>
                 <CardHeader>
-                  <CardTitle subtitle={`${c.otherName || 'Category'} · ${c.productCount} items`}>{c.name}</CardTitle>
+                  <CardTitle subtitle={`${c.productCount} items`}>{c.name}</CardTitle>
                 </CardHeader>
                 <CardContent className="space-y-2 text-xs">
                   <p className="text-slate-600">{c.description}</p>
@@ -503,7 +502,7 @@ export const VendorCategoriesPage = () => {
                     <p className="font-medium text-slate-700">Subcategories</p>
                     {(c.subcategories || []).map((s) => (
                       <p key={s.id} className="text-slate-500">
-                        {s.name}{s.otherName ? ` / ${s.otherName}` : ''}
+                        {s.name}
                       </p>
                     ))}
                   </div>

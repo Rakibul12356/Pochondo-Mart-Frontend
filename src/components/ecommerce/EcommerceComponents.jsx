@@ -230,9 +230,6 @@ export const CategoryCard = ({
         <h3 className="mt-3 text-sm font-semibold text-slate-900 group-hover:text-indigo-600 transition-colors">
           {category.name}
         </h3>
-        {category.otherName ? (
-          <p className="mt-0.5 text-xs font-medium text-indigo-600/80">{category.otherName}</p>
-        ) : null}
         <p className="mt-1 line-clamp-2 text-xs text-slate-500">{category.description}</p>
         {(category.subcategories || []).length ? (
           <p className="mt-2 text-[11px] text-slate-400">

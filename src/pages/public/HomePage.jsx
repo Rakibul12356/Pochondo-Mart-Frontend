@@ -1,12 +1,13 @@
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
-import { ArrowRight, CheckCircle2, ShieldCheck, Sparkles, Truck, Wallet } from 'lucide-react';
+import { ArrowRight, CheckCircle2 } from 'lucide-react';
 import toast from 'react-hot-toast';
 import { MainContainer } from '@/components/common/MainContainer';
 import { Button } from '@/components/common/Button';
 import { Modal } from '@/components/common/Modal';
 import { CategoryCard, PriceDisplay, ProductGrid, RatingStars, StockStatus, VendorCard } from '@/components/ecommerce/EcommerceComponents';
+import { HeroOfferSlider } from '@/components/ecommerce/HeroOfferSlider';
 import { productApi } from '@/features/products/product.api';
 import { categoryApi } from '@/features/categories/category.api';
 import { vendorApi } from '@/features/vendors/vendor.api';
@@ -94,95 +95,13 @@ export const HomePage = () => {
     setNewsletterEmail('');
   };
   return <div>
-      {/* Hero Banner */}
-      <section className="border-b border-slate-200 bg-white py-10 sm:py-14">
-        <MainContainer>
-          <div className="grid items-center gap-8 lg:grid-cols-12">
-            <div className="lg:col-span-7 space-y-5">
-              <span className="inline-flex items-center gap-1.5 rounded-full border border-indigo-200 bg-indigo-50 px-3 py-1 text-xs font-semibold text-indigo-700">
-                <Sparkles className="h-3.5 w-3.5" />
-                Verified Multi-Vendor Marketplace • Bangladesh
-              </span>
-              <h1 className="text-3xl font-extrabold tracking-tight text-slate-900 sm:text-4xl lg:text-[42px] lg:leading-[1.15]">
-                Everything you need, sourced from trusted local stores.
-              </h1>
-              <p className="max-w-xl text-sm leading-relaxed text-slate-600 sm:text-base">
-                Shop electronics, Tangail handloom, Sylhet estate tea, and daily essentials in a single checkout with transparent multi-vendor delivery and buyer protection.
-              </p>
-              <div className="flex flex-wrap items-center gap-3">
-                <Link to="/products">
-                  <Button size="lg" rightIcon={ArrowRight}>
-                    Explore Marketplace
-                  </Button>
-                </Link>
-                <Link to="/register/vendor">
-                  <Button variant="outline" size="lg">
-                    Become a Vendor
-                  </Button>
-                </Link>
-              </div>
-              <div className="grid grid-cols-3 gap-4 pt-4 border-t border-slate-100 max-w-lg">
-                <div>
-                  <p className="text-lg font-bold text-slate-900">40+</p>
-                  <p className="text-xs text-slate-500">Curated Products</p>
-                </div>
-                <div>
-                  <p className="text-lg font-bold text-slate-900">{vendors.length}</p>
-                  <p className="text-xs text-slate-500">Verified Stores</p>
-                </div>
-                <div>
-                  <p className="text-lg font-bold text-slate-900">৳5,000+</p>
-                  <p className="text-xs text-slate-500">Free Shipping</p>
-                </div>
-              </div>
-            </div>
-
-            <div className="lg:col-span-5">
-              <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-1">
-                <div className="rounded-2xl border border-slate-200 bg-slate-50 p-5">
-                  <div className="flex items-center gap-3">
-                    <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-indigo-600 text-white">
-                      <Truck className="h-5 w-5" />
-                    </div>
-                    <div>
-                      <h3 className="text-sm font-semibold text-slate-900">Nationwide Dispatch</h3>
-                      <p className="text-xs text-slate-500">Dhaka, Chattogram, Tangail, Rajshahi, Sylhet</p>
-                    </div>
-                  </div>
-                </div>
-                <div className="rounded-2xl border border-slate-200 bg-slate-50 p-5">
-                  <div className="flex items-center gap-3">
-                    <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-emerald-600 text-white">
-                      <ShieldCheck className="h-5 w-5" />
-                    </div>
-                    <div>
-                      <h3 className="text-sm font-semibold text-slate-900">72-Hour Escrow Protection</h3>
-                      <p className="text-xs text-slate-500">Vendor payouts held safely for 3 days after delivery</p>
-                    </div>
-                  </div>
-                </div>
-                <div className="rounded-2xl border border-slate-200 bg-slate-50 p-5">
-                  <div className="flex items-center gap-3">
-                    <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-amber-500 text-white">
-                      <Wallet className="h-5 w-5" />
-                    </div>
-                    <div>
-                      <h3 className="text-sm font-semibold text-slate-900">Online & Cash on Delivery</h3>
-                      <p className="text-xs text-slate-500">Flexible BDT checkout across all stores</p>
-                    </div>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
-        </MainContainer>
-      </section>
+      <HeroOfferSlider />
 
       <MainContainer className="space-y-14 py-12">
         {/* Featured Categories */}
         <section>
-          <SectionHeader title="Featured Categories" subtitle="Explore products across 8 curated marketplace departments" to="/products" linkLabel="Browse all" />
-          <div className="grid grid-cols-2 gap-3 sm:grid-cols-4 lg:grid-cols-8">
+          <SectionHeader title="Featured Categories" subtitle="Explore products across 20 curated marketplace departments" to="/products" linkLabel="Browse all" />
+          <div className="grid grid-cols-2 gap-3 sm:grid-cols-4 lg:grid-cols-5">
             {categories.map(cat => <CategoryCard key={cat.id} category={cat} />)}
           </div>
         </section>

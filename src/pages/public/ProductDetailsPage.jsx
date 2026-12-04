@@ -117,12 +117,10 @@ const ProductDetailsPage = ({
             <div className="flex flex-wrap items-center gap-2">
               <Badge variant="primary">
                 {product.categoryName}
-                {product.categoryOtherName ? ` / ${product.categoryOtherName}` : ''}
               </Badge>
               {product.subcategoryName ? (
                 <Badge variant="neutral">
                   {product.subcategoryName}
-                  {product.subcategoryOtherName ? ` / ${product.subcategoryOtherName}` : ''}
                 </Badge>
               ) : null}
               <Badge variant="neutral">SKU: {product.sku}</Badge>

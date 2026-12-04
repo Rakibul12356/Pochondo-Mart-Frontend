@@ -1,5 +1,5 @@
 import { useQuery } from '@tanstack/react-query';
-import { Banknote, BarChart3, Bell, CreditCard, FileWarning, FolderTree, LayoutDashboard, Package, Percent, PlusCircle, Settings, ShoppingBag, Star, Store, User, Users } from 'lucide-react';
+import { Banknote, BarChart3, Bell, CreditCard, FileWarning, FolderTree, Image, LayoutDashboard, Package, Percent, PlusCircle, Settings, ShoppingBag, Star, Store, User, Users } from 'lucide-react';
 import { DashboardShell } from '@/components/dashboard/DashboardShell';
 import { useAuth } from '@/context/AuthContext';
 import { notificationApi } from '@/features/notifications/notification.api';
@@ -73,6 +73,11 @@ const ADMIN_NAV = [{
   to: '/admin/notifications',
   label: 'Notifications',
   icon: Bell
+}, {
+  to: '/admin/hero-slides',
+  label: 'Offer Slider',
+  icon: Image,
+  perm: PERMISSIONS.SETTINGS_MANAGE
 }, {
   to: '/admin/profile',
   label: 'Profile',

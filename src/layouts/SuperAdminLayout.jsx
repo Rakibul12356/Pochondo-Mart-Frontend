@@ -1,5 +1,5 @@
 import { useQuery } from '@tanstack/react-query';
-import { Activity, ArrowLeftRight, Banknote, BarChart3, Cog, CreditCard, FileWarning, FolderTree, Globe, Landmark, LayoutDashboard, Package, Percent, ShieldCheck, ShoppingBag, Star, Store, Ticket, User, UserCog, Users, Wallet } from 'lucide-react';
+import { Activity, ArrowLeftRight, Banknote, BarChart3, Cog, CreditCard, FileWarning, FolderTree, Globe, Image, Landmark, LayoutDashboard, Package, Percent, ShieldCheck, ShoppingBag, Star, Store, Ticket, User, UserCog, Users, Wallet } from 'lucide-react';
 import { DashboardShell } from '@/components/dashboard/DashboardShell';
 import { useAuth } from '@/context/AuthContext';
 import { notificationApi } from '@/features/notifications/notification.api';
@@ -81,6 +81,10 @@ const SUPER_ADMIN_NAV = [{
   to: '/super-admin/audit-logs',
   label: 'Audit Logs',
   icon: Activity
+}, {
+  to: '/super-admin/hero-slides',
+  label: 'Offer Slider',
+  icon: Image
 }, {
   to: '/super-admin/website-settings',
   label: 'Website Settings',

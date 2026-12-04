@@ -312,7 +312,7 @@ export const AdminCategoriesPage = () => {
         <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
           <div className="grid gap-4 sm:grid-cols-2">
             <FormInput label="Category Name" name="name" register={register} error={errors.name} required />
-            <FormInput label="Other Name" name="otherName" register={register} error={errors.otherName} required placeholder="e.g. ইলেকট্রনিক্স" />
+            <FormInput label="Other Name (Optional)" name="otherName" register={register} error={errors.otherName} placeholder="e.g. Tech & Audio" />
           </div>
           <FormTextarea label="Description" name="description" register={register} error={errors.description} required />
           <FormInput label="Commission Rate (%)" name="commissionRate" type="number" register={register} error={errors.commissionRate} required />
@@ -361,12 +361,12 @@ export const AdminCategoriesPage = () => {
                       />
                     </div>
                     <div>
-                      <label className="mb-1 block text-xs font-medium text-slate-700">Other Name</label>
+                      <label className="mb-1 block text-xs font-medium text-slate-700">Other Name (Optional)</label>
                       <input
                         value={sub.otherName}
                         onChange={(e) => updateSub(index, 'otherName', e.target.value)}
                         className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm"
-                        placeholder="অন্য নাম"
+                        placeholder="Alternate label"
                       />
                     </div>
                   </div>

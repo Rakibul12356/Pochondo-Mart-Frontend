@@ -22,7 +22,18 @@ import { queryKeys } from "@/api/queryKeys";
 import { ROLE_HOME_ROUTES } from "@/constants/roles";
 import { confirmAction } from "@/utils/swal";
 import { cn } from "@/utils/cn";
+
 const DRAWER_MS = 280;
+
+const OFFER_RAIL_ITEMS = [
+  "Free shipping over ৳5,000 nationwide",
+  "Flash deals on Electronics & Gadgets this week",
+  "Verified vendors across Dhaka, Chattogram, Tangail, Rajshahi & Sylhet",
+  "New arrivals: Tangail sarees, Sylhet tea & home essentials",
+  "COD available on selected products",
+  "Sell on Pochondo — grow your store with us",
+];
+
 export const PublicNavbar = () => {
   const [searchQuery, setSearchQuery] = useState("");
   const [mobileOpen, setMobileOpen] = useState(false);
@@ -151,9 +162,6 @@ export const PublicNavbar = () => {
                       className="block rounded-lg px-2 py-2 text-sm text-slate-600 hover:bg-slate-50"
                     >
                       <span className="font-medium text-slate-700">{c.name}</span>
-                      {c.otherName ? (
-                        <span className="mt-0.5 block text-[11px] text-slate-400">{c.otherName}</span>
-                      ) : null}
                     </Link>
                   ))}
                 </div>
@@ -231,28 +239,46 @@ export const PublicNavbar = () => {
   return (
     <>
       <header className="sticky top-0 z-40 border-b border-slate-200 bg-white/95 backdrop-blur-sm">
-        {/* Top utility bar */}
-        <div className="border-b border-slate-100 bg-slate-900 py-1.5 text-[11px] text-slate-200">
-          <MainContainer className="flex items-center justify-between gap-4">
-            <p className="truncate">
-              <span className="sm:hidden">Free shipping over ৳5,000</span>
-              <span className="hidden sm:inline">
-                Nationwide delivery across Dhaka, Chattogram, Tangail, Rajshahi
-                & Sylhet • Free shipping over ৳5,000
-              </span>
-            </p>
-            <div className="hidden sm:flex items-center gap-4 shrink-0">
+        {/* Full-width scrolling offer rail */}
+        <div className="w-full border-b border-slate-100 bg-slate-900 text-[11px] text-slate-200">
+          <div className="flex w-full items-center">
+            <div className="min-w-0 flex-1 overflow-hidden py-1.5">
+              <div className="offer-rail-track" aria-hidden="true">
+                {[0, 1].map((copy) => (
+                  <div key={copy} className="flex shrink-0 items-center">
+                    {OFFER_RAIL_ITEMS.map((offer) => (
+                      <span
+                        key={`${copy}-${offer}`}
+                        className="inline-flex items-center whitespace-nowrap px-6"
+                      >
+                        <span className="mr-6 text-indigo-300" aria-hidden="true">
+                          •
+                        </span>
+                        {offer}
+                      </span>
+                    ))}
+                  </div>
+                ))}
+              </div>
+              <p className="sr-only">
+                {OFFER_RAIL_ITEMS.join('. ')}
+              </p>
+            </div>
+            <div className="hidden sm:flex shrink-0 items-center gap-4 border-l border-slate-700/80 bg-slate-900 px-4 py-1.5">
               <Link
                 to="/register/vendor"
-                className="hover:text-white transition-colors"
+                className="whitespace-nowrap hover:text-white transition-colors"
               >
                 Sell on Pochondo
               </Link>
-              <Link to="/faq" className="hover:text-white transition-colors">
+              <Link
+                to="/faq"
+                className="whitespace-nowrap hover:text-white transition-colors"
+              >
                 Help & FAQ
               </Link>
             </div>
-          </MainContainer>
+          </div>
         </div>
 
         {/* Main header */}
@@ -382,11 +408,11 @@ export const PublicNavbar = () => {
             >
               All Products
             </NavLink>
-            {categories.slice(0, 8).map((cat) => (
+            {categories.map((cat) => (
               <NavLink
                 key={cat.id}
                 to={`/categories/${cat.id}`}
-                title={cat.otherName || cat.name}
+                title={cat.name}
                 className={({ isActive }) =>
                   cn(
                     "whitespace-nowrap hover:text-indigo-600",
@@ -395,9 +421,6 @@ export const PublicNavbar = () => {
                 }
               >
                 {cat.name}
-                {cat.otherName ? (
-                  <span className="ml-1 font-normal text-slate-400">/ {cat.otherName}</span>
-                ) : null}
               </NavLink>
             ))}
           </MainContainer>

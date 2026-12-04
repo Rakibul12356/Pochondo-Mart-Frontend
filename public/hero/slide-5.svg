@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="640" viewBox="0 0 1600 640" fill="none">
+  <defs>
+    <linearGradient id="a" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#1c1917"/>
+      <stop offset="100%" stop-color="#92400e"/>
+    </linearGradient>
+  </defs>
+  <rect width="1600" height="640" fill="url(#a)"/>
+  <circle cx="1320" cy="200" r="170" fill="#fbbf24" fill-opacity="0.18"/>
+  <rect x="1180" y="230" width="260" height="180" rx="28" fill="#ffffff" fill-opacity="0.08"/>
+  <circle cx="1260" cy="300" r="28" fill="#fde68a" fill-opacity="0.7"/>
+  <circle cx="1340" cy="300" r="28" fill="#fde68a" fill-opacity="0.55"/>
+  <circle cx="1420" cy="300" r="28" fill="#fde68a" fill-opacity="0.4"/>
+  <text x="1160" y="170" fill="#fde68a" font-family="Arial, sans-serif" font-size="26" font-weight="700">SELL WITH US</text>
+  <text x="1160" y="500" fill="#ffffff" font-family="Arial, sans-serif" font-size="42" font-weight="800">Become a Vendor</text>
+</svg>

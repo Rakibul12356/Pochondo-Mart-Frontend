@@ -54,6 +54,31 @@
   padding-right: 16px;
 }
 
+@keyframes offer-rail {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+.offer-rail-track {
+  display: flex;
+  width: max-content;
+  animation: offer-rail 35s linear infinite;
+}
+
+.offer-rail-track:hover {
+  animation-play-state: paused;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .offer-rail-track {
+    animation: none;
+  }
+}
+
 /* Custom subtle scrollbars */
 ::-webkit-scrollbar {
   width: 6px;

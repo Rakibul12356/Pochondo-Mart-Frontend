@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="640" viewBox="0 0 1600 640" fill="none">
+  <defs>
+    <linearGradient id="a" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#4c0519"/>
+      <stop offset="100%" stop-color="#9f1239"/>
+    </linearGradient>
+  </defs>
+  <rect width="1600" height="640" fill="url(#a)"/>
+  <circle cx="1300" cy="180" r="180" fill="#fb7185" fill-opacity="0.2"/>
+  <path d="M1180 470c40-120 90-180 140-180s100 60 140 180" fill="#fda4af" fill-opacity="0.35"/>
+  <path d="M1250 290c20-40 50-60 70-60s50 20 70 60c-20 10-45 16-70 16s-50-6-70-16z" fill="#ffe4e6" fill-opacity="0.7"/>
+  <text x="1160" y="170" fill="#fecdd3" font-family="Arial, sans-serif" font-size="26" font-weight="700">HERITAGE</text>
+  <text x="1160" y="520" fill="#ffffff" font-family="Arial, sans-serif" font-size="42" font-weight="800">Tangail Sarees</text>
+</svg>

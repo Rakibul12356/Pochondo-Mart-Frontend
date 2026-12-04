@@ -11,6 +11,10 @@ export const queryKeys = {
     all: ['categories'],
     detail: (id) => ['categories', 'detail', id],
   },
+  heroSlides: {
+    all: ['heroSlides'],
+    active: ['heroSlides', 'active'],
+  },
   vendors: {
     all: ['vendors'],
     list: (filters) => ['vendors', 'list', filters],

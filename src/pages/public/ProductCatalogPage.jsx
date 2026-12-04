@@ -97,11 +97,7 @@ export const ProductCatalogPage = ({
     : mode === 'search'
       ? `Search Results${search ? `: "${search}"` : ''}`
       : 'All Marketplace Products';
-  const subtitleBits = [
-    `${products.length} product(s)`,
-    activeCategory?.otherName || null,
-    activeSubcategory?.otherName || null,
-  ].filter(Boolean).join(' · ');
+  const subtitleBits = `${products.length} product(s)`;
   return <MainContainer className="py-8">
       <PageHeader title={title} subtitle={`${subtitleBits} available across verified stores`} breadcrumbs={[{
       label: 'Home',
@@ -153,7 +149,7 @@ export const ProductCatalogPage = ({
             }}>
                   <option value="">All Categories</option>
                   {categories.map(c => <option key={c.id} value={c.id}>
-                      {c.name}{c.otherName ? ` / ${c.otherName}` : ''} ({c.productCount})
+                      {c.name} ({c.productCount})
                     </option>)}
                 </Select>
               </div> : null}
@@ -176,7 +172,7 @@ export const ProductCatalogPage = ({
                   <option value="">All Subcategories</option>
                   {activeSubcategories.map((s) => (
                     <option key={s.id} value={s.id}>
-                      {s.name}{s.otherName ? ` / ${s.otherName}` : ''}
+                      {s.name}
                     </option>
                   ))}
                 </Select>
