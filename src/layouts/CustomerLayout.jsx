@@ -2,7 +2,6 @@ import { Outlet, Link, useLocation } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import { Heart, Home, Package, ShoppingBag, User } from 'lucide-react';
 import { CustomerNavbar } from '@/components/ecommerce/CustomerNavbar';
-import { MainContainer } from '@/components/common/MainContainer';
 import { useAuth } from '@/context/AuthContext';
 import { notificationApi } from '@/features/notifications/notification.api';
 import { queryKeys } from '@/api/queryKeys';
@@ -43,10 +42,8 @@ export const CustomerLayout = () => {
   }];
   return <div className="min-h-screen bg-slate-50 pb-16 sm:pb-0">
       <CustomerNavbar unreadCount={unreadCount} />
-      <main className="py-6 sm:py-8">
-        <MainContainer>
-          <Outlet />
-        </MainContainer>
+      <main className="w-full py-6 sm:py-8 px-4 sm:px-6">
+        <Outlet />
       </main>
 
       {/* Lightweight mobile bottom navigation for Customer */}

@@ -192,10 +192,8 @@ export const DashboardShell = ({
 
       <div className="flex min-w-0 flex-1 flex-col">
         <DashboardHeader onOpenMobileMenu={() => setMobileOpen(true)} collapsed={collapsed} onToggleCollapse={toggleCollapse} notificationsPath={notificationsPath} unreadCount={unreadCount} />
-        <main className="flex-1 p-4 sm:p-6">
-          <div className="max-w-container px-0">
-            <Outlet />
-          </div>
+        <main className="flex-1 w-full p-4 sm:p-6">
+          <Outlet />
         </main>
       </div>
     </div>;
