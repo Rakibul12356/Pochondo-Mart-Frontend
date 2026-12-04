@@ -16,10 +16,14 @@ export const productApi = {
     const vndMap = Object.fromEntries(db.vendors.map(v => [v.id, v]));
     let list = db.products.map(p => {
       const category = catMap[p.categoryId] || null;
+      const subcategory = (category?.subcategories || []).find(s => s.id === p.subcategoryId) || null;
       const vendor = p.vendorId ? vndMap[p.vendorId] || null : null;
       return {
         ...p,
         categoryName: category?.name || 'Uncategorized',
+        categoryOtherName: category?.otherName || '',
+        subcategoryName: subcategory?.name || '',
+        subcategoryOtherName: subcategory?.otherName || '',
         commissionRate: category?.commissionRate || 0,
         vendorName: p.ownerType === PRODUCT_OWNER_TYPE.PLATFORM ? 'Pochondo Official' : vendor?.storeName || 'Vendor Store',
         effectivePrice: getEffectivePrice(p),
@@ -31,6 +35,9 @@ export const productApi = {
     }
     if (filters.categoryId) {
       list = list.filter(p => p.categoryId === filters.categoryId);
+    }
+    if (filters.subcategoryId) {
+      list = list.filter(p => p.subcategoryId === filters.subcategoryId);
     }
     if (filters.vendorId) {
       list = list.filter(p => p.vendorId === filters.vendorId);
@@ -49,7 +56,16 @@ export const productApi = {
     }
     if (filters.search) {
       const q = filters.search.trim().toLowerCase();
-      list = list.filter(p => p.name.toLowerCase().includes(q) || p.brand.toLowerCase().includes(q) || p.sku.toLowerCase().includes(q) || p.categoryName.toLowerCase().includes(q) || p.vendorName.toLowerCase().includes(q));
+      list = list.filter(p =>
+        p.name.toLowerCase().includes(q) ||
+        p.brand.toLowerCase().includes(q) ||
+        p.sku.toLowerCase().includes(q) ||
+        p.categoryName.toLowerCase().includes(q) ||
+        (p.categoryOtherName || '').toLowerCase().includes(q) ||
+        (p.subcategoryName || '').toLowerCase().includes(q) ||
+        (p.subcategoryOtherName || '').toLowerCase().includes(q) ||
+        p.vendorName.toLowerCase().includes(q)
+      );
     }
     if (filters.minPrice !== undefined && filters.minPrice !== '') {
       list = list.filter(p => p.effectivePrice >= Number(filters.minPrice));
@@ -99,6 +115,7 @@ export const productApi = {
       slug: `${slugify(payload.sku)}-${slugify(payload.name)}`,
       sku: payload.sku,
       categoryId: payload.categoryId,
+      subcategoryId: payload.subcategoryId || null,
       brand: payload.brand,
       regularPrice,
       discountPrice,

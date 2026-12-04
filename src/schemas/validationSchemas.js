@@ -77,6 +77,7 @@ export const productSchema = z
     name: z.string().min(3, 'Product name must be at least 3 characters'),
     sku: z.string().min(3, 'SKU is required'),
     categoryId: z.string().min(1, 'Select a category'),
+    subcategoryId: z.string().min(1, 'Select a subcategory'),
     brand: z.string().min(1, 'Brand name is required'),
     regularPrice: z.coerce.number().positive('Regular price must be greater than 0'),
     discountPrice: z.union([
@@ -105,12 +106,22 @@ export const productSchema = z
     }
   );
 
+export const subcategoryItemSchema = z.object({
+  id: z.string().optional(),
+  name: z.string().min(2, 'Subcategory name is required'),
+  otherName: z.string().min(1, 'Other name is required'),
+  description: z.string().optional().default(''),
+  isActive: z.boolean().default(true),
+});
+
 export const categorySchema = z.object({
   name: z.string().min(2, 'Category name is required'),
+  otherName: z.string().min(1, 'Other name is required'),
   description: z.string().min(5, 'Description is required'),
   commissionRate: z.coerce.number().min(0, 'Min 0%').max(50, 'Max 50%'),
   isCommissionActive: z.boolean().default(true),
   isFeatured: z.boolean().default(true),
+  subcategories: z.array(subcategoryItemSchema).min(1, 'Add at least one subcategory'),
 });
 
 export const checkoutSchema = z.object({

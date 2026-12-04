@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useForm } from 'react-hook-form';
@@ -146,6 +146,7 @@ export const ProductFormPage = ({
     register,
     handleSubmit,
     watch,
+    setValue,
     formState: {
       errors,
       isSubmitting
@@ -156,6 +157,7 @@ export const ProductFormPage = ({
       name: existingProduct.name,
       sku: existingProduct.sku,
       categoryId: existingProduct.categoryId,
+      subcategoryId: existingProduct.subcategoryId || '',
       brand: existingProduct.brand,
       regularPrice: existingProduct.regularPrice,
       discountPrice: existingProduct.discountPrice || '',
@@ -166,12 +168,27 @@ export const ProductFormPage = ({
       discountEnd: existingProduct.discountSchedule?.endDate?.slice(0, 10) || '',
       isFeatured: existingProduct.isFeatured
     } : {
+      categoryId: '',
+      subcategoryId: '',
       stock: 10,
       isFeatured: false
     }
   });
   const selectedCatId = watch('categoryId');
+  const selectedSubId = watch('subcategoryId');
   const selectedCat = categories.find(c => c.id === selectedCatId);
+  const subcategoryOptions = (selectedCat?.subcategories || []).filter((s) => s.isActive !== false);
+
+  useEffect(() => {
+    if (!selectedCatId) {
+      setValue('subcategoryId', '');
+      return;
+    }
+    const stillValid = (selectedCat?.subcategories || []).some((s) => s.id === selectedSubId);
+    if (selectedSubId && !stillValid) {
+      setValue('subcategoryId', '');
+    }
+  }, [selectedCatId, selectedSubId, selectedCat, setValue]);
   const onSubmit = async values => {
     if (!isVendorApproved) {
       toast.error('Vendor account must be APPROVED before publishing products.');
@@ -215,16 +232,40 @@ export const ProductFormPage = ({
             </div>
 
             <div className="grid gap-4 sm:grid-cols-2">
-              <FormSelect label="Category" name="categoryId" register={register} error={errors.categoryId} required placeholder="Select category" options={categories.map(c => ({
-              value: c.id,
-              label: `${c.name} (${c.commissionRate}% commission)`
-            }))} />
-              <FormInput label="Brand" name="brand" register={register} error={errors.brand} required />
+              <FormSelect
+                label="Category"
+                name="categoryId"
+                register={register}
+                error={errors.categoryId}
+                required
+                placeholder="Select category"
+                options={categories.map((c) => ({
+                  value: c.id,
+                  label: `${c.name}${c.otherName ? ` / ${c.otherName}` : ''} (${c.commissionRate}% commission)`,
+                }))}
+              />
+              <FormSelect
+                label="Subcategory"
+                name="subcategoryId"
+                register={register}
+                error={errors.subcategoryId}
+                required
+                placeholder={selectedCatId ? 'Select subcategory' : 'Select category first'}
+                options={subcategoryOptions.map((s) => ({
+                  value: s.id,
+                  label: `${s.name}${s.otherName ? ` / ${s.otherName}` : ''}`,
+                }))}
+              />
             </div>
 
+            <FormInput label="Brand" name="brand" register={register} error={errors.brand} required />
+
             {selectedCat && mode === 'vendor' ? <div className="rounded-lg border border-indigo-200 bg-indigo-50/70 px-3.5 py-2 text-xs text-indigo-800">
-                Category commission rate for <strong>{selectedCat.name}</strong>:{' '}
-                <strong>{selectedCat.commissionRate}%</strong> (applied to discounted amount on future orders).
+                Category commission rate for <strong>{selectedCat.name}</strong>
+                {selectedCat.otherName ? ` (${selectedCat.otherName})` : ''}:{' '}
+                <strong>{selectedCat.commissionRate}%</strong>
+                {selectedSubId ? ` · Sub: ${subcategoryOptions.find((s) => s.id === selectedSubId)?.name || ''}` : ''}
+                {' '}(applied to discounted amount on future orders).
               </div> : null}
 
             <div className="grid gap-4 sm:grid-cols-3">
@@ -454,10 +495,18 @@ export const VendorCategoriesPage = () => {
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         {isLoading ? null : categories.map(c => <Card key={c.id}>
                 <CardHeader>
-                  <CardTitle subtitle={`${c.productCount} marketplace items`}>{c.name}</CardTitle>
+                  <CardTitle subtitle={`${c.otherName || 'Category'} · ${c.productCount} items`}>{c.name}</CardTitle>
                 </CardHeader>
                 <CardContent className="space-y-2 text-xs">
                   <p className="text-slate-600">{c.description}</p>
+                  <div className="space-y-1 rounded-lg bg-slate-50 p-2">
+                    <p className="font-medium text-slate-700">Subcategories</p>
+                    {(c.subcategories || []).map((s) => (
+                      <p key={s.id} className="text-slate-500">
+                        {s.name}{s.otherName ? ` / ${s.otherName}` : ''}
+                      </p>
+                    ))}
+                  </div>
                   <div className="flex items-center justify-between pt-2 border-t border-slate-100">
                     <span className="text-slate-500 flex items-center gap-1">
                       <Percent className="h-3.5 w-3.5" /> Commission

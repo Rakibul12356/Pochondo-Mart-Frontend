@@ -150,7 +150,10 @@ export const PublicNavbar = () => {
                       onClick={closeMobileMenu}
                       className="block rounded-lg px-2 py-2 text-sm text-slate-600 hover:bg-slate-50"
                     >
-                      {c.name}
+                      <span className="font-medium text-slate-700">{c.name}</span>
+                      {c.otherName ? (
+                        <span className="mt-0.5 block text-[11px] text-slate-400">{c.otherName}</span>
+                      ) : null}
                     </Link>
                   ))}
                 </div>
@@ -383,6 +386,7 @@ export const PublicNavbar = () => {
               <NavLink
                 key={cat.id}
                 to={`/categories/${cat.id}`}
+                title={cat.otherName || cat.name}
                 className={({ isActive }) =>
                   cn(
                     "whitespace-nowrap hover:text-indigo-600",
@@ -391,6 +395,9 @@ export const PublicNavbar = () => {
                 }
               >
                 {cat.name}
+                {cat.otherName ? (
+                  <span className="ml-1 font-normal text-slate-400">/ {cat.otherName}</span>
+                ) : null}
               </NavLink>
             ))}
           </MainContainer>

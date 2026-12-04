@@ -28,8 +28,10 @@ export const ProductCatalogPage = ({
   const initialQuery = searchParams.get('q') || '';
   const initialSort = searchParams.get('sort') || 'newest';
   const initialDiscounted = searchParams.get('discounted') === 'true';
+  const initialSubcategoryId = searchParams.get('sub') || '';
   const [search, setSearch] = useState(initialQuery);
   const [categoryId, setCategoryId] = useState(paramCategoryId || '');
+  const [subcategoryId, setSubcategoryId] = useState(initialSubcategoryId);
   const [sort, setSort] = useState(initialSort);
   const [minPrice, setMinPrice] = useState('');
   const [maxPrice, setMaxPrice] = useState('');
@@ -51,6 +53,7 @@ export const ProductCatalogPage = ({
     queryKey: queryKeys.products.list({
       onlyActive: true,
       categoryId: activeCategoryId,
+      subcategoryId,
       search,
       sort,
       minPrice,
@@ -61,6 +64,7 @@ export const ProductCatalogPage = ({
     queryFn: () => productApi.getAll({
       onlyActive: true,
       categoryId: activeCategoryId,
+      subcategoryId,
       search,
       sort,
       minPrice,
@@ -70,6 +74,8 @@ export const ProductCatalogPage = ({
     })
   });
   const activeCategory = categories.find(c => c.id === activeCategoryId);
+  const activeSubcategories = (activeCategory?.subcategories || []).filter((s) => s.isActive !== false);
+  const activeSubcategory = activeSubcategories.find((s) => s.id === subcategoryId);
   const totalPages = Math.max(1, Math.ceil(products.length / pageSize));
   const paginated = useMemo(() => {
     const start = (page - 1) * pageSize;
@@ -84,14 +90,26 @@ export const ProductCatalogPage = ({
     const res = await stockAlertApi.subscribe(user.id, product);
     toast.success(res.alreadySubscribed ? 'Already subscribed to restock alert.' : `We will notify you when ${product.name} is restocked.`);
   };
-  const title = mode === 'category' ? activeCategory?.name || 'Category Products' : mode === 'search' ? `Search Results${search ? `: "${search}"` : ''}` : 'All Marketplace Products';
+  const title = mode === 'category'
+    ? activeSubcategory
+      ? `${activeCategory?.name} · ${activeSubcategory.name}`
+      : activeCategory?.name || 'Category Products'
+    : mode === 'search'
+      ? `Search Results${search ? `: "${search}"` : ''}`
+      : 'All Marketplace Products';
+  const subtitleBits = [
+    `${products.length} product(s)`,
+    activeCategory?.otherName || null,
+    activeSubcategory?.otherName || null,
+  ].filter(Boolean).join(' · ');
   return <MainContainer className="py-8">
-      <PageHeader title={title} subtitle={`${products.length} product(s) available across verified stores`} breadcrumbs={[{
+      <PageHeader title={title} subtitle={`${subtitleBits} available across verified stores`} breadcrumbs={[{
       label: 'Home',
       to: '/'
     }, {
-      label: mode === 'category' ? activeCategory?.name || 'Category' : 'Products'
-    }]} />
+      label: mode === 'category' ? activeCategory?.name || 'Category' : 'Products',
+      ...(mode === 'category' && activeSubcategory ? { to: `/categories/${activeCategoryId}` } : {}),
+    }, ...(mode === 'category' && activeSubcategory ? [{ label: activeSubcategory.name }] : [])]} />
 
       <div className="grid gap-6 lg:grid-cols-12">
         {/* Filter sidebar */}
@@ -102,6 +120,7 @@ export const ProductCatalogPage = ({
               <button type="button" onClick={() => {
               setSearch('');
               if (mode !== 'category') setCategoryId('');
+              setSubcategoryId('');
               setMinPrice('');
               setMaxPrice('');
               setInStockOnly(false);
@@ -129,14 +148,40 @@ export const ProductCatalogPage = ({
                 <label className="block text-xs font-medium text-slate-700 mb-1">Category</label>
                 <Select value={categoryId} onChange={e => {
               setCategoryId(e.target.value);
+              setSubcategoryId('');
               setPage(1);
             }}>
                   <option value="">All Categories</option>
                   {categories.map(c => <option key={c.id} value={c.id}>
-                      {c.name} ({c.productCount})
+                      {c.name}{c.otherName ? ` / ${c.otherName}` : ''} ({c.productCount})
                     </option>)}
                 </Select>
               </div> : null}
+
+            {activeCategoryId && activeSubcategories.length ? (
+              <div>
+                <label className="block text-xs font-medium text-slate-700 mb-1">Subcategory</label>
+                <Select
+                  value={subcategoryId}
+                  onChange={(e) => {
+                    const next = e.target.value;
+                    setSubcategoryId(next);
+                    setPage(1);
+                    const nextParams = new URLSearchParams(searchParams);
+                    if (next) nextParams.set('sub', next);
+                    else nextParams.delete('sub');
+                    setSearchParams(nextParams);
+                  }}
+                >
+                  <option value="">All Subcategories</option>
+                  {activeSubcategories.map((s) => (
+                    <option key={s.id} value={s.id}>
+                      {s.name}{s.otherName ? ` / ${s.otherName}` : ''}
+                    </option>
+                  ))}
+                </Select>
+              </div>
+            ) : null}
 
             <div>
               <label className="block text-xs font-medium text-slate-700 mb-1">Price Range (৳)</label>
@@ -188,6 +233,7 @@ export const ProductCatalogPage = ({
             </div> : paginated.length === 0 ? <EmptyState title="No matching products" description="Try clearing some filters or searching with a different keyword." actionLabel="Browse all products" onAction={() => {
           setSearch('');
           setCategoryId('');
+          setSubcategoryId('');
           setMinPrice('');
           setMaxPrice('');
           setInStockOnly(false);

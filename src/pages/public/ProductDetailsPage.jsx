@@ -101,7 +101,10 @@ const ProductDetailsPage = ({
       }, {
         label: product.categoryName,
         to: `/categories/${product.categoryId}`
-      }, {
+      }, ...(product.subcategoryId ? [{
+        label: product.subcategoryName || 'Subcategory',
+        to: `/categories/${product.categoryId}?sub=${product.subcategoryId}`,
+      }] : []), {
         label: product.name
       }]} />
 
@@ -112,7 +115,16 @@ const ProductDetailsPage = ({
 
           <div className="lg:col-span-6 space-y-5">
             <div className="flex flex-wrap items-center gap-2">
-              <Badge variant="primary">{product.categoryName}</Badge>
+              <Badge variant="primary">
+                {product.categoryName}
+                {product.categoryOtherName ? ` / ${product.categoryOtherName}` : ''}
+              </Badge>
+              {product.subcategoryName ? (
+                <Badge variant="neutral">
+                  {product.subcategoryName}
+                  {product.subcategoryOtherName ? ` / ${product.subcategoryOtherName}` : ''}
+                </Badge>
+              ) : null}
               <Badge variant="neutral">SKU: {product.sku}</Badge>
               <StockStatus stock={product.stock} />
             </div>

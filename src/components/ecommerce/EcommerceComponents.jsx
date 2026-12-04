@@ -147,7 +147,10 @@ export const ProductCard = ({
 
       <div className="flex flex-1 flex-col p-3.5">
         <div className="flex items-center justify-between gap-2 text-[11px] text-slate-500">
-          <span className="truncate font-medium text-indigo-600">{product.categoryName}</span>
+          <span className="truncate font-medium text-indigo-600">
+            {product.categoryName}
+            {product.subcategoryName ? ` · ${product.subcategoryName}` : ''}
+          </span>
           <StockStatus stock={product.stock} />
         </div>
 
@@ -227,7 +230,16 @@ export const CategoryCard = ({
         <h3 className="mt-3 text-sm font-semibold text-slate-900 group-hover:text-indigo-600 transition-colors">
           {category.name}
         </h3>
+        {category.otherName ? (
+          <p className="mt-0.5 text-xs font-medium text-indigo-600/80">{category.otherName}</p>
+        ) : null}
         <p className="mt-1 line-clamp-2 text-xs text-slate-500">{category.description}</p>
+        {(category.subcategories || []).length ? (
+          <p className="mt-2 text-[11px] text-slate-400">
+            {(category.subcategories || []).slice(0, 3).map((s) => s.name).join(' · ')}
+            {(category.subcategories || []).length > 3 ? '…' : ''}
+          </p>
+        ) : null}
       </div>
       <div className="mt-3 text-xs font-medium text-slate-600">
         {category.productCount ?? 0} items

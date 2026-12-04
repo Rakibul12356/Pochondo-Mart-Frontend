@@ -12,6 +12,7 @@ export const createInitialSeedData = () => {
   const categories = [{
     id: 'cat-1',
     name: 'Electronics',
+    otherName: 'ইলেকট্রনিক্স',
     slug: 'electronics',
     description: 'Televisions, audio gear, laptops, and accessories',
     commissionRate: 5,
@@ -19,10 +20,16 @@ export const createInitialSeedData = () => {
     isFeatured: true,
     color: '#4f46e5',
     bg: '#eef2ff',
-    createdAt: daysAgo(180)
+    createdAt: daysAgo(180),
+    subcategories: [
+      { id: 'sub-1-1', name: 'TVs & Audio', otherName: 'টিভি ও অডিও', description: 'Smart TVs, soundbars, and headphones', isActive: true },
+      { id: 'sub-1-2', name: 'Computers & Peripherals', otherName: 'কম্পিউটার ও পেরিফেরাল', description: 'Keyboards, mice, and routers', isActive: true },
+      { id: 'sub-1-3', name: 'Electronic Accessories', otherName: 'ইলেকট্রনিক এক্সেসরিজ', description: 'Cables, adapters, and add-ons', isActive: true },
+    ],
   }, {
     id: 'cat-2',
     name: 'Fashion & Apparel',
+    otherName: 'ফ্যাশন ও পোশাক',
     slug: 'fashion-apparel',
     description: 'Traditional Tangail sarees, panjabis, kurtis, and everyday wear',
     commissionRate: 8,
@@ -30,10 +37,16 @@ export const createInitialSeedData = () => {
     isFeatured: true,
     color: '#e11d48',
     bg: '#fff1f2',
-    createdAt: daysAgo(180)
+    createdAt: daysAgo(180),
+    subcategories: [
+      { id: 'sub-2-1', name: 'Traditional Wear', otherName: 'ঐতিহ্যবাহী পোশাক', description: 'Sarees, panjabis, and festive wear', isActive: true },
+      { id: 'sub-2-2', name: "Women's Fashion", otherName: 'নারী ফ্যাশন', description: 'Kurtis and everyday outfits', isActive: true },
+      { id: 'sub-2-3', name: "Men's Fashion", otherName: 'পুরুষদের ফ্যাশন', description: 'Trousers, shirts, and casual wear', isActive: true },
+    ],
   }, {
     id: 'cat-3',
     name: 'Groceries & Essentials',
+    otherName: 'মুদি ও নিত্যপ্রয়োজনীয়',
     slug: 'groceries-essentials',
     description: 'Organic rice, Sylheti tea, cold-pressed mustard oil, and pantry staples',
     commissionRate: 3,
@@ -41,10 +54,16 @@ export const createInitialSeedData = () => {
     isFeatured: true,
     color: '#059669',
     bg: '#ecfdf5',
-    createdAt: daysAgo(180)
+    createdAt: daysAgo(180),
+    subcategories: [
+      { id: 'sub-3-1', name: 'Tea & Beverages', otherName: 'চা ও পানীয়', description: 'Tea, coffee, and drinks', isActive: true },
+      { id: 'sub-3-2', name: 'Rice & Grains', otherName: 'চাল ও শস্য', description: 'Rice, lentils, and pantry staples', isActive: true },
+      { id: 'sub-3-3', name: 'Oils & Dairy', otherName: 'তেল ও দুগ্ধজাত', description: 'Mustard oil, ghee, and cooking essentials', isActive: true },
+    ],
   }, {
     id: 'cat-4',
     name: 'Beauty & Cosmetics',
+    otherName: 'বিউটি ও কসমেটিক্স',
     slug: 'beauty-cosmetics',
     description: 'Skincare, herbal oils, serums, and personal care',
     commissionRate: 10,
@@ -52,10 +71,16 @@ export const createInitialSeedData = () => {
     isFeatured: true,
     color: '#9333ea',
     bg: '#faf5ff',
-    createdAt: daysAgo(170)
+    createdAt: daysAgo(170),
+    subcategories: [
+      { id: 'sub-4-1', name: 'Skincare', otherName: 'স্কিনকেয়ার', description: 'Serums, cleansers, and face care', isActive: true },
+      { id: 'sub-4-2', name: 'Hair Care', otherName: 'চুলের যত্ন', description: 'Oils and hair treatments', isActive: true },
+      { id: 'sub-4-3', name: 'Sun & Body Care', otherName: 'সান ও বডি কেয়ার', description: 'Sunscreen and body products', isActive: true },
+    ],
   }, {
     id: 'cat-5',
     name: 'Home & Kitchen',
+    otherName: 'হোম ও কিচেন',
     slug: 'home-kitchen',
     description: 'Cookware, rice cookers, bedding, and dining essentials',
     commissionRate: 6,
@@ -63,10 +88,16 @@ export const createInitialSeedData = () => {
     isFeatured: true,
     color: '#d97706',
     bg: '#fffbeb',
-    createdAt: daysAgo(160)
+    createdAt: daysAgo(160),
+    subcategories: [
+      { id: 'sub-5-1', name: 'Kitchen Appliances', otherName: 'কিচেন অ্যাপ্লায়েন্স', description: 'Rice cookers and kettles', isActive: true },
+      { id: 'sub-5-2', name: 'Cookware', otherName: 'রান্নার সামগ্রী', description: 'Pots, pans, and cook sets', isActive: true },
+      { id: 'sub-5-3', name: 'Home Living', otherName: 'হোম লিভিং', description: 'Bedding, mats, and home textiles', isActive: true },
+    ],
   }, {
     id: 'cat-6',
     name: 'Smartphones & Gadgets',
+    otherName: 'স্মার্টফোন ও গ্যাজেট',
     slug: 'smartphones-gadgets',
     description: 'Smartwatches, power banks, earbuds, and mobile accessories',
     commissionRate: 4,
@@ -74,10 +105,16 @@ export const createInitialSeedData = () => {
     isFeatured: true,
     color: '#0284c7',
     bg: '#f0f9ff',
-    createdAt: daysAgo(150)
+    createdAt: daysAgo(150),
+    subcategories: [
+      { id: 'sub-6-1', name: 'Wearables', otherName: 'ওয়্যারেবল', description: 'Smartwatches and bands', isActive: true },
+      { id: 'sub-6-2', name: 'Audio Gadgets', otherName: 'অডিও গ্যাজেট', description: 'Earbuds and portable audio', isActive: true },
+      { id: 'sub-6-3', name: 'Charging & Mounts', otherName: 'চার্জিং ও মাউন্ট', description: 'Power banks, chargers, and mounts', isActive: true },
+    ],
   }, {
     id: 'cat-7',
     name: 'Books & Stationery',
+    otherName: 'বই ও স্টেশনারি',
     slug: 'books-stationery',
     description: 'Bengali literature, academic guides, planners, and office supplies',
     commissionRate: 5,
@@ -85,10 +122,16 @@ export const createInitialSeedData = () => {
     isFeatured: true,
     color: '#0d9488',
     bg: '#f0fdfa',
-    createdAt: daysAgo(140)
+    createdAt: daysAgo(140),
+    subcategories: [
+      { id: 'sub-7-1', name: 'Literature', otherName: 'সাহিত্য', description: 'Novels and collected works', isActive: true },
+      { id: 'sub-7-2', name: 'Academic & Study', otherName: 'একাডেমিক ও স্টাডি', description: 'Guides, handbooks, and planners', isActive: true },
+      { id: 'sub-7-3', name: 'Art & Office', otherName: 'আর্ট ও অফিস', description: 'Pencils, organizers, and supplies', isActive: true },
+    ],
   }, {
     id: 'cat-8',
     name: 'Health & Wellness',
+    otherName: 'স্বাস্থ্য ও ওয়েলনেস',
     slug: 'health-wellness',
     description: 'Honey, black seed oil, blood pressure monitors, and fitness gear',
     commissionRate: 7,
@@ -96,7 +139,12 @@ export const createInitialSeedData = () => {
     isFeatured: true,
     color: '#16a34a',
     bg: '#f0fdf4',
-    createdAt: daysAgo(130)
+    createdAt: daysAgo(130),
+    subcategories: [
+      { id: 'sub-8-1', name: 'Natural Supplements', otherName: 'প্রাকৃতিক সাপ্লিমেন্ট', description: 'Honey, oils, and superfoods', isActive: true },
+      { id: 'sub-8-2', name: 'Health Devices', otherName: 'স্বাস্থ্য ডিভাইস', description: 'Monitors and wellness tools', isActive: true },
+      { id: 'sub-8-3', name: 'Fitness Gear', otherName: 'ফিটনেস গিয়ার', description: 'Mats and workout accessories', isActive: true },
+    ],
   }];
   const categoryMap = Object.fromEntries(categories.map(c => [c.id, c]));
   const users = [{
@@ -305,8 +353,13 @@ export const createInitialSeedData = () => {
   ['Humayun Ahmed Classic Collector Box (5 Books)', 'BKS-7001', 'cat-7', 'Anyaprokash', 1950, 1650, 26, 'vnd-2', 'VENDOR', ['Hardcover Box'], true, true, 4.9, 91], ['Executive Leatherette Hardbound Planner 2027', 'BKS-7002', 'cat-7', 'PaperCraft BD', 750, 620, 58, 'vnd-2', 'VENDOR', ['Navy Blue', 'Espresso'], false, false, 4.7, 24], ['Faber-Castell 48 Watercolor Pencil Set', 'BKS-7003', 'cat-7', 'Faber-Castell', 1480, 1290, 34, 'vnd-4', 'VENDOR', ['48 Colors Tin'], false, true, 4.8, 31], ['HSC & Admission Physics Formula Handbook', 'BKS-7004', 'cat-7', 'Academic Press', 420, 360, 90, 'vnd-3', 'VENDOR', ['2026 Edition'], false, false, 4.6, 53], ['Ergonomic Mesh Desk Organizer & Pen Stand', 'BKS-7005', 'cat-7', 'OfficeMate', 890, null, 40, null, 'PLATFORM', ['Matte Black'], false, false, 4.4, 14],
   // Health & Wellness (cat-8)
   ['Sundarbans Raw Wildflower Honey 1kg', 'HLW-8001', 'cat-8', 'Sundarban Pure', 1350, 1180, 46, 'vnd-3', 'VENDOR', ['1kg Glass Jar'], true, true, 4.9, 105], ['Extra Virgin Black Seed (Kalojira) Oil 250ml', 'HLW-8002', 'cat-8', 'Natura Agro', 680, 590, 62, 'vnd-3', 'VENDOR', ['250ml Bottle'], false, true, 4.8, 67], ['Omron HEM-7120 Digital BP Monitor', 'HLW-8003', 'cat-8', 'Omron', 3850, 3450, 19, 'vnd-1', 'VENDOR', ['Standard Cuff'], true, false, 4.9, 58], ['6mm Anti-Slip TPE Yoga & Prayer Mat', 'HLW-8004', 'cat-8', 'FitBangla', 1450, 1190, 37, 'vnd-4', 'VENDOR', ['Teal', 'Charcoal'], false, false, 4.6, 23], ['Organic Chia & Flaxseed Superfood Combo 1kg', 'HLW-8005', 'cat-8', 'Sylhet Wellness', 890, 760, 50, 'vnd-3', 'VENDOR', ['500g + 500g'], false, false, 4.7, 36]];
+  const subCounters = {};
   const products = rawProducts.map(([name, sku, categoryId, brand, regularPrice, discountPrice, stock, vendorId, ownerType, variants, isFeatured, isTrending, rating, reviewCount], idx) => {
     const cat = categoryMap[categoryId];
+    const subs = cat?.subcategories || [];
+    const subIdx = subCounters[categoryId] || 0;
+    const sub = subs.length ? subs[subIdx % subs.length] : null;
+    subCounters[categoryId] = subIdx + 1;
     const art = createPlaceholderArt(name, cat?.bg || '#eef2ff', cat?.color || '#4f46e5');
     const art2 = createPlaceholderArt(`${brand} — ${cat?.name || 'Item'}`, '#f8fafc', cat?.color || '#4f46e5');
     return {
@@ -315,6 +368,7 @@ export const createInitialSeedData = () => {
       slug: `${sku.toLowerCase()}-${name.toLowerCase().replace(/[^a-z0-9]+/g, '-').slice(0, 32)}`,
       sku,
       categoryId,
+      subcategoryId: sub?.id || null,
       brand,
       regularPrice,
       discountPrice: discountPrice || null,
@@ -607,7 +661,9 @@ export const createInitialSeedData = () => {
         image: prod.images[0],
         variant: prod.variants?.[0] || 'Standard',
         categoryId: prod.categoryId,
-        categoryName: cat.name,
+        categoryName: cat?.name || 'Uncategorized',
+        subcategoryId: prod.subcategoryId || null,
+        subcategoryName: (cat?.subcategories || []).find((s) => s.id === prod.subcategoryId)?.name || '',
         ownerType: prod.ownerType,
         vendorId: prod.vendorId,
         regularPrice: prod.regularPrice,

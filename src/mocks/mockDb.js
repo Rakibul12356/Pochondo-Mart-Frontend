@@ -1,5 +1,5 @@
 import { createInitialSeedData } from './seedData';
-const DB_STORAGE_KEY = 'bm_marketplace_db_v1';
+const DB_STORAGE_KEY = 'bm_marketplace_db_v2';
 let memoryCache = null;
 export const getDb = () => {
   if (memoryCache) return memoryCache;
