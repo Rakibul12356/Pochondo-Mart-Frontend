@@ -1,5 +1,34 @@
 import { useState } from 'react';
-import { BellRing, Heart, Minus, Plus, ShoppingCart, Star, Store } from 'lucide-react';
+import {
+  Baby,
+  BellRing,
+  BookOpen,
+  Briefcase,
+  Car,
+  Dumbbell,
+  Footprints,
+  Gem,
+  Gift,
+  Guitar,
+  Heart,
+  HeartPulse,
+  LayoutGrid,
+  Luggage,
+  Minus,
+  PawPrint,
+  Plus,
+  Shirt,
+  ShoppingBasket,
+  ShoppingCart,
+  Smartphone,
+  Sofa,
+  Sparkles,
+  Sprout,
+  Star,
+  Store,
+  UtensilsCrossed,
+  Wrench,
+} from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { Badge } from '@/components/common/Badge';
 import { Button } from '@/components/common/Button';
@@ -216,30 +245,77 @@ export const VendorCard = ({
       </div>
     </Link>;
 };
+const CATEGORY_ICON_MAP = {
+  'grocery-food': ShoppingBasket,
+  'fashion-clothing': Shirt,
+  'electronics-gadgets': Smartphone,
+  'beauty-personal-care': Sparkles,
+  'home-living': Sofa,
+  'baby-kids-toys': Baby,
+  'sports-fitness': Dumbbell,
+  'books-stationery': BookOpen,
+  'automotive-accessories': Car,
+  'gifts-handmade': Gift,
+  'pet-supplies': PawPrint,
+  'health-wellness': HeartPulse,
+  'agriculture-gardening': Sprout,
+  'industrial-tools': Wrench,
+  'travel-accessories': Luggage,
+  'jewelry-accessories': Gem,
+  'shoes-footwear': Footprints,
+  'musical-instruments': Guitar,
+  'office-supplies': Briefcase,
+  'kitchen-dining': UtensilsCrossed,
+};
+
+function getCategoryIcon(category) {
+  if (!category) return LayoutGrid;
+  if (CATEGORY_ICON_MAP[category.slug]) return CATEGORY_ICON_MAP[category.slug];
+  const n = String(category.name || '').toLowerCase();
+  if (n.includes('grocery') || n.includes('food')) return ShoppingBasket;
+  if (n.includes('fashion') || n.includes('cloth')) return Shirt;
+  if (n.includes('electron') || n.includes('gadget')) return Smartphone;
+  if (n.includes('beauty') || n.includes('cosmetic')) return Sparkles;
+  if (n.includes('home') || n.includes('living')) return Sofa;
+  if (n.includes('baby') || n.includes('kid') || n.includes('toy')) return Baby;
+  if (n.includes('sport') || n.includes('fit')) return Dumbbell;
+  if (n.includes('book') || n.includes('station')) return BookOpen;
+  if (n.includes('auto') || n.includes('car')) return Car;
+  if (n.includes('gift') || n.includes('hand')) return Gift;
+  if (n.includes('pet')) return PawPrint;
+  if (n.includes('health') || n.includes('well')) return HeartPulse;
+  if (n.includes('agri') || n.includes('garden')) return Sprout;
+  if (n.includes('industr') || n.includes('tool')) return Wrench;
+  if (n.includes('travel')) return Luggage;
+  if (n.includes('jewel')) return Gem;
+  if (n.includes('shoe') || n.includes('foot')) return Footprints;
+  if (n.includes('music')) return Guitar;
+  if (n.includes('office')) return Briefcase;
+  if (n.includes('kitchen') || n.includes('dining')) return UtensilsCrossed;
+  return LayoutGrid;
+}
+
 export const CategoryCard = ({
   category
 }) => {
-  return <Link to={`/categories/${category.id}`} className="group flex flex-col justify-between rounded-xl border border-slate-200 bg-white p-4 shadow-[var(--bm-shadow-card)] transition-all hover:border-indigo-300 hover:shadow-md">
-      <div>
-        <div className="flex h-10 w-10 items-center justify-center rounded-xl text-sm font-bold" style={{
-        backgroundColor: category.bg || '#eef2ff',
-        color: category.color || '#4f46e5'
-      }}>
-          {category.name.slice(0, 2).toUpperCase()}
-        </div>
-        <h3 className="mt-3 text-sm font-semibold text-slate-900 group-hover:text-indigo-600 transition-colors">
-          {category.name}
-        </h3>
-        <p className="mt-1 line-clamp-2 text-xs text-slate-500">{category.description}</p>
-        {(category.subcategories || []).length ? (
-          <p className="mt-2 text-[11px] text-slate-400">
-            {(category.subcategories || []).slice(0, 3).map((s) => s.name).join(' · ')}
-            {(category.subcategories || []).length > 3 ? '…' : ''}
-          </p>
-        ) : null}
+  const Icon = getCategoryIcon(category);
+  return (
+    <Link
+      to={`/categories/${category.id}`}
+      className="group flex flex-col items-center justify-center rounded-xl border border-slate-200 bg-white px-4 py-5 text-center shadow-[var(--bm-shadow-card)] transition-all hover:border-indigo-300 hover:shadow-md"
+    >
+      <div
+        className="flex h-12 w-12 items-center justify-center rounded-2xl transition-transform duration-200 group-hover:scale-105"
+        style={{
+          backgroundColor: category.bg || '#eef2ff',
+          color: category.color || '#4f46e5',
+        }}
+      >
+        <Icon className="h-6 w-6" strokeWidth={1.8} />
       </div>
-      <div className="mt-3 text-xs font-medium text-slate-600">
-        {category.productCount ?? 0} items
-      </div>
-    </Link>;
+      <h3 className="mt-3 text-xs font-semibold text-slate-800 transition-colors group-hover:text-indigo-600 sm:text-sm">
+        {category.name}
+      </h3>
+    </Link>
+  );
 };
