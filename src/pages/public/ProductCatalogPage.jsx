@@ -13,17 +13,21 @@ import { stockAlertApi } from '@/features/notifications/notification.api';
 import { queryKeys } from '@/api/queryKeys';
 import { useAuth } from '@/context/AuthContext';
 import toast from 'react-hot-toast';
-
-export function ProductCatalogPage({ mode = 'all' }) {
-  const { categoryId: paramCategoryId } = useParams();
+export const ProductCatalogPage = ({
+  mode = 'all'
+}) => {
+  const {
+    categoryId: paramCategoryId
+  } = useParams();
   const [searchParams, setSearchParams] = useSearchParams();
   const navigate = useNavigate();
-  const { user, isAuthenticated } = useAuth();
-
+  const {
+    user,
+    isAuthenticated
+  } = useAuth();
   const initialQuery = searchParams.get('q') || '';
   const initialSort = searchParams.get('sort') || 'newest';
   const initialDiscounted = searchParams.get('discounted') === 'true';
-
   const [search, setSearch] = useState(initialQuery);
   const [categoryId, setCategoryId] = useState(paramCategoryId || '');
   const [sort, setSort] = useState(initialSort);
@@ -33,15 +37,17 @@ export function ProductCatalogPage({ mode = 'all' }) {
   const [discountedOnly, setDiscountedOnly] = useState(initialDiscounted);
   const [page, setPage] = useState(1);
   const pageSize = 12;
-
   const activeCategoryId = mode === 'category' ? paramCategoryId : categoryId;
-
-  const { data: categories = [] } = useQuery({
+  const {
+    data: categories = []
+  } = useQuery({
     queryKey: queryKeys.categories.all,
-    queryFn: categoryApi.getAll,
+    queryFn: categoryApi.getAll
   });
-
-  const { data: products = [], isLoading } = useQuery({
+  const {
+    data: products = [],
+    isLoading
+  } = useQuery({
     queryKey: queryKeys.products.list({
       onlyActive: true,
       categoryId: activeCategoryId,
@@ -50,60 +56,42 @@ export function ProductCatalogPage({ mode = 'all' }) {
       minPrice,
       maxPrice,
       inStockOnly,
-      discountedOnly,
+      discountedOnly
     }),
-    queryFn: () =>
-      productApi.getAll({
-        onlyActive: true,
-        categoryId: activeCategoryId,
-        search,
-        sort,
-        minPrice,
-        maxPrice,
-        inStockOnly,
-        discountedOnly,
-      }),
+    queryFn: () => productApi.getAll({
+      onlyActive: true,
+      categoryId: activeCategoryId,
+      search,
+      sort,
+      minPrice,
+      maxPrice,
+      inStockOnly,
+      discountedOnly
+    })
   });
-
-  const activeCategory = categories.find((c) => c.id === activeCategoryId);
-
+  const activeCategory = categories.find(c => c.id === activeCategoryId);
   const totalPages = Math.max(1, Math.ceil(products.length / pageSize));
   const paginated = useMemo(() => {
     const start = (page - 1) * pageSize;
     return products.slice(start, start + pageSize);
   }, [products, page]);
-
-  const handleNotifyMe = async (product) => {
+  const handleNotifyMe = async product => {
     if (!isAuthenticated) {
       toast.error('Please sign in to subscribe to stock alerts.');
       navigate('/login');
       return;
     }
     const res = await stockAlertApi.subscribe(user.id, product);
-    toast.success(
-      res.alreadySubscribed
-        ? 'Already subscribed to restock alert.'
-        : `We will notify you when ${product.name} is restocked.`
-    );
+    toast.success(res.alreadySubscribed ? 'Already subscribed to restock alert.' : `We will notify you when ${product.name} is restocked.`);
   };
-
-  const title =
-    mode === 'category'
-      ? activeCategory?.name || 'Category Products'
-      : mode === 'search'
-        ? `Search Results${search ? `: "${search}"` : ''}`
-        : 'All Marketplace Products';
-
-  return (
-    <MainContainer className="py-8">
-      <PageHeader
-        title={title}
-        subtitle={`${products.length} product(s) available across verified stores`}
-        breadcrumbs={[
-          { label: 'Home', to: '/' },
-          { label: mode === 'category' ? activeCategory?.name || 'Category' : 'Products' },
-        ]}
-      />
+  const title = mode === 'category' ? activeCategory?.name || 'Category Products' : mode === 'search' ? `Search Results${search ? `: "${search}"` : ''}` : 'All Marketplace Products';
+  return <MainContainer className="py-8">
+      <PageHeader title={title} subtitle={`${products.length} product(s) available across verified stores`} breadcrumbs={[{
+      label: 'Home',
+      to: '/'
+    }, {
+      label: mode === 'category' ? activeCategory?.name || 'Category' : 'Products'
+    }]} />
 
       <div className="grid gap-6 lg:grid-cols-12">
         {/* Filter sidebar */}
@@ -111,102 +99,68 @@ export function ProductCatalogPage({ mode = 'all' }) {
           <div className="rounded-xl border border-slate-200 bg-white p-4 space-y-4 shadow-[var(--bm-shadow-card)]">
             <div className="flex items-center justify-between">
               <h3 className="text-sm font-semibold text-slate-900">Filters</h3>
-              <button
-                type="button"
-                onClick={() => {
-                  setSearch('');
-                  if (mode !== 'category') setCategoryId('');
-                  setMinPrice('');
-                  setMaxPrice('');
-                  setInStockOnly(false);
-                  setDiscountedOnly(false);
-                  setSort('newest');
-                  setPage(1);
-                  setSearchParams({});
-                }}
-                className="text-xs font-medium text-indigo-600 hover:underline cursor-pointer"
-              >
+              <button type="button" onClick={() => {
+              setSearch('');
+              if (mode !== 'category') setCategoryId('');
+              setMinPrice('');
+              setMaxPrice('');
+              setInStockOnly(false);
+              setDiscountedOnly(false);
+              setSort('newest');
+              setPage(1);
+              setSearchParams({});
+            }} className="text-xs font-medium text-indigo-600 hover:underline cursor-pointer">
                 Reset
               </button>
             </div>
 
             <div>
               <label className="block text-xs font-medium text-slate-700 mb-1">Search</label>
-              <SearchInput
-                value={search}
-                onChange={(e) => {
-                  setSearch(e.target.value);
-                  setPage(1);
-                }}
-                onClear={() => {
-                  setSearch('');
-                  setPage(1);
-                }}
-                placeholder="Product, brand, store..."
-              />
+              <SearchInput value={search} onChange={e => {
+              setSearch(e.target.value);
+              setPage(1);
+            }} onClear={() => {
+              setSearch('');
+              setPage(1);
+            }} placeholder="Product, brand, store..." />
             </div>
 
-            {mode !== 'category' ? (
-              <div>
+            {mode !== 'category' ? <div>
                 <label className="block text-xs font-medium text-slate-700 mb-1">Category</label>
-                <Select
-                  value={categoryId}
-                  onChange={(e) => {
-                    setCategoryId(e.target.value);
-                    setPage(1);
-                  }}
-                >
+                <Select value={categoryId} onChange={e => {
+              setCategoryId(e.target.value);
+              setPage(1);
+            }}>
                   <option value="">All Categories</option>
-                  {categories.map((c) => (
-                    <option key={c.id} value={c.id}>
+                  {categories.map(c => <option key={c.id} value={c.id}>
                       {c.name} ({c.productCount})
-                    </option>
-                  ))}
+                    </option>)}
                 </Select>
-              </div>
-            ) : null}
+              </div> : null}
 
             <div>
               <label className="block text-xs font-medium text-slate-700 mb-1">Price Range (৳)</label>
               <div className="grid grid-cols-2 gap-2">
-                <Input
-                  type="number"
-                  placeholder="Min ৳"
-                  value={minPrice}
-                  onChange={(e) => {
-                    setMinPrice(e.target.value);
-                    setPage(1);
-                  }}
-                />
-                <Input
-                  type="number"
-                  placeholder="Max ৳"
-                  value={maxPrice}
-                  onChange={(e) => {
-                    setMaxPrice(e.target.value);
-                    setPage(1);
-                  }}
-                />
+                <Input type="number" placeholder="Min ৳" value={minPrice} onChange={e => {
+                setMinPrice(e.target.value);
+                setPage(1);
+              }} />
+                <Input type="number" placeholder="Max ৳" value={maxPrice} onChange={e => {
+                setMaxPrice(e.target.value);
+                setPage(1);
+              }} />
               </div>
             </div>
 
             <div className="space-y-2 pt-1">
-              <Checkbox
-                label="In stock only"
-                checked={inStockOnly}
-                onChange={(e) => {
-                  setInStockOnly(e.target.checked);
-                  setPage(1);
-                }}
-              />
-              <Checkbox
-                label="Discounted deals only"
-                checked={discountedOnly}
-                onChange={(e) => {
-                  setDiscountedOnly(e.target.checked);
-                  setPage(1);
-                }}
-              />
+              <Checkbox label="In stock only" checked={inStockOnly} onChange={e => {
+              setInStockOnly(e.target.checked);
+              setPage(1);
+            }} />
+              <Checkbox label="Discounted deals only" checked={discountedOnly} onChange={e => {
+              setDiscountedOnly(e.target.checked);
+              setPage(1);
+            }} />
             </div>
           </div>
         </aside>
@@ -219,11 +173,7 @@ export function ProductCatalogPage({ mode = 'all' }) {
             </p>
             <div className="flex items-center gap-2">
               <span className="text-xs text-slate-500">Sort by:</span>
-              <Select
-                value={sort}
-                onChange={(e) => setSort(e.target.value)}
-                className="w-44 text-xs"
-              >
+              <Select value={sort} onChange={e => setSort(e.target.value)} className="w-44 text-xs">
                 <option value="newest">Recently Added</option>
                 <option value="bestselling">Best Selling</option>
                 <option value="rating">Highest Rated</option>
@@ -233,43 +183,23 @@ export function ProductCatalogPage({ mode = 'all' }) {
             </div>
           </div>
 
-          {isLoading ? (
-            <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-              {[...Array(6)].map((_, i) => (
-                <Skeleton key={i} className="h-72 w-full" />
-              ))}
-            </div>
-          ) : paginated.length === 0 ? (
-            <EmptyState
-              title="No matching products"
-              description="Try clearing some filters or searching with a different keyword."
-              actionLabel="Browse all products"
-              onAction={() => {
-                setSearch('');
-                setCategoryId('');
-                setMinPrice('');
-                setMaxPrice('');
-                setInStockOnly(false);
-                setDiscountedOnly(false);
-                navigate('/products');
-              }}
-            />
-          ) : (
-            <>
+          {isLoading ? <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+              {[...Array(6)].map((_, i) => <Skeleton key={i} className="h-72 w-full" />)}
+            </div> : paginated.length === 0 ? <EmptyState title="No matching products" description="Try clearing some filters or searching with a different keyword." actionLabel="Browse all products" onAction={() => {
+          setSearch('');
+          setCategoryId('');
+          setMinPrice('');
+          setMaxPrice('');
+          setInStockOnly(false);
+          setDiscountedOnly(false);
+          navigate('/products');
+        }} /> : <>
               <ProductGrid products={paginated} cols={3} onNotifyMe={handleNotifyMe} />
               <div className="rounded-xl border border-slate-200 bg-white">
-                <Pagination
-                  page={page}
-                  totalPages={totalPages}
-                  totalItems={products.length}
-                  pageSize={pageSize}
-                  onPageChange={setPage}
-                />
+                <Pagination page={page} totalPages={totalPages} totalItems={products.length} pageSize={pageSize} onPageChange={setPage} />
               </div>
-            </>
-          )}
+            </>}
         </div>
       </div>
-    </MainContainer>
-  );
-}
+    </MainContainer>;
+};

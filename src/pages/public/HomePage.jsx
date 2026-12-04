@@ -1,26 +1,12 @@
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
-import {
-  ArrowRight,
-  CheckCircle2,
-  ShieldCheck,
-  Sparkles,
-  Truck,
-  Wallet,
-} from 'lucide-react';
+import { ArrowRight, CheckCircle2, ShieldCheck, Sparkles, Truck, Wallet } from 'lucide-react';
 import toast from 'react-hot-toast';
 import { MainContainer } from '@/components/common/MainContainer';
 import { Button } from '@/components/common/Button';
 import { Modal } from '@/components/common/Modal';
-import {
-  CategoryCard,
-  PriceDisplay,
-  ProductGrid,
-  RatingStars,
-  StockStatus,
-  VendorCard,
-} from '@/components/ecommerce/EcommerceComponents';
+import { CategoryCard, PriceDisplay, ProductGrid, RatingStars, StockStatus, VendorCard } from '@/components/ecommerce/EcommerceComponents';
 import { productApi } from '@/features/products/product.api';
 import { categoryApi } from '@/features/categories/category.api';
 import { vendorApi } from '@/features/vendors/vendor.api';
@@ -29,50 +15,61 @@ import { queryKeys } from '@/api/queryKeys';
 import { useAuth } from '@/context/AuthContext';
 import { useCart } from '@/context/CartContext';
 import { VENDOR_STATUS } from '@/constants/orderStatus';
-
-function SectionHeader({ title, subtitle, to, linkLabel = 'View all' }) {
-  return (
-    <div className="mb-5 flex flex-wrap items-end justify-between gap-3">
+const SectionHeader = ({
+  title,
+  subtitle,
+  to,
+  linkLabel = 'View all'
+}) => {
+  return <div className="mb-5 flex flex-wrap items-end justify-between gap-3">
       <div>
         <h2 className="text-xl font-bold tracking-tight text-slate-900">{title}</h2>
         {subtitle ? <p className="mt-0.5 text-sm text-slate-500">{subtitle}</p> : null}
       </div>
-      {to ? (
-        <Link
-          to={to}
-          className="inline-flex items-center gap-1 text-xs font-semibold text-indigo-600 hover:text-indigo-700"
-        >
+      {to ? <Link to={to} className="inline-flex items-center gap-1 text-xs font-semibold text-indigo-600 hover:text-indigo-700">
           <span>{linkLabel}</span>
           <ArrowRight className="h-3.5 w-3.5" />
-        </Link>
-      ) : null}
-    </div>
-  );
-}
-
-export function HomePage() {
+        </Link> : null}
+    </div>;
+};
+export const HomePage = () => {
   const [newsletterEmail, setNewsletterEmail] = useState('');
   const [quickProduct, setQuickProduct] = useState(null);
-  const { user, isAuthenticated } = useAuth();
-  const { addToCart } = useCart();
+  const {
+    user,
+    isAuthenticated
+  } = useAuth();
+  const {
+    addToCart
+  } = useCart();
   const navigate = useNavigate();
-
-  const { data: products = [] } = useQuery({
-    queryKey: queryKeys.products.list({ onlyActive: true }),
-    queryFn: () => productApi.getAll({ onlyActive: true }),
+  const {
+    data: products = []
+  } = useQuery({
+    queryKey: queryKeys.products.list({
+      onlyActive: true
+    }),
+    queryFn: () => productApi.getAll({
+      onlyActive: true
+    })
   });
-
-  const { data: categories = [] } = useQuery({
+  const {
+    data: categories = []
+  } = useQuery({
     queryKey: queryKeys.categories.all,
-    queryFn: categoryApi.getAll,
+    queryFn: categoryApi.getAll
   });
-
-  const { data: vendors = [] } = useQuery({
-    queryKey: queryKeys.vendors.list({ status: VENDOR_STATUS.APPROVED }),
-    queryFn: () => vendorApi.getAll({ status: VENDOR_STATUS.APPROVED }),
+  const {
+    data: vendors = []
+  } = useQuery({
+    queryKey: queryKeys.vendors.list({
+      status: VENDOR_STATUS.APPROVED
+    }),
+    queryFn: () => vendorApi.getAll({
+      status: VENDOR_STATUS.APPROVED
+    })
   });
-
-  const handleNotifyMe = async (product) => {
+  const handleNotifyMe = async product => {
     if (!isAuthenticated) {
       toast.error('Please sign in as a customer to subscribe to stock alerts.');
       navigate('/login');
@@ -85,24 +82,18 @@ export function HomePage() {
       toast.success(`Subscribed! We will notify you when ${product.name} is back in stock.`);
     }
   };
-
-  const featuredProducts = products.filter((p) => p.isFeatured).slice(0, 4);
-  const trendingProducts = products.filter((p) => p.isTrending).slice(0, 4);
+  const featuredProducts = products.filter(p => p.isFeatured).slice(0, 4);
+  const trendingProducts = products.filter(p => p.isTrending).slice(0, 4);
   const bestSelling = [...products].sort((a, b) => (b.soldCount || 0) - (a.soldCount || 0)).slice(0, 4);
-  const discounted = products.filter((p) => p.discountPercentage > 0).slice(0, 4);
-  const recentlyAdded = [...products]
-    .sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt))
-    .slice(0, 4);
-
-  const handleNewsletter = (e) => {
+  const discounted = products.filter(p => p.discountPercentage > 0).slice(0, 4);
+  const recentlyAdded = [...products].sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt)).slice(0, 4);
+  const handleNewsletter = e => {
     e.preventDefault();
     if (!newsletterEmail.trim()) return;
     toast.success(`Subscribed ${newsletterEmail} to weekly Pochondo deals!`);
     setNewsletterEmail('');
   };
-
-  return (
-    <div>
+  return <div>
       {/* Hero Banner */}
       <section className="border-b border-slate-200 bg-white py-10 sm:py-14">
         <MainContainer>
@@ -190,101 +181,48 @@ export function HomePage() {
       <MainContainer className="space-y-14 py-12">
         {/* Featured Categories */}
         <section>
-          <SectionHeader
-            title="Featured Categories"
-            subtitle="Explore products across 8 curated marketplace departments"
-            to="/products"
-            linkLabel="Browse all"
-          />
+          <SectionHeader title="Featured Categories" subtitle="Explore products across 8 curated marketplace departments" to="/products" linkLabel="Browse all" />
           <div className="grid grid-cols-2 gap-3 sm:grid-cols-4 lg:grid-cols-8">
-            {categories.map((cat) => (
-              <CategoryCard key={cat.id} category={cat} />
-            ))}
+            {categories.map(cat => <CategoryCard key={cat.id} category={cat} />)}
           </div>
         </section>
 
         {/* Featured Products */}
         <section>
-          <SectionHeader
-            title="Featured Products"
-            subtitle="Handpicked items from Pochondo Official and top vendors"
-            to="/products"
-          />
-          <ProductGrid
-            products={featuredProducts}
-            onNotifyMe={handleNotifyMe}
-            onQuickView={setQuickProduct}
-          />
+          <SectionHeader title="Featured Products" subtitle="Handpicked items from Pochondo Official and top vendors" to="/products" />
+          <ProductGrid products={featuredProducts} onNotifyMe={handleNotifyMe} onQuickView={setQuickProduct} />
         </section>
 
         {/* Trending Products */}
         <section>
-          <SectionHeader
-            title="Trending Now"
-            subtitle="Most viewed and wishlisted items this week"
-            to="/products?sort=rating"
-          />
-          <ProductGrid
-            products={trendingProducts}
-            onNotifyMe={handleNotifyMe}
-            onQuickView={setQuickProduct}
-          />
+          <SectionHeader title="Trending Now" subtitle="Most viewed and wishlisted items this week" to="/products?sort=rating" />
+          <ProductGrid products={trendingProducts} onNotifyMe={handleNotifyMe} onQuickView={setQuickProduct} />
         </section>
 
         {/* Best Selling Products */}
         <section>
-          <SectionHeader
-            title="Best Selling Products"
-            subtitle="Customer favorites with the highest verified orders"
-            to="/products?sort=bestselling"
-          />
-          <ProductGrid
-            products={bestSelling}
-            onNotifyMe={handleNotifyMe}
-            onQuickView={setQuickProduct}
-          />
+          <SectionHeader title="Best Selling Products" subtitle="Customer favorites with the highest verified orders" to="/products?sort=bestselling" />
+          <ProductGrid products={bestSelling} onNotifyMe={handleNotifyMe} onQuickView={setQuickProduct} />
         </section>
 
         {/* Top Vendors */}
         <section>
-          <SectionHeader
-            title="Top Verified Vendors"
-            subtitle="Trusted merchants across Bangladesh"
-            to="/products"
-          />
+          <SectionHeader title="Top Verified Vendors" subtitle="Trusted merchants across Bangladesh" to="/products" />
           <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-            {vendors.slice(0, 4).map((vendor) => (
-              <VendorCard key={vendor.id} vendor={vendor} />
-            ))}
+            {vendors.slice(0, 4).map(vendor => <VendorCard key={vendor.id} vendor={vendor} />)}
           </div>
         </section>
 
         {/* Discounted Products */}
         <section>
-          <SectionHeader
-            title="Special Deals & Discounts"
-            subtitle="Limited-time price drops across active vendor stores"
-            to="/products?discounted=true"
-          />
-          <ProductGrid
-            products={discounted}
-            onNotifyMe={handleNotifyMe}
-            onQuickView={setQuickProduct}
-          />
+          <SectionHeader title="Special Deals & Discounts" subtitle="Limited-time price drops across active vendor stores" to="/products?discounted=true" />
+          <ProductGrid products={discounted} onNotifyMe={handleNotifyMe} onQuickView={setQuickProduct} />
         </section>
 
         {/* Recently Added */}
         <section>
-          <SectionHeader
-            title="Recently Added"
-            subtitle="Fresh arrivals published across the marketplace"
-            to="/products?sort=newest"
-          />
-          <ProductGrid
-            products={recentlyAdded}
-            onNotifyMe={handleNotifyMe}
-            onQuickView={setQuickProduct}
-          />
+          <SectionHeader title="Recently Added" subtitle="Fresh arrivals published across the marketplace" to="/products?sort=newest" />
+          <ProductGrid products={recentlyAdded} onNotifyMe={handleNotifyMe} onQuickView={setQuickProduct} />
         </section>
 
         {/* Newsletter */}
@@ -303,14 +241,7 @@ export function HomePage() {
               </p>
             </div>
             <form onSubmit={handleNewsletter} className="flex w-full max-w-md gap-2">
-              <input
-                type="email"
-                required
-                value={newsletterEmail}
-                onChange={(e) => setNewsletterEmail(e.target.value)}
-                placeholder="Enter your email address"
-                className="flex-1 rounded-lg border border-slate-700 bg-slate-800 px-3.5 py-2.5 text-sm text-white placeholder:text-slate-400 focus:border-indigo-400 focus:outline-none"
-              />
+              <input type="email" required value={newsletterEmail} onChange={e => setNewsletterEmail(e.target.value)} placeholder="Enter your email address" className="flex-1 rounded-lg border border-slate-700 bg-slate-800 px-3.5 py-2.5 text-sm text-white placeholder:text-slate-400 focus:border-indigo-400 focus:outline-none" />
               <Button type="submit" size="lg">
                 Subscribe
               </Button>
@@ -320,59 +251,32 @@ export function HomePage() {
       </MainContainer>
 
       {/* Quick View Modal */}
-      <Modal
-        open={Boolean(quickProduct)}
-        onClose={() => setQuickProduct(null)}
-        title={quickProduct?.name}
-        subtitle={`${quickProduct?.categoryName} • ${quickProduct?.vendorName}`}
-        size="md"
-      >
-        {quickProduct ? (
-          <div className="space-y-4">
-            <img
-              src={quickProduct.images?.[0]}
-              alt={quickProduct.name}
-              className="h-56 w-full rounded-xl border border-slate-200 object-cover"
-            />
+      <Modal open={Boolean(quickProduct)} onClose={() => setQuickProduct(null)} title={quickProduct?.name} subtitle={`${quickProduct?.categoryName} • ${quickProduct?.vendorName}`} size="md">
+        {quickProduct ? <div className="space-y-4">
+            <img src={quickProduct.images?.[0]} alt={quickProduct.name} className="h-56 w-full rounded-xl border border-slate-200 object-cover" />
             <div className="flex items-center justify-between">
-              <PriceDisplay
-                regularPrice={quickProduct.regularPrice}
-                discountPrice={quickProduct.discountPrice}
-              />
+              <PriceDisplay regularPrice={quickProduct.regularPrice} discountPrice={quickProduct.discountPrice} />
               <StockStatus stock={quickProduct.stock} />
             </div>
             <RatingStars rating={quickProduct.rating} reviewCount={quickProduct.reviewCount} />
             <p className="text-sm text-slate-600">{quickProduct.description}</p>
             <div className="flex items-center gap-2 pt-2">
-              {quickProduct.stock > 0 ? (
-                <Button
-                  className="flex-1"
-                  onClick={() => {
-                    addToCart(quickProduct, 1);
-                    setQuickProduct(null);
-                  }}
-                >
+              {quickProduct.stock > 0 ? <Button className="flex-1" onClick={() => {
+            addToCart(quickProduct, 1);
+            setQuickProduct(null);
+          }}>
                   Add to Cart
-                </Button>
-              ) : (
-                <Button
-                  variant="outline"
-                  className="flex-1"
-                  onClick={() => {
-                    handleNotifyMe(quickProduct);
-                    setQuickProduct(null);
-                  }}
-                >
+                </Button> : <Button variant="outline" className="flex-1" onClick={() => {
+            handleNotifyMe(quickProduct);
+            setQuickProduct(null);
+          }}>
                   Notify Me When Restocked
-                </Button>
-              )}
+                </Button>}
               <Link to={`/products/${quickProduct.id}`} onClick={() => setQuickProduct(null)}>
                 <Button variant="outline">Full Details</Button>
               </Link>
             </div>
-          </div>
-        ) : null}
+          </div> : null}
       </Modal>
-    </div>
-  );
-}
+    </div>;
+};

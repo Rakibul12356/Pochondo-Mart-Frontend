@@ -1,72 +1,68 @@
 import axiosInstance, { USE_MOCK_API } from '@/api/axiosInstance';
 import { getDb, simulateDelay, updateDb } from '@/mocks/mockDb';
-
 export const notificationApi = {
-  async getForUser(userId) {
+  getForUser: async userId => {
     if (!USE_MOCK_API) {
       return axiosInstance.get('/notifications');
     }
     await simulateDelay(70);
     const db = getDb();
-    return db.notifications
-      .filter((n) => n.userId === userId)
-      .sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
+    return db.notifications.filter(n => n.userId === userId).sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
   },
-
-  async markAsRead(notificationId) {
+  markAsRead: async notificationId => {
     if (!USE_MOCK_API) {
       return axiosInstance.patch(`/notifications/${notificationId}/read`);
     }
-    updateDb((draft) => {
-      const idx = draft.notifications.findIndex((n) => n.id === notificationId);
+    updateDb(draft => {
+      const idx = draft.notifications.findIndex(n => n.id === notificationId);
       if (idx !== -1) draft.notifications[idx].isRead = true;
       return draft;
     });
-    return { success: true };
+    return {
+      success: true
+    };
   },
-
-  async markAllRead(userId) {
+  markAllRead: async userId => {
     if (!USE_MOCK_API) {
       return axiosInstance.post('/notifications/read-all');
     }
-    updateDb((draft) => {
-      draft.notifications.forEach((n) => {
+    updateDb(draft => {
+      draft.notifications.forEach(n => {
         if (n.userId === userId) n.isRead = true;
       });
       return draft;
     });
-    return { success: true };
-  },
+    return {
+      success: true
+    };
+  }
 };
-
 export const stockAlertApi = {
-  async getForCustomer(customerId) {
+  getForCustomer: async customerId => {
     if (!USE_MOCK_API) {
       return axiosInstance.get('/stock-alerts');
     }
     await simulateDelay(70);
     const db = getDb();
-    const prodMap = Object.fromEntries(db.products.map((p) => [p.id, p]));
-    return db.stockAlerts
-      .filter((a) => a.customerId === customerId)
-      .map((a) => ({
-        ...a,
-        product: prodMap[a.productId] || null,
-      }))
-      .sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
+    const prodMap = Object.fromEntries(db.products.map(p => [p.id, p]));
+    return db.stockAlerts.filter(a => a.customerId === customerId).map(a => ({
+      ...a,
+      product: prodMap[a.productId] || null
+    })).sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
   },
-
-  async subscribe(customerId, product) {
+  subscribe: async (customerId, product) => {
     if (!USE_MOCK_API) {
-      return axiosInstance.post('/stock-alerts', { productId: product.id });
+      return axiosInstance.post('/stock-alerts', {
+        productId: product.id
+      });
     }
     await simulateDelay(110);
     const db = getDb();
-    const exists = db.stockAlerts.some(
-      (a) => a.customerId === customerId && a.productId === product.id && !a.notified
-    );
+    const exists = db.stockAlerts.some(a => a.customerId === customerId && a.productId === product.id && !a.notified);
     if (exists) {
-      return { alreadySubscribed: true };
+      return {
+        alreadySubscribed: true
+      };
     }
     const newAlert = {
       id: `sa-${Date.now()}`,
@@ -74,23 +70,24 @@ export const stockAlertApi = {
       productId: product.id,
       productName: product.name,
       notified: false,
-      createdAt: new Date().toISOString(),
+      createdAt: new Date().toISOString()
     };
-    updateDb((draft) => {
+    updateDb(draft => {
       draft.stockAlerts.unshift(newAlert);
       return draft;
     });
     return newAlert;
   },
-
-  async remove(alertId) {
+  remove: async alertId => {
     if (!USE_MOCK_API) {
       return axiosInstance.delete(`/stock-alerts/${alertId}`);
     }
-    updateDb((draft) => {
-      draft.stockAlerts = draft.stockAlerts.filter((a) => a.id !== alertId);
+    updateDb(draft => {
+      draft.stockAlerts = draft.stockAlerts.filter(a => a.id !== alertId);
       return draft;
     });
-    return { success: true };
-  },
+    return {
+      success: true
+    };
+  }
 };

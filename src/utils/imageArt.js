@@ -1,4 +1,4 @@
-export function createPlaceholderArt(label, bg = '#eef2ff', fg = '#4338ca') {
+export const createPlaceholderArt = (label, bg = '#eef2ff', fg = '#4338ca') => {
   const safeLabel = String(label || 'Product').slice(0, 22).replace(/[&<>"]/g, '');
   const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="600" height="480" viewBox="0 0 600 480">
     <defs>
@@ -15,4 +15,4 @@ export function createPlaceholderArt(label, bg = '#eef2ff', fg = '#4338ca') {
     <text x="300" y="362" text-anchor="middle" font-family="Inter, Arial, sans-serif" font-size="14" fill="#64748b">Pochondo Verified Item</text>
   </svg>`;
   return `data:image/svg+xml;utf8,${encodeURIComponent(svg)}`;
-}
+};

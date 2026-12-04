@@ -3,14 +3,14 @@ import { FileQuestion, ShieldAlert } from 'lucide-react';
 import { Button } from '@/components/common/Button';
 import { useAuth } from '@/context/AuthContext';
 import { ROLE_HOME_ROUTES } from '@/constants/roles';
-
-export function AccessDeniedPage() {
-  const { role, isAuthenticated } = useAuth();
+export const AccessDeniedPage = () => {
+  const {
+    role,
+    isAuthenticated
+  } = useAuth();
   const navigate = useNavigate();
   const home = isAuthenticated ? ROLE_HOME_ROUTES[role] || '/' : '/login';
-
-  return (
-    <div className="flex min-h-screen flex-col items-center justify-center bg-slate-50 px-4 text-center">
+  return <div className="flex min-h-screen flex-col items-center justify-center bg-slate-50 px-4 text-center">
       <div className="flex h-16 w-16 items-center justify-center rounded-2xl bg-rose-100 text-rose-600">
         <ShieldAlert className="h-8 w-8" />
       </div>
@@ -26,13 +26,10 @@ export function AccessDeniedPage() {
           <Button variant="outline">Back to Storefront</Button>
         </Link>
       </div>
-    </div>
-  );
-}
-
-export function NotFoundPage() {
-  return (
-    <div className="flex min-h-screen flex-col items-center justify-center bg-slate-50 px-4 text-center">
+    </div>;
+};
+export const NotFoundPage = () => {
+  return <div className="flex min-h-screen flex-col items-center justify-center bg-slate-50 px-4 text-center">
       <div className="flex h-16 w-16 items-center justify-center rounded-2xl bg-indigo-100 text-indigo-600">
         <FileQuestion className="h-8 w-8" />
       </div>
@@ -48,6 +45,5 @@ export function NotFoundPage() {
           <Button variant="outline">Browse Products</Button>
         </Link>
       </div>
-    </div>
-  );
-}
+    </div>;
+};

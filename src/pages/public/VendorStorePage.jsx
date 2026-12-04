@@ -14,26 +14,42 @@ import { productApi } from '@/features/products/product.api';
 import { stockAlertApi } from '@/features/notifications/notification.api';
 import { queryKeys } from '@/api/queryKeys';
 import { useAuth } from '@/context/AuthContext';
-
-export function VendorStorePage() {
-  const { vendorId } = useParams();
+export const VendorStorePage = () => {
+  const {
+    vendorId
+  } = useParams();
   const [search, setSearch] = useState('');
-  const { user, isAuthenticated } = useAuth();
+  const {
+    user,
+    isAuthenticated
+  } = useAuth();
   const navigate = useNavigate();
-
-  const { data: vendor, isLoading: loadingVendor, isError } = useQuery({
+  const {
+    data: vendor,
+    isLoading: loadingVendor,
+    isError
+  } = useQuery({
     queryKey: queryKeys.vendors.detail(vendorId),
     queryFn: () => vendorApi.getById(vendorId),
-    enabled: Boolean(vendorId),
+    enabled: Boolean(vendorId)
   });
-
-  const { data: products = [], isLoading: loadingProducts } = useQuery({
-    queryKey: queryKeys.products.list({ vendorId, onlyActive: true, search }),
-    queryFn: () => productApi.getAll({ vendorId, onlyActive: true, search }),
-    enabled: Boolean(vendorId),
+  const {
+    data: products = [],
+    isLoading: loadingProducts
+  } = useQuery({
+    queryKey: queryKeys.products.list({
+      vendorId,
+      onlyActive: true,
+      search
+    }),
+    queryFn: () => productApi.getAll({
+      vendorId,
+      onlyActive: true,
+      search
+    }),
+    enabled: Boolean(vendorId)
   });
-
-  const handleNotifyMe = async (product) => {
+  const handleNotifyMe = async product => {
     if (!isAuthenticated) {
       toast.error('Sign in to subscribe to restock alerts.');
       navigate('/login');
@@ -42,33 +58,27 @@ export function VendorStorePage() {
     await stockAlertApi.subscribe(user.id, product);
     toast.success(`Subscribed to stock alert for ${product.name}`);
   };
-
   if (loadingVendor) {
-    return (
-      <MainContainer className="py-8">
+    return <MainContainer className="py-8">
         <Skeleton className="h-44 w-full" />
-      </MainContainer>
-    );
+      </MainContainer>;
   }
-
   if (isError || !vendor) {
-    return (
-      <MainContainer className="py-12">
+    return <MainContainer className="py-12">
         <ErrorState title="Vendor store not found" />
-      </MainContainer>
-    );
+      </MainContainer>;
   }
-
-  return (
-    <MainContainer className="py-8 space-y-8">
+  return <MainContainer className="py-8 space-y-8">
       <div>
-        <Breadcrumbs
-          items={[
-            { label: 'Home', to: '/' },
-            { label: 'Products', to: '/products' },
-            { label: vendor.storeName },
-          ]}
-        />
+        <Breadcrumbs items={[{
+        label: 'Home',
+        to: '/'
+      }, {
+        label: 'Products',
+        to: '/products'
+      }, {
+        label: vendor.storeName
+      }]} />
 
         <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-[var(--bm-shadow-card)]">
           <div className="flex flex-col gap-5 sm:flex-row sm:items-center sm:justify-between">
@@ -97,22 +107,9 @@ export function VendorStorePage() {
 
       <div className="flex flex-wrap items-center justify-between gap-3">
         <h2 className="text-lg font-bold text-slate-900">Store Catalog</h2>
-        <SearchInput
-          value={search}
-          onChange={(e) => setSearch(e.target.value)}
-          onClear={() => setSearch('')}
-          placeholder="Search inside store..."
-          className="w-full sm:w-64"
-        />
+        <SearchInput value={search} onChange={e => setSearch(e.target.value)} onClear={() => setSearch('')} placeholder="Search inside store..." className="w-full sm:w-64" />
       </div>
 
-      {loadingProducts ? (
-        <Skeleton className="h-64 w-full" />
-      ) : products.length === 0 ? (
-        <EmptyState title="No products found in this store" />
-      ) : (
-        <ProductGrid products={products} onNotifyMe={handleNotifyMe} />
-      )}
-    </MainContainer>
-  );
-}
+      {loadingProducts ? <Skeleton className="h-64 w-full" /> : products.length === 0 ? <EmptyState title="No products found in this store" /> : <ProductGrid products={products} onNotifyMe={handleNotifyMe} />}
+    </MainContainer>;
+};

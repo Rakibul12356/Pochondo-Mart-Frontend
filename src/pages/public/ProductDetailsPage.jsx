@@ -1,16 +1,7 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
-import {
-  BellRing,
-  CheckCircle2,
-  MapPin,
-  ShieldCheck,
-  ShoppingCart,
-  Store,
-  Truck,
-  Zap,
-} from 'lucide-react';
+import { BellRing, CheckCircle2, MapPin, ShieldCheck, ShoppingCart, Store, Truck, Zap } from 'lucide-react';
 import toast from 'react-hot-toast';
 import { MainContainer } from '@/components/common/MainContainer';
 import { Breadcrumbs } from '@/components/common/PaginationAndHeader';
@@ -18,15 +9,7 @@ import { Button } from '@/components/common/Button';
 import { Badge } from '@/components/common/Badge';
 import { Card, CardContent } from '@/components/common/Card';
 import { ErrorState, Skeleton } from '@/components/common/Feedback';
-import {
-  PriceDisplay,
-  ProductGallery,
-  ProductGrid,
-  QuantitySelector,
-  RatingStars,
-  StockStatus,
-  WishlistButton,
-} from '@/components/ecommerce/EcommerceComponents';
+import { PriceDisplay, ProductGallery, ProductGrid, QuantitySelector, RatingStars, StockStatus, WishlistButton } from '@/components/ecommerce/EcommerceComponents';
 import { productApi } from '@/features/products/product.api';
 import { reviewApi } from '@/features/reviews/review.api';
 import { stockAlertApi } from '@/features/notifications/notification.api';
@@ -36,63 +19,67 @@ import { useCart } from '@/context/CartContext';
 import { formatDate } from '@/utils/formatters';
 import { withRouter } from '@/routes/withRouter';
 import { cn } from '@/utils/cn';
-
-function ProductDetailsPage({ params, navigate }) {
+const ProductDetailsPage = ({
+  params,
+  navigate
+}) => {
   const productId = params.productId;
   const [quantity, setQuantity] = useState(1);
   const [selectedVariant, setSelectedVariant] = useState('');
-  const { user, isAuthenticated } = useAuth();
-  const { addToCart } = useCart();
-
+  const {
+    user,
+    isAuthenticated
+  } = useAuth();
+  const {
+    addToCart
+  } = useCart();
   const {
     data: product,
     isLoading,
     isError,
-    refetch,
+    refetch
   } = useQuery({
     queryKey: queryKeys.products.detail(productId),
     queryFn: () => productApi.getById(productId),
-    enabled: Boolean(productId),
+    enabled: Boolean(productId)
   });
-
-  const { data: reviews = [] } = useQuery({
+  const {
+    data: reviews = []
+  } = useQuery({
     queryKey: queryKeys.reviews.byProduct(productId),
-    queryFn: () => reviewApi.getAll({ productId }),
-    enabled: Boolean(productId),
+    queryFn: () => reviewApi.getAll({
+      productId
+    }),
+    enabled: Boolean(productId)
   });
-
-  const { data: allCategoryProducts = [] } = useQuery({
-    queryKey: queryKeys.products.list({ categoryId: product?.categoryId, onlyActive: true }),
-    queryFn: () => productApi.getAll({ categoryId: product.categoryId, onlyActive: true }),
-    enabled: Boolean(product?.categoryId),
+  const {
+    data: allCategoryProducts = []
+  } = useQuery({
+    queryKey: queryKeys.products.list({
+      categoryId: product?.categoryId,
+      onlyActive: true
+    }),
+    queryFn: () => productApi.getAll({
+      categoryId: product.categoryId,
+      onlyActive: true
+    }),
+    enabled: Boolean(product?.categoryId)
   });
-
   if (isLoading) {
-    return (
-      <MainContainer className="py-8">
+    return <MainContainer className="py-8">
         <div className="grid gap-8 lg:grid-cols-2">
           <Skeleton className="h-96 w-full" />
           <Skeleton className="h-96 w-full" />
         </div>
-      </MainContainer>
-    );
+      </MainContainer>;
   }
-
   if (isError || !product) {
-    return (
-      <MainContainer className="py-12">
-        <ErrorState
-          title="Product not found"
-          description="This item may have been removed or is unavailable."
-          onRetry={refetch}
-        />
-      </MainContainer>
-    );
+    return <MainContainer className="py-12">
+        <ErrorState title="Product not found" description="This item may have been removed or is unavailable." onRetry={refetch} />
+      </MainContainer>;
   }
-
   const activeVariant = selectedVariant || product.variants?.[0] || 'Standard';
-  const relatedProducts = allCategoryProducts.filter((p) => p.id !== product.id).slice(0, 4);
-
+  const relatedProducts = allCategoryProducts.filter(p => p.id !== product.id).slice(0, 4);
   const handleNotifyMe = async (target = product) => {
     if (!isAuthenticated) {
       toast.error('Please sign in as a customer to subscribe to stock alerts.');
@@ -100,28 +87,23 @@ function ProductDetailsPage({ params, navigate }) {
       return;
     }
     const res = await stockAlertApi.subscribe(user.id, target);
-    toast.success(
-      res.alreadySubscribed
-        ? 'Already subscribed to stock alerts for this product.'
-        : `You will be notified as soon as ${target.name} is restocked.`
-    );
+    toast.success(res.alreadySubscribed ? 'Already subscribed to stock alerts for this product.' : `You will be notified as soon as ${target.name} is restocked.`);
   };
-
   const handleBuyNow = () => {
     addToCart(product, quantity, activeVariant);
     navigate('/checkout');
   };
-
-  return (
-    <MainContainer className="py-8 space-y-12">
+  return <MainContainer className="py-8 space-y-12">
       <div>
-        <Breadcrumbs
-          items={[
-            { label: 'Home', to: '/' },
-            { label: product.categoryName, to: `/categories/${product.categoryId}` },
-            { label: product.name },
-          ]}
-        />
+        <Breadcrumbs items={[{
+        label: 'Home',
+        to: '/'
+      }, {
+        label: product.categoryName,
+        to: `/categories/${product.categoryId}`
+      }, {
+        label: product.name
+      }]} />
 
         <div className="grid gap-8 lg:grid-cols-12">
           <div className="lg:col-span-6">
@@ -144,82 +126,37 @@ function ProductDetailsPage({ params, navigate }) {
             </div>
 
             <div className="rounded-xl border border-slate-200 bg-white p-4">
-              <PriceDisplay
-                regularPrice={product.regularPrice}
-                discountPrice={product.discountPrice}
-                size="lg"
-              />
-              {product.discountSchedule?.endDate && product.discountPrice ? (
-                <p className="mt-1 text-xs text-rose-600 font-medium">
+              <PriceDisplay regularPrice={product.regularPrice} discountPrice={product.discountPrice} size="lg" />
+              {product.discountSchedule?.endDate && product.discountPrice ? <p className="mt-1 text-xs text-rose-600 font-medium">
                   Promotional offer valid until {formatDate(product.discountSchedule.endDate)}
-                </p>
-              ) : null}
+                </p> : null}
             </div>
 
             {/* Variants */}
-            {product.variants?.length ? (
-              <div>
+            {product.variants?.length ? <div>
                 <p className="mb-2 text-xs font-semibold uppercase tracking-wider text-slate-600">
                   Available Variants
                 </p>
                 <div className="flex flex-wrap gap-2">
-                  {product.variants.map((variant) => (
-                    <button
-                      key={variant}
-                      type="button"
-                      onClick={() => setSelectedVariant(variant)}
-                      className={cn(
-                        'rounded-lg border px-3.5 py-1.5 text-xs font-medium transition-colors cursor-pointer',
-                        activeVariant === variant
-                          ? 'border-indigo-600 bg-indigo-50 text-indigo-700'
-                          : 'border-slate-200 bg-white text-slate-700 hover:border-slate-300'
-                      )}
-                    >
+                  {product.variants.map(variant => <button key={variant} type="button" onClick={() => setSelectedVariant(variant)} className={cn('rounded-lg border px-3.5 py-1.5 text-xs font-medium transition-colors cursor-pointer', activeVariant === variant ? 'border-indigo-600 bg-indigo-50 text-indigo-700' : 'border-slate-200 bg-white text-slate-700 hover:border-slate-300')}>
                       {variant}
-                    </button>
-                  ))}
+                    </button>)}
                 </div>
-              </div>
-            ) : null}
+              </div> : null}
 
             {/* Quantity & Actions */}
             <div className="flex flex-wrap items-center gap-3 pt-1">
-              {product.stock > 0 ? (
-                <>
-                  <QuantitySelector
-                    value={quantity}
-                    max={product.stock}
-                    onChange={setQuantity}
-                  />
-                  <Button
-                    size="lg"
-                    leftIcon={ShoppingCart}
-                    onClick={() => addToCart(product, quantity, activeVariant)}
-                    className="flex-1 min-w-[140px]"
-                  >
+              {product.stock > 0 ? <>
+                  <QuantitySelector value={quantity} max={product.stock} onChange={setQuantity} />
+                  <Button size="lg" leftIcon={ShoppingCart} onClick={() => addToCart(product, quantity, activeVariant)} className="flex-1 min-w-[140px]">
                     Add to Cart
                   </Button>
-                  <Button
-                    size="lg"
-                    variant="secondary"
-                    leftIcon={Zap}
-                    onClick={handleBuyNow}
-                    className="flex-1 min-w-[130px]"
-                  >
+                  <Button size="lg" variant="secondary" leftIcon={Zap} onClick={handleBuyNow} className="flex-1 min-w-[130px]">
                     Buy Now
                   </Button>
-                </>
-              ) : (
-                <Button
-                  size="lg"
-                  variant="outline"
-                  leftIcon={BellRing}
-                  onClick={() => handleNotifyMe(product)}
-                  className="flex-1"
-                >
+                </> : <Button size="lg" variant="outline" leftIcon={BellRing} onClick={() => handleNotifyMe(product)} className="flex-1">
                   Notify Me When Back in Stock
-                </Button>
-              )}
+                </Button>}
               <WishlistButton product={product} className="h-11 w-11" />
             </div>
 
@@ -230,18 +167,11 @@ function ProductDetailsPage({ params, navigate }) {
                   <Store className="h-5 w-5 text-indigo-600 shrink-0 mt-0.5" />
                   <div className="min-w-0">
                     <p className="text-xs text-slate-500">Sold By</p>
-                    {product.vendorId ? (
-                      <Link
-                        to={`/vendors/${product.vendorId}`}
-                        className="text-sm font-semibold text-indigo-600 hover:underline truncate block"
-                      >
+                    {product.vendorId ? <Link to={`/vendors/${product.vendorId}`} className="text-sm font-semibold text-indigo-600 hover:underline truncate block">
                         {product.vendorName}
-                      </Link>
-                    ) : (
-                      <p className="text-sm font-semibold text-slate-900">
+                      </Link> : <p className="text-sm font-semibold text-slate-900">
                         Pochondo Official
-                      </p>
-                    )}
+                      </p>}
                     <p className="mt-0.5 text-[11px] text-slate-500">
                       {product.ownerType === 'PLATFORM' ? 'Official Platform Stock' : 'Verified Merchant'}
                     </p>
@@ -286,16 +216,12 @@ function ProductDetailsPage({ params, navigate }) {
         <h2 className="text-xl font-bold text-slate-900">
           Customer Reviews ({reviews.length})
         </h2>
-        {reviews.length === 0 ? (
-          <Card>
+        {reviews.length === 0 ? <Card>
             <CardContent className="p-6 text-sm text-slate-500">
               No written reviews yet. Purchased customers can submit a review from their Customer Dashboard.
             </CardContent>
-          </Card>
-        ) : (
-          <div className="grid gap-4 md:grid-cols-2">
-            {reviews.map((rev) => (
-              <Card key={rev.id}>
+          </Card> : <div className="grid gap-4 md:grid-cols-2">
+            {reviews.map(rev => <Card key={rev.id}>
                 <CardContent className="p-5 space-y-2">
                   <div className="flex items-center justify-between gap-2">
                     <RatingStars rating={rev.rating} />
@@ -305,21 +231,15 @@ function ProductDetailsPage({ params, navigate }) {
                   <p className="text-xs leading-relaxed text-slate-600">{rev.comment}</p>
                   <p className="text-[11px] font-medium text-slate-500">— {rev.customerName}</p>
                 </CardContent>
-              </Card>
-            ))}
-          </div>
-        )}
+              </Card>)}
+          </div>}
       </section>
 
       {/* Related Products */}
-      {relatedProducts.length > 0 ? (
-        <section className="space-y-4">
+      {relatedProducts.length > 0 ? <section className="space-y-4">
           <h2 className="text-xl font-bold text-slate-900">Related Products</h2>
           <ProductGrid products={relatedProducts} onNotifyMe={handleNotifyMe} />
-        </section>
-      ) : null}
-    </MainContainer>
-  );
-}
-
+        </section> : null}
+    </MainContainer>;
+};
 export default withRouter(ProductDetailsPage);

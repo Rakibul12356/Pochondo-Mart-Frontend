@@ -10,22 +10,17 @@ import { walletApi } from '@/features/wallets/wallet.api';
 import { vendorApi } from '@/features/vendors/vendor.api';
 import { queryKeys } from '@/api/queryKeys';
 import { formatBDT, formatDateTime } from '@/utils/formatters';
-
-export function SuperAdminFinancialOverviewPage() {
-  const { data } = useQuery({
+export const SuperAdminFinancialOverviewPage = () => {
+  const {
+    data
+  } = useQuery({
     queryKey: queryKeys.analytics.dashboard('super-admin-fin', {}),
-    queryFn: () => analyticsApi.getPlatformAnalytics({}),
+    queryFn: () => analyticsApi.getPlatformAnalytics({})
   });
-
   const kpis = data?.kpis || {};
   const netPlatformIncome = kpis.netPlatformIncome || 0;
-
-  return (
-    <div className="space-y-6">
-      <PageHeader
-        title="Platform Financial Overview"
-        subtitle="Strict separation between Gross Marketplace Sales (GMV) and actual Platform Income."
-      />
+  return <div className="space-y-6">
+      <PageHeader title="Platform Financial Overview" subtitle="Strict separation between Gross Marketplace Sales (GMV) and actual Platform Income." />
 
       <div className="flex items-start gap-3 rounded-xl border border-indigo-200 bg-indigo-50 p-4 text-xs text-indigo-900">
         <AlertCircle className="h-5 w-5 shrink-0 text-indigo-600" />
@@ -73,81 +68,93 @@ export function SuperAdminFinancialOverviewPage() {
           </div>
         </CardContent>
       </Card>
-    </div>
-  );
-}
-
-export function SuperAdminTransactionsPage() {
-  const { data: transactions = [], isLoading } = useQuery({
+    </div>;
+};
+export const SuperAdminTransactionsPage = () => {
+  const {
+    data: transactions = [],
+    isLoading
+  } = useQuery({
     queryKey: queryKeys.wallets.transactions({}),
-    queryFn: () => walletApi.getAllTransactions(),
+    queryFn: () => walletApi.getAllTransactions()
   });
-
-  const columns = [
-    { key: 'createdAt', label: 'Date', sortable: true, render: (r) => formatDateTime(r.createdAt) },
-    { key: 'vendorName', label: 'Vendor', sortable: true },
-    {
-      key: 'type',
-      label: 'Type',
-      render: (r) => (
-        <Badge variant={r.direction === 'CREDIT' ? 'success' : 'warning'}>
+  const columns = [{
+    key: 'createdAt',
+    label: 'Date',
+    sortable: true,
+    render: r => formatDateTime(r.createdAt)
+  }, {
+    key: 'vendorName',
+    label: 'Vendor',
+    sortable: true
+  }, {
+    key: 'type',
+    label: 'Type',
+    render: r => <Badge variant={r.direction === 'CREDIT' ? 'success' : 'warning'}>
           {r.direction === 'CREDIT' ? <ArrowDownLeft className="h-3 w-3" /> : <ArrowUpRight className="h-3 w-3" />}
           {r.type}
         </Badge>
-      ),
-    },
-    { key: 'description', label: 'Description' },
-    {
-      key: 'amount',
-      label: 'Amount',
-      align: 'right',
-      sortable: true,
-      render: (r) => (
-        <span className={`font-bold ${r.direction === 'CREDIT' ? 'text-emerald-600' : 'text-rose-600'}`}>
+  }, {
+    key: 'description',
+    label: 'Description'
+  }, {
+    key: 'amount',
+    label: 'Amount',
+    align: 'right',
+    sortable: true,
+    render: r => <span className={`font-bold ${r.direction === 'CREDIT' ? 'text-emerald-600' : 'text-rose-600'}`}>
           {formatBDT(r.amount)}
         </span>
-      ),
-    },
-  ];
-
-  return (
-    <div className="space-y-5">
+  }];
+  return <div className="space-y-5">
       <PageHeader title="Platform Wallet Transactions" subtitle="All vendor hold-release credits and withdrawal payout debits." />
       <DataTable columns={columns} data={transactions} loading={isLoading} searchKeys={['vendorName', 'description', 'type']} />
-    </div>
-  );
-}
-
-export function SuperAdminVendorWalletsPage() {
-  const { data: vendors = [], isLoading } = useQuery({
+    </div>;
+};
+export const SuperAdminVendorWalletsPage = () => {
+  const {
+    data: vendors = [],
+    isLoading
+  } = useQuery({
     queryKey: queryKeys.vendors.all,
-    queryFn: () => vendorApi.getAll(),
+    queryFn: () => vendorApi.getAll()
   });
-
-  const columns = [
-    { key: 'storeName', label: 'Vendor Store', sortable: true },
-    { key: 'status', label: 'Status', render: (r) => <StatusBadge status={r.status} /> },
-    { key: 'totalEarnings', label: 'Total Earnings', sortable: true, render: (r) => formatBDT(r.totalEarnings) },
-    {
-      key: 'availableBalance',
-      label: 'Available Balance',
-      sortable: true,
-      render: (r) => <span className="font-semibold text-emerald-700">{formatBDT(r.availableBalance)}</span>,
-    },
-    {
-      key: 'holdBalance',
-      label: 'Hold Balance (72h)',
-      sortable: true,
-      render: (r) => <span className="font-semibold text-amber-600">{formatBDT(r.holdBalance)}</span>,
-    },
-    { key: 'totalWithdrawn', label: 'Withdrawn', sortable: true, render: (r) => formatBDT(r.totalWithdrawn) },
-    { key: 'totalPlatformCommission', label: 'Commission Paid', sortable: true, render: (r) => formatBDT(r.totalPlatformCommission) },
-  ];
-
-  return (
-    <div className="space-y-5">
+  const columns = [{
+    key: 'storeName',
+    label: 'Vendor Store',
+    sortable: true
+  }, {
+    key: 'status',
+    label: 'Status',
+    render: r => <StatusBadge status={r.status} />
+  }, {
+    key: 'totalEarnings',
+    label: 'Total Earnings',
+    sortable: true,
+    render: r => formatBDT(r.totalEarnings)
+  }, {
+    key: 'availableBalance',
+    label: 'Available Balance',
+    sortable: true,
+    render: r => <span className="font-semibold text-emerald-700">{formatBDT(r.availableBalance)}</span>
+  }, {
+    key: 'holdBalance',
+    label: 'Hold Balance (72h)',
+    sortable: true,
+    render: r => <span className="font-semibold text-amber-600">{formatBDT(r.holdBalance)}</span>
+  }, {
+    key: 'totalWithdrawn',
+    label: 'Withdrawn',
+    sortable: true,
+    render: r => formatBDT(r.totalWithdrawn)
+  }, {
+    key: 'totalPlatformCommission',
+    label: 'Commission Paid',
+    sortable: true,
+    render: r => formatBDT(r.totalPlatformCommission)
+  }];
+  return <div className="space-y-5">
       <PageHeader title="Vendor Wallets Overview" subtitle="Live breakdown of vendor balances, 72-hour holds, and payouts." />
       <DataTable columns={columns} data={vendors} loading={isLoading} searchKeys={['storeName', 'ownerName']} />
-    </div>
-  );
-}
+    </div>;
+};

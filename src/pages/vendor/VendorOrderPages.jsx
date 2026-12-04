@@ -17,197 +17,157 @@ import { ORDER_STATUS } from '@/constants/orderStatus';
 import { getAllowedNextStatuses } from '@/utils/businessLogic';
 import { formatBDT, formatDateTime } from '@/utils/formatters';
 import { confirmAction, confirmWithReason } from '@/utils/swal';
-
-export function VendorOrdersPage() {
-  const { user } = useAuth();
+export const VendorOrdersPage = () => {
+  const {
+    user
+  } = useAuth();
   const vendorId = user?.vendorId || user?.vendorProfile?.id;
   const [statusFilter, setStatusFilter] = useState('');
   const navigate = useNavigate();
-
-  const { data: suborders = [], isLoading } = useQuery({
-    queryKey: queryKeys.orders.suborders({ vendorId, status: statusFilter }),
-    queryFn: () => orderApi.getSuborders({ vendorId, status: statusFilter }),
-    enabled: Boolean(vendorId),
+  const {
+    data: suborders = [],
+    isLoading
+  } = useQuery({
+    queryKey: queryKeys.orders.suborders({
+      vendorId,
+      status: statusFilter
+    }),
+    queryFn: () => orderApi.getSuborders({
+      vendorId,
+      status: statusFilter
+    }),
+    enabled: Boolean(vendorId)
   });
-
-  const columns = [
-    {
-      key: 'id',
-      label: 'Suborder ID',
-      sortable: true,
-      render: (r) => (
-        <Link to={`/vendor/orders/${r.id}`} className="font-semibold text-indigo-600 hover:underline">
+  const columns = [{
+    key: 'id',
+    label: 'Suborder ID',
+    sortable: true,
+    render: r => <Link to={`/vendor/orders/${r.id}`} className="font-semibold text-indigo-600 hover:underline">
           {r.id}
         </Link>
-      ),
-    },
-    { key: 'parentOrderId', label: 'Parent Order', sortable: true },
-    {
-      key: 'customerName',
-      label: 'Customer',
-      render: (r) => (
-        <div>
+  }, {
+    key: 'parentOrderId',
+    label: 'Parent Order',
+    sortable: true
+  }, {
+    key: 'customerName',
+    label: 'Customer',
+    render: r => <div>
           <p className="font-medium text-slate-900">{r.customerName}</p>
           <p className="text-[11px] text-slate-500">{r.shippingCity}</p>
         </div>
-      ),
-    },
-    {
-      key: 'subtotal',
-      label: 'Sales',
-      sortable: true,
-      render: (r) => formatBDT(r.subtotal),
-    },
-    {
-      key: 'vendorEarnings',
-      label: 'Your Earnings',
-      sortable: true,
-      render: (r) => (
-        <span className="font-semibold text-emerald-700">{formatBDT(r.vendorEarnings)}</span>
-      ),
-    },
-    {
-      key: 'status',
-      label: 'Status',
-      render: (r) => <StatusBadge status={r.status} />,
-    },
-    {
-      key: 'actions',
-      label: 'Action',
-      align: 'right',
-      render: (r) => (
-        <Button
-          size="xs"
-          variant="outline"
-          leftIcon={Eye}
-          onClick={() => navigate(`/vendor/orders/${r.id}`)}
-        >
+  }, {
+    key: 'subtotal',
+    label: 'Sales',
+    sortable: true,
+    render: r => formatBDT(r.subtotal)
+  }, {
+    key: 'vendorEarnings',
+    label: 'Your Earnings',
+    sortable: true,
+    render: r => <span className="font-semibold text-emerald-700">{formatBDT(r.vendorEarnings)}</span>
+  }, {
+    key: 'status',
+    label: 'Status',
+    render: r => <StatusBadge status={r.status} />
+  }, {
+    key: 'actions',
+    label: 'Action',
+    align: 'right',
+    render: r => <Button size="xs" variant="outline" leftIcon={Eye} onClick={() => navigate(`/vendor/orders/${r.id}`)}>
           Manage
         </Button>
-      ),
-    },
-  ];
-
-  return (
-    <div className="space-y-5">
-      <PageHeader
-        title="Vendor Orders"
-        subtitle="Manage only your store's suborders and advance fulfillment status."
-      />
-      <DataTable
-        columns={columns}
-        data={suborders}
-        loading={isLoading}
-        searchPlaceholder="Search suborder, parent order, customer..."
-        searchKeys={['id', 'parentOrderId', 'customerName', 'shippingCity']}
-        filters={
-          <Select
-            value={statusFilter}
-            onChange={(e) => setStatusFilter(e.target.value)}
-            className="w-44 text-xs"
-          >
+  }];
+  return <div className="space-y-5">
+      <PageHeader title="Vendor Orders" subtitle="Manage only your store's suborders and advance fulfillment status." />
+      <DataTable columns={columns} data={suborders} loading={isLoading} searchPlaceholder="Search suborder, parent order, customer..." searchKeys={['id', 'parentOrderId', 'customerName', 'shippingCity']} filters={<Select value={statusFilter} onChange={e => setStatusFilter(e.target.value)} className="w-44 text-xs">
             <option value="">All Statuses</option>
-            {Object.values(ORDER_STATUS).map((s) => (
-              <option key={s} value={s}>
+            {Object.values(ORDER_STATUS).map(s => <option key={s} value={s}>
                 {s}
-              </option>
-            ))}
-          </Select>
-        }
-      />
-    </div>
-  );
-}
-
-export function VendorOrderDetailPage() {
-  const { orderId: suborderId } = useParams();
+              </option>)}
+          </Select>} />
+    </div>;
+};
+export const VendorOrderDetailPage = () => {
+  const {
+    orderId: suborderId
+  } = useParams();
   const qc = useQueryClient();
-
-  const { data: suborder, isLoading, isError, refetch } = useQuery({
+  const {
+    data: suborder,
+    isLoading,
+    isError,
+    refetch
+  } = useQuery({
     queryKey: queryKeys.orders.suborderDetail(suborderId),
     queryFn: () => orderApi.getSuborderById(suborderId),
-    enabled: Boolean(suborderId),
+    enabled: Boolean(suborderId)
   });
-
   const statusMutation = useMutation({
-    mutationFn: ({ nextStatus, reason }) =>
-      orderApi.updateSuborderStatus(suborderId, nextStatus, reason),
+    mutationFn: ({
+      nextStatus,
+      reason
+    }) => orderApi.updateSuborderStatus(suborderId, nextStatus, reason),
     onSuccess: () => {
-      qc.invalidateQueries({ queryKey: queryKeys.orders.all });
-      qc.invalidateQueries({ queryKey: queryKeys.orders.suborderDetail(suborderId) });
-      qc.invalidateQueries({ queryKey: queryKeys.wallets.all });
+      qc.invalidateQueries({
+        queryKey: queryKeys.orders.all
+      });
+      qc.invalidateQueries({
+        queryKey: queryKeys.orders.suborderDetail(suborderId)
+      });
+      qc.invalidateQueries({
+        queryKey: queryKeys.wallets.all
+      });
       toast.success('Order status updated!');
     },
-    onError: (err) => toast.error(err.message),
+    onError: err => toast.error(err.message)
   });
-
   if (isLoading) return <Skeleton className="h-80 w-full" />;
   if (isError || !suborder) return <ErrorState title="Suborder not found" onRetry={refetch} />;
-
   const allowedNext = getAllowedNextStatuses(suborder.status);
-
-  const handleTransition = async (nextStatus) => {
+  const handleTransition = async nextStatus => {
     if (nextStatus === ORDER_STATUS.CANCELLED) {
-      const { confirmed, reason } = await confirmWithReason({
+      const {
+        confirmed,
+        reason
+      } = await confirmWithReason({
         title: `Cancel Suborder ${suborder.id}?`,
         inputLabel: 'Cancellation Reason',
-        confirmText: 'Cancel Suborder',
+        confirmText: 'Cancel Suborder'
       });
-      if (confirmed) statusMutation.mutate({ nextStatus, reason });
+      if (confirmed) statusMutation.mutate({
+        nextStatus,
+        reason
+      });
       return;
     }
-
     const ok = await confirmAction({
       title: `Move to ${nextStatus}?`,
-      text:
-        nextStatus === ORDER_STATUS.DELIVERED
-          ? 'Marking as DELIVERED starts the 72-hour hold period for your earnings.'
-          : `Confirm updating ${suborder.id} status to ${nextStatus}.`,
-      confirmText: `Mark ${nextStatus}`,
+      text: nextStatus === ORDER_STATUS.DELIVERED ? 'Marking as DELIVERED starts the 72-hour hold period for your earnings.' : `Confirm updating ${suborder.id} status to ${nextStatus}.`,
+      confirmText: `Mark ${nextStatus}`
     });
-    if (ok) statusMutation.mutate({ nextStatus });
+    if (ok) statusMutation.mutate({
+      nextStatus
+    });
   };
+  return <div className="space-y-6">
+      <PageHeader title={`Suborder ${suborder.id}`} subtitle={`Parent Order: ${suborder.parentOrderId} • Placed ${formatDateTime(suborder.createdAt)}`} breadcrumbs={[{
+      label: 'Vendor',
+      to: '/vendor'
+    }, {
+      label: 'Orders',
+      to: '/vendor/orders'
+    }, {
+      label: suborder.id
+    }]} actions={<div className="flex flex-wrap gap-2">
+            {allowedNext.map(next => <Button key={next} size="sm" variant={next === ORDER_STATUS.CANCELLED ? 'danger' : 'primary'} onClick={() => handleTransition(next)} loading={statusMutation.isPending}>
+                {next === ORDER_STATUS.CONFIRMED ? 'Confirm Order' : next === ORDER_STATUS.PROCESSING ? 'Start Processing' : next === ORDER_STATUS.SHIPPED ? 'Mark as Shipped' : next === ORDER_STATUS.DELIVERED ? 'Mark Delivered' : 'Cancel Order'}
+              </Button>)}
+          </div>} />
 
-  return (
-    <div className="space-y-6">
-      <PageHeader
-        title={`Suborder ${suborder.id}`}
-        subtitle={`Parent Order: ${suborder.parentOrderId} • Placed ${formatDateTime(suborder.createdAt)}`}
-        breadcrumbs={[
-          { label: 'Vendor', to: '/vendor' },
-          { label: 'Orders', to: '/vendor/orders' },
-          { label: suborder.id },
-        ]}
-        actions={
-          <div className="flex flex-wrap gap-2">
-            {allowedNext.map((next) => (
-              <Button
-                key={next}
-                size="sm"
-                variant={next === ORDER_STATUS.CANCELLED ? 'danger' : 'primary'}
-                onClick={() => handleTransition(next)}
-                loading={statusMutation.isPending}
-              >
-                {next === ORDER_STATUS.CONFIRMED
-                  ? 'Confirm Order'
-                  : next === ORDER_STATUS.PROCESSING
-                    ? 'Start Processing'
-                    : next === ORDER_STATUS.SHIPPED
-                      ? 'Mark as Shipped'
-                      : next === ORDER_STATUS.DELIVERED
-                        ? 'Mark Delivered'
-                        : 'Cancel Order'}
-              </Button>
-            ))}
-          </div>
-        }
-      />
-
-      {suborder.cancellationReason ? (
-        <div className="rounded-xl border border-rose-200 bg-rose-50 p-4 text-xs text-rose-800">
+      {suborder.cancellationReason ? <div className="rounded-xl border border-rose-200 bg-rose-50 p-4 text-xs text-rose-800">
           <strong>Cancellation Reason:</strong> {suborder.cancellationReason}
-        </div>
-      ) : null}
+        </div> : null}
 
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         <Card>
@@ -256,8 +216,7 @@ export function VendorOrderDetailPage() {
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-100">
-                {suborder.items.map((item) => (
-                  <tr key={item.id}>
+                {suborder.items.map(item => <tr key={item.id}>
                     <td className="px-4 py-3 font-medium text-slate-900">
                       {item.productName} <span className="text-slate-400">({item.variant})</span>
                     </td>
@@ -268,8 +227,7 @@ export function VendorOrderDetailPage() {
                     <td className="px-4 py-3 text-right font-semibold text-emerald-700">
                       {formatBDT(item.vendorEarnings)}
                     </td>
-                  </tr>
-                ))}
+                  </tr>)}
               </tbody>
             </table>
           </CardContent>
@@ -295,6 +253,5 @@ export function VendorOrderDetailPage() {
           </CardContent>
         </Card>
       </div>
-    </div>
-  );
-}
+    </div>;
+};

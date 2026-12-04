@@ -18,176 +18,166 @@ import { queryKeys } from '@/api/queryKeys';
 import { VENDOR_STATUS } from '@/constants/orderStatus';
 import { formatBDT, formatDate } from '@/utils/formatters';
 import { confirmAction, confirmWithReason, showSuccessAlert } from '@/utils/swal';
-
-export function AdminVendorsPage({ basePath = '/admin' }) {
+export const AdminVendorsPage = ({
+  basePath = '/admin'
+}) => {
   const [statusFilter, setStatusFilter] = useState('');
   const navigate = useNavigate();
   const qc = useQueryClient();
-
-  const { data: vendors = [], isLoading } = useQuery({
-    queryKey: queryKeys.vendors.list({ status: statusFilter }),
-    queryFn: () => vendorApi.getAll({ status: statusFilter }),
+  const {
+    data: vendors = [],
+    isLoading
+  } = useQuery({
+    queryKey: queryKeys.vendors.list({
+      status: statusFilter
+    }),
+    queryFn: () => vendorApi.getAll({
+      status: statusFilter
+    })
   });
-
   const statusMutation = useMutation({
-    mutationFn: ({ id, status, reason }) => vendorApi.updateStatus(id, status, reason),
+    mutationFn: ({
+      id,
+      status,
+      reason
+    }) => vendorApi.updateStatus(id, status, reason),
     onSuccess: (_, vars) => {
-      qc.invalidateQueries({ queryKey: queryKeys.vendors.all });
+      qc.invalidateQueries({
+        queryKey: queryKeys.vendors.all
+      });
       showSuccessAlert('Vendor Updated', `Vendor status updated to ${vars.status}.`);
     },
-    onError: (err) => toast.error(err.message),
+    onError: err => toast.error(err.message)
   });
-
   const handleAction = async (vendor, nextStatus) => {
     if (nextStatus === VENDOR_STATUS.REJECTED || nextStatus === VENDOR_STATUS.SUSPENDED) {
-      const { confirmed, reason } = await confirmWithReason({
+      const {
+        confirmed,
+        reason
+      } = await confirmWithReason({
         title: `${nextStatus === VENDOR_STATUS.REJECTED ? 'Reject' : 'Suspend'} ${vendor.storeName}?`,
         inputLabel: 'Reason',
-        confirmText: nextStatus === VENDOR_STATUS.REJECTED ? 'Reject Vendor' : 'Suspend Vendor',
+        confirmText: nextStatus === VENDOR_STATUS.REJECTED ? 'Reject Vendor' : 'Suspend Vendor'
       });
-      if (confirmed) statusMutation.mutate({ id: vendor.id, status: nextStatus, reason });
+      if (confirmed) statusMutation.mutate({
+        id: vendor.id,
+        status: nextStatus,
+        reason
+      });
       return;
     }
-
     const ok = await confirmAction({
       title: `${nextStatus === VENDOR_STATUS.APPROVED ? 'Approve' : 'Reactivate'} ${vendor.storeName}?`,
       text: 'This vendor will be allowed to publish and manage store products.',
-      confirmText: nextStatus === VENDOR_STATUS.APPROVED ? 'Approve Vendor' : 'Reactivate',
+      confirmText: nextStatus === VENDOR_STATUS.APPROVED ? 'Approve Vendor' : 'Reactivate'
     });
-    if (ok) statusMutation.mutate({ id: vendor.id, status: nextStatus });
+    if (ok) statusMutation.mutate({
+      id: vendor.id,
+      status: nextStatus
+    });
   };
-
-  const columns = [
-    {
-      key: 'storeName',
-      label: 'Store & Owner',
-      sortable: true,
-      render: (r) => (
-        <div>
+  const columns = [{
+    key: 'storeName',
+    label: 'Store & Owner',
+    sortable: true,
+    render: r => <div>
           <p className="font-semibold text-slate-900">{r.storeName}</p>
           <p className="text-[11px] text-slate-500">{r.ownerName} • {r.city}</p>
         </div>
-      ),
-    },
-    { key: 'productCount', label: 'Products', sortable: true },
-    {
-      key: 'totalSales',
-      label: 'Total Sales',
-      sortable: true,
-      render: (r) => formatBDT(r.totalSales),
-    },
-    {
-      key: 'totalEarnings',
-      label: 'Earnings',
-      sortable: true,
-      render: (r) => formatBDT(r.totalEarnings),
-    },
-    {
-      key: 'status',
-      label: 'Status',
-      render: (r) => <StatusBadge status={r.status} />,
-    },
-    {
-      key: 'actions',
-      label: 'Actions',
-      align: 'right',
-      render: (r) => (
-        <div className="inline-flex flex-wrap justify-end gap-1.5">
-          <Button
-            size="xs"
-            variant="outline"
-            leftIcon={Eye}
-            onClick={() => navigate(`${basePath}/vendors/${r.id}`)}
-          >
+  }, {
+    key: 'productCount',
+    label: 'Products',
+    sortable: true
+  }, {
+    key: 'totalSales',
+    label: 'Total Sales',
+    sortable: true,
+    render: r => formatBDT(r.totalSales)
+  }, {
+    key: 'totalEarnings',
+    label: 'Earnings',
+    sortable: true,
+    render: r => formatBDT(r.totalEarnings)
+  }, {
+    key: 'status',
+    label: 'Status',
+    render: r => <StatusBadge status={r.status} />
+  }, {
+    key: 'actions',
+    label: 'Actions',
+    align: 'right',
+    render: r => <div className="inline-flex flex-wrap justify-end gap-1.5">
+          <Button size="xs" variant="outline" leftIcon={Eye} onClick={() => navigate(`${basePath}/vendors/${r.id}`)}>
             Details
           </Button>
-          {r.status === VENDOR_STATUS.PENDING ? (
-            <>
+          {r.status === VENDOR_STATUS.PENDING ? <>
               <Button size="xs" variant="success" leftIcon={Check} onClick={() => handleAction(r, VENDOR_STATUS.APPROVED)}>
                 Approve
               </Button>
               <Button size="xs" variant="danger" leftIcon={X} onClick={() => handleAction(r, VENDOR_STATUS.REJECTED)}>
                 Reject
               </Button>
-            </>
-          ) : r.status === VENDOR_STATUS.APPROVED ? (
-            <Button size="xs" variant="danger" leftIcon={ShieldOff} onClick={() => handleAction(r, VENDOR_STATUS.SUSPENDED)}>
+            </> : r.status === VENDOR_STATUS.APPROVED ? <Button size="xs" variant="danger" leftIcon={ShieldOff} onClick={() => handleAction(r, VENDOR_STATUS.SUSPENDED)}>
               Suspend
-            </Button>
-          ) : (
-            <Button size="xs" variant="success" leftIcon={Check} onClick={() => handleAction(r, VENDOR_STATUS.APPROVED)}>
+            </Button> : <Button size="xs" variant="success" leftIcon={Check} onClick={() => handleAction(r, VENDOR_STATUS.APPROVED)}>
               Reactivate
-            </Button>
-          )}
+            </Button>}
         </div>
-      ),
-    },
-  ];
-
-  return (
-    <div className="space-y-5">
-      <PageHeader
-        title="Vendor Management"
-        subtitle="Review applications, approve stores, suspend non-compliant vendors, and inspect earnings."
-      />
-      <DataTable
-        columns={columns}
-        data={vendors}
-        loading={isLoading}
-        searchPlaceholder="Search store, owner, city..."
-        searchKeys={['storeName', 'ownerName', 'city', 'email']}
-        filters={
-          <Select
-            value={statusFilter}
-            onChange={(e) => setStatusFilter(e.target.value)}
-            className="w-40 text-xs"
-          >
+  }];
+  return <div className="space-y-5">
+      <PageHeader title="Vendor Management" subtitle="Review applications, approve stores, suspend non-compliant vendors, and inspect earnings." />
+      <DataTable columns={columns} data={vendors} loading={isLoading} searchPlaceholder="Search store, owner, city..." searchKeys={['storeName', 'ownerName', 'city', 'email']} filters={<Select value={statusFilter} onChange={e => setStatusFilter(e.target.value)} className="w-40 text-xs">
             <option value="">All Statuses</option>
-            {Object.values(VENDOR_STATUS).map((s) => (
-              <option key={s} value={s}>{s}</option>
-            ))}
-          </Select>
-        }
-      />
-    </div>
-  );
-}
-
-export function AdminVendorDetailPage({ basePath = '/admin' }) {
-  const { vendorId } = useParams();
-
-  const { data: vendor, isLoading, isError } = useQuery({
+            {Object.values(VENDOR_STATUS).map(s => <option key={s} value={s}>{s}</option>)}
+          </Select>} />
+    </div>;
+};
+export const AdminVendorDetailPage = ({
+  basePath = '/admin'
+}) => {
+  const {
+    vendorId
+  } = useParams();
+  const {
+    data: vendor,
+    isLoading,
+    isError
+  } = useQuery({
     queryKey: queryKeys.vendors.detail(vendorId),
     queryFn: () => vendorApi.getById(vendorId),
-    enabled: Boolean(vendorId),
+    enabled: Boolean(vendorId)
   });
-
-  const { data: products = [] } = useQuery({
-    queryKey: queryKeys.products.list({ vendorId }),
-    queryFn: () => productApi.getAll({ vendorId }),
-    enabled: Boolean(vendorId),
+  const {
+    data: products = []
+  } = useQuery({
+    queryKey: queryKeys.products.list({
+      vendorId
+    }),
+    queryFn: () => productApi.getAll({
+      vendorId
+    }),
+    enabled: Boolean(vendorId)
   });
-
-  const { data: reports = [] } = useQuery({
-    queryKey: queryKeys.reports.list({ reporterId: vendor?.userId }),
-    queryFn: () => reportApi.getAll({ reporterId: vendor.userId }),
-    enabled: Boolean(vendor?.userId),
+  const {
+    data: reports = []
+  } = useQuery({
+    queryKey: queryKeys.reports.list({
+      reporterId: vendor?.userId
+    }),
+    queryFn: () => reportApi.getAll({
+      reporterId: vendor.userId
+    }),
+    enabled: Boolean(vendor?.userId)
   });
-
   if (isLoading) return <Skeleton className="h-72 w-full" />;
   if (isError || !vendor) return <ErrorState title="Vendor not found" />;
-
-  return (
-    <div className="space-y-6">
-      <PageHeader
-        title={vendor.storeName}
-        subtitle={`Owner: ${vendor.ownerName} • ${vendor.email} • Joined ${formatDate(vendor.joinedAt)}`}
-        breadcrumbs={[
-          { label: 'Vendors', to: `${basePath}/vendors` },
-          { label: vendor.storeName },
-        ]}
-        actions={<StatusBadge status={vendor.status} />}
-      />
+  return <div className="space-y-6">
+      <PageHeader title={vendor.storeName} subtitle={`Owner: ${vendor.ownerName} • ${vendor.email} • Joined ${formatDate(vendor.joinedAt)}`} breadcrumbs={[{
+      label: 'Vendors',
+      to: `${basePath}/vendors`
+    }, {
+      label: vendor.storeName
+    }]} actions={<StatusBadge status={vendor.status} />} />
 
       <StatCardGrid cols={4}>
         <StatCard title="Total Sales" value={formatBDT(vendor.totalSales)} tone="indigo" />
@@ -215,16 +205,10 @@ export function AdminVendorDetailPage({ basePath = '/admin' }) {
             <CardTitle>Vendor Reports ({reports.length})</CardTitle>
           </CardHeader>
           <CardContent className="space-y-2 text-xs">
-            {reports.length === 0 ? (
-              <p className="text-slate-500">No reports filed by this vendor.</p>
-            ) : (
-              reports.map((r) => (
-                <div key={r.id} className="flex items-center justify-between rounded-lg border border-slate-100 p-2.5">
+            {reports.length === 0 ? <p className="text-slate-500">No reports filed by this vendor.</p> : reports.map(r => <div key={r.id} className="flex items-center justify-between rounded-lg border border-slate-100 p-2.5">
                   <span className="font-medium text-slate-800">{r.subject}</span>
                   <StatusBadge status={r.status} />
-                </div>
-              ))
-            )}
+                </div>)}
           </CardContent>
         </Card>
       </div>
@@ -245,19 +229,16 @@ export function AdminVendorDetailPage({ basePath = '/admin' }) {
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-100">
-              {products.map((p) => (
-                <tr key={p.id}>
+              {products.map(p => <tr key={p.id}>
                   <td className="px-4 py-3">{p.sku}</td>
                   <td className="px-4 py-3 font-semibold text-slate-900">{p.name}</td>
                   <td className="px-4 py-3">{formatBDT(p.effectivePrice)}</td>
                   <td className="px-4 py-3">{p.stock}</td>
                   <td className="px-4 py-3"><StatusBadge status={p.status} /></td>
-                </tr>
-              ))}
+                </tr>)}
             </tbody>
           </table>
         </CardContent>
       </Card>
-    </div>
-  );
-}
+    </div>;
+};

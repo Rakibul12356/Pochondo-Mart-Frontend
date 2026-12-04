@@ -8,26 +8,26 @@ import { Card, CardContent } from '@/components/common/Card';
 import { FormInput } from '@/components/forms/FormFields';
 import { forgotPasswordSchema, resetPasswordSchema } from '@/schemas/validationSchemas';
 import { showSuccessAlert } from '@/utils/swal';
-
-export function ForgotPasswordPage() {
+export const ForgotPasswordPage = () => {
   const [sentEmail, setSentEmail] = useState('');
   const {
     register,
     handleSubmit,
-    formState: { errors, isSubmitting },
-  } = useForm({ resolver: zodResolver(forgotPasswordSchema) });
-
-  const onSubmit = async (values) => {
-    await new Promise((r) => setTimeout(r, 250));
+    formState: {
+      errors,
+      isSubmitting
+    }
+  } = useForm({
+    resolver: zodResolver(forgotPasswordSchema)
+  });
+  const onSubmit = async values => {
+    await new Promise(r => setTimeout(r, 250));
     setSentEmail(values.email);
   };
-
-  return (
-    <div className="flex min-h-[calc(100vh-140px)] items-center justify-center py-10 px-4">
+  return <div className="flex min-h-[calc(100vh-140px)] items-center justify-center py-10 px-4">
       <Card className="w-full max-w-md">
         <CardContent className="p-6 sm:p-8">
-          {sentEmail ? (
-            <div className="text-center space-y-3">
+          {sentEmail ? <div className="text-center space-y-3">
               <CheckCircle2 className="mx-auto h-11 w-11 text-emerald-600" />
               <h1 className="text-xl font-bold text-slate-900">Reset Link Sent</h1>
               <p className="text-xs text-slate-600">
@@ -42,9 +42,7 @@ export function ForgotPasswordPage() {
                   Back to Login
                 </Link>
               </div>
-            </div>
-          ) : (
-            <>
+            </div> : <>
               <h1 className="text-xl font-bold text-slate-900">Forgot Password</h1>
               <p className="mt-1 text-xs text-slate-500">
                 Enter your registered email address to receive reset instructions.
@@ -60,30 +58,29 @@ export function ForgotPasswordPage() {
                   Return to Sign In
                 </Link>
               </p>
-            </>
-          )}
+            </>}
         </CardContent>
       </Card>
-    </div>
-  );
-}
-
-export function ResetPasswordPage() {
+    </div>;
+};
+export const ResetPasswordPage = () => {
   const navigate = useNavigate();
   const {
     register,
     handleSubmit,
-    formState: { errors, isSubmitting },
-  } = useForm({ resolver: zodResolver(resetPasswordSchema) });
-
+    formState: {
+      errors,
+      isSubmitting
+    }
+  } = useForm({
+    resolver: zodResolver(resetPasswordSchema)
+  });
   const onSubmit = async () => {
-    await new Promise((r) => setTimeout(r, 200));
+    await new Promise(r => setTimeout(r, 200));
     await showSuccessAlert('Password Reset', 'Your demo password has been updated.');
     navigate('/login');
   };
-
-  return (
-    <div className="flex min-h-[calc(100vh-140px)] items-center justify-center py-10 px-4">
+  return <div className="flex min-h-[calc(100vh-140px)] items-center justify-center py-10 px-4">
       <Card className="w-full max-w-md">
         <CardContent className="p-6 sm:p-8">
           <h1 className="text-xl font-bold text-slate-900">Set New Password</h1>
@@ -99,6 +96,5 @@ export function ResetPasswordPage() {
           </form>
         </CardContent>
       </Card>
-    </div>
-  );
-}
+    </div>;
+};

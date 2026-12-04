@@ -6,15 +6,14 @@ import { PageHeader } from '@/components/common/PaginationAndHeader';
 import { Card, CardContent } from '@/components/common/Card';
 import { Button } from '@/components/common/Button';
 import { Input, Textarea } from '@/components/common/Inputs';
-
-export function AboutPage() {
-  return (
-    <MainContainer className="py-10 space-y-8">
-      <PageHeader
-        title="About Pochondo"
-        subtitle="Building a transparent, reliable multi-vendor marketplace for Bangladesh."
-        breadcrumbs={[{ label: 'Home', to: '/' }, { label: 'About Us' }]}
-      />
+export const AboutPage = () => {
+  return <MainContainer className="py-10 space-y-8">
+      <PageHeader title="About Pochondo" subtitle="Building a transparent, reliable multi-vendor marketplace for Bangladesh." breadcrumbs={[{
+      label: 'Home',
+      to: '/'
+    }, {
+      label: 'About Us'
+    }]} />
       <div className="grid gap-6 md:grid-cols-3">
         <Card>
           <CardContent className="p-6 space-y-2">
@@ -41,58 +40,54 @@ export function AboutPage() {
           </CardContent>
         </Card>
       </div>
-    </MainContainer>
-  );
-}
-
-export function ContactPage() {
-  const [form, setForm] = useState({ name: '', email: '', subject: '', message: '' });
-
-  const handleSubmit = (e) => {
+    </MainContainer>;
+};
+export const ContactPage = () => {
+  const [form, setForm] = useState({
+    name: '',
+    email: '',
+    subject: '',
+    message: ''
+  });
+  const handleSubmit = e => {
     e.preventDefault();
     toast.success('Inquiry sent! Our Dhaka support team will respond shortly.');
-    setForm({ name: '', email: '', subject: '', message: '' });
+    setForm({
+      name: '',
+      email: '',
+      subject: '',
+      message: ''
+    });
   };
-
-  return (
-    <MainContainer className="py-10">
-      <PageHeader
-        title="Contact Us"
-        subtitle="Reach out to Pochondo Marketplace Support"
-        breadcrumbs={[{ label: 'Home', to: '/' }, { label: 'Contact Us' }]}
-      />
+  return <MainContainer className="py-10">
+      <PageHeader title="Contact Us" subtitle="Reach out to Pochondo Marketplace Support" breadcrumbs={[{
+      label: 'Home',
+      to: '/'
+    }, {
+      label: 'Contact Us'
+    }]} />
       <div className="grid gap-6 lg:grid-cols-12">
         <Card className="lg:col-span-7">
           <CardContent className="p-6">
             <form onSubmit={handleSubmit} className="space-y-4">
               <div className="grid gap-4 sm:grid-cols-2">
-                <Input
-                  required
-                  placeholder="Your full name"
-                  value={form.name}
-                  onChange={(e) => setForm({ ...form, name: e.target.value })}
-                />
-                <Input
-                  required
-                  type="email"
-                  placeholder="Your email"
-                  value={form.email}
-                  onChange={(e) => setForm({ ...form, email: e.target.value })}
-                />
+                <Input required placeholder="Your full name" value={form.name} onChange={e => setForm({
+                ...form,
+                name: e.target.value
+              })} />
+                <Input required type="email" placeholder="Your email" value={form.email} onChange={e => setForm({
+                ...form,
+                email: e.target.value
+              })} />
               </div>
-              <Input
-                required
-                placeholder="Subject"
-                value={form.subject}
-                onChange={(e) => setForm({ ...form, subject: e.target.value })}
-              />
-              <Textarea
-                required
-                rows={4}
-                placeholder="How can we help?"
-                value={form.message}
-                onChange={(e) => setForm({ ...form, message: e.target.value })}
-              />
+              <Input required placeholder="Subject" value={form.subject} onChange={e => setForm({
+              ...form,
+              subject: e.target.value
+            })} />
+              <Textarea required rows={4} placeholder="How can we help?" value={form.message} onChange={e => setForm({
+              ...form,
+              message: e.target.value
+            })} />
               <Button type="submit">Send Message</Button>
             </form>
           </CardContent>
@@ -108,100 +103,72 @@ export function ContactPage() {
           </CardContent>
         </Card>
       </div>
-    </MainContainer>
-  );
-}
-
-const FAQS = [
-  {
-    q: 'How does multi-vendor order splitting work?',
-    a: 'When your cart contains items from multiple sellers, Pochondo creates one Parent Order for you and automatically splits fulfillment into separate Vendor Suborders so each store ships quickly.',
-  },
-  {
-    q: 'When can I cancel an order?',
-    a: 'Customers can cancel orders before processing begins—specifically when the order is in PENDING or CONFIRMED status. Once PROCESSING, SHIPPED, or DELIVERED begins, cancellation is locked.',
-  },
-  {
-    q: 'How does the 72-hour vendor payout hold work?',
-    a: 'After a suborder is marked DELIVERED, vendor earnings stay in Hold Balance for 72 hours (3 days). Once elapsed without a pending dispute or refund, funds release into Available Balance.',
-  },
-  {
-    q: 'What payment methods are supported?',
-    a: 'Pochondo supports Online Payment (demo gateway) and Cash on Delivery (COD) across Bangladesh.',
-  },
-];
-
-export function FaqPage() {
+    </MainContainer>;
+};
+const FAQS = [{
+  q: 'How does multi-vendor order splitting work?',
+  a: 'When your cart contains items from multiple sellers, Pochondo creates one Parent Order for you and automatically splits fulfillment into separate Vendor Suborders so each store ships quickly.'
+}, {
+  q: 'When can I cancel an order?',
+  a: 'Customers can cancel orders before processing begins—specifically when the order is in PENDING or CONFIRMED status. Once PROCESSING, SHIPPED, or DELIVERED begins, cancellation is locked.'
+}, {
+  q: 'How does the 72-hour vendor payout hold work?',
+  a: 'After a suborder is marked DELIVERED, vendor earnings stay in Hold Balance for 72 hours (3 days). Once elapsed without a pending dispute or refund, funds release into Available Balance.'
+}, {
+  q: 'What payment methods are supported?',
+  a: 'Pochondo supports Online Payment (demo gateway) and Cash on Delivery (COD) across Bangladesh.'
+}];
+export const FaqPage = () => {
   const [openIdx, setOpenIdx] = useState(0);
-  return (
-    <MainContainer className="py-10">
-      <PageHeader
-        title="Frequently Asked Questions"
-        subtitle="Everything about shopping, orders, and vendor settlements"
-        breadcrumbs={[{ label: 'Home', to: '/' }, { label: 'FAQ' }]}
-      />
+  return <MainContainer className="py-10">
+      <PageHeader title="Frequently Asked Questions" subtitle="Everything about shopping, orders, and vendor settlements" breadcrumbs={[{
+      label: 'Home',
+      to: '/'
+    }, {
+      label: 'FAQ'
+    }]} />
       <div className="max-w-3xl space-y-3">
-        {FAQS.map((item, idx) => (
-          <Card key={item.q}>
-            <button
-              type="button"
-              onClick={() => setOpenIdx(openIdx === idx ? -1 : idx)}
-              className="flex w-full items-center justify-between gap-4 p-4 text-left font-semibold text-sm text-slate-900 cursor-pointer"
-            >
+        {FAQS.map((item, idx) => <Card key={item.q}>
+            <button type="button" onClick={() => setOpenIdx(openIdx === idx ? -1 : idx)} className="flex w-full items-center justify-between gap-4 p-4 text-left font-semibold text-sm text-slate-900 cursor-pointer">
               <span>{item.q}</span>
-              <ChevronDown
-                className={`h-4 w-4 text-slate-400 transition-transform ${
-                  openIdx === idx ? 'rotate-180' : ''
-                }`}
-              />
+              <ChevronDown className={`h-4 w-4 text-slate-400 transition-transform ${openIdx === idx ? 'rotate-180' : ''}`} />
             </button>
-            {openIdx === idx ? (
-              <div className="border-t border-slate-100 px-4 py-3 text-sm text-slate-600">
+            {openIdx === idx ? <div className="border-t border-slate-100 px-4 py-3 text-sm text-slate-600">
                 {item.a}
-              </div>
-            ) : null}
-          </Card>
-        ))}
+              </div> : null}
+          </Card>)}
       </div>
-    </MainContainer>
-  );
-}
-
-export function LegalPage({ type = 'privacy' }) {
+    </MainContainer>;
+};
+export const LegalPage = ({
+  type = 'privacy'
+}) => {
   const isPrivacy = type === 'privacy';
-  return (
-    <MainContainer className="py-10">
-      <PageHeader
-        title={isPrivacy ? 'Privacy Policy' : 'Terms & Conditions'}
-        subtitle="Last updated: December 2026"
-        breadcrumbs={[
-          { label: 'Home', to: '/' },
-          { label: isPrivacy ? 'Privacy Policy' : 'Terms & Conditions' },
-        ]}
-      />
+  return <MainContainer className="py-10">
+      <PageHeader title={isPrivacy ? 'Privacy Policy' : 'Terms & Conditions'} subtitle="Last updated: December 2026" breadcrumbs={[{
+      label: 'Home',
+      to: '/'
+    }, {
+      label: isPrivacy ? 'Privacy Policy' : 'Terms & Conditions'
+    }]} />
       <Card className="max-w-4xl">
         <CardContent className="p-6 space-y-4 text-sm leading-relaxed text-slate-600">
-          {isPrivacy ? (
-            <>
+          {isPrivacy ? <>
               <p>
                 Pochondo respects your privacy. In this frontend architecture preview, all demo session and order records are persisted locally in your browser via <code>localStorage</code>.
               </p>
               <p>
                 Customer delivery addresses, phone numbers, and order histories are shared only with the respective fulfilling vendors for order dispatch and with marketplace administrators for support resolution.
               </p>
-            </>
-          ) : (
-            <>
+            </> : <>
               <p>
                 By placing an order or registering a vendor store on Pochondo, you agree to abide by marketplace fulfillment SLAs, honest product descriptions, and transparent category commission schedules.
               </p>
               <p>
                 Category commission rates are locked as order snapshots at the time of checkout. Vendor payouts are subject to a 72-hour post-delivery hold period.
               </p>
-            </>
-          )}
+            </>}
         </CardContent>
       </Card>
-    </MainContainer>
-  );
-}
+    </MainContainer>;
+};

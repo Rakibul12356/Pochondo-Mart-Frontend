@@ -4,16 +4,21 @@ import { VENDOR_STATUS } from '@/constants/orderStatus';
 import { DEMO_PASSWORD } from '@/mocks/seedData';
 import { getDb, simulateDelay, updateDb } from '@/mocks/mockDb';
 import { slugify } from '@/utils/formatters';
-
 export const authApi = {
-  async login({ email, password }) {
+  login: async ({
+    email,
+    password
+  }) => {
     if (!USE_MOCK_API) {
-      return axiosInstance.post('/auth/login', { email, password });
+      return axiosInstance.post('/auth/login', {
+        email,
+        password
+      });
     }
     await simulateDelay(180);
     const db = getDb();
     const normalizedEmail = String(email || '').trim().toLowerCase();
-    const user = db.users.find((u) => u.email.toLowerCase() === normalizedEmail);
+    const user = db.users.find(u => u.email.toLowerCase() === normalizedEmail);
     if (!user) {
       throw new Error('No account found with this email address.');
     }
@@ -24,25 +29,25 @@ export const authApi = {
     if (!user.isActive || user.isBlocked) {
       throw new Error('Your account has been deactivated or blocked. Contact support.');
     }
-
     let vendorProfile = null;
     if (user.role === ROLES.VENDOR) {
-      vendorProfile = db.vendors.find((v) => v.userId === user.id || v.id === user.vendorId) || null;
+      vendorProfile = db.vendors.find(v => v.userId === user.id || v.id === user.vendorId) || null;
     }
-
     return {
-      user: { ...user, vendorProfile },
-      accessToken: `demo-jwt-${user.role.toLowerCase()}-${user.id}`,
+      user: {
+        ...user,
+        vendorProfile
+      },
+      accessToken: `demo-jwt-${user.role.toLowerCase()}-${user.id}`
     };
   },
-
-  async registerCustomer(payload) {
+  registerCustomer: async payload => {
     if (!USE_MOCK_API) {
       return axiosInstance.post('/auth/register/customer', payload);
     }
     await simulateDelay(200);
     const db = getDb();
-    const exists = db.users.some((u) => u.email.toLowerCase() === payload.email.toLowerCase());
+    const exists = db.users.some(u => u.email.toLowerCase() === payload.email.toLowerCase());
     if (exists) {
       throw new Error('An account with this email already exists.');
     }
@@ -58,38 +63,35 @@ export const authApi = {
       password: payload.password,
       isActive: true,
       isBlocked: false,
-      addresses: [
-        {
-          id: `addr-${Date.now()}`,
-          label: 'Home',
-          recipientName: payload.name,
-          phone: payload.phone,
-          city: payload.city,
-          area: `${payload.city} Sadar`,
-          addressLine: payload.address,
-          isDefault: true,
-        },
-      ],
-      createdAt: new Date().toISOString(),
+      addresses: [{
+        id: `addr-${Date.now()}`,
+        label: 'Home',
+        recipientName: payload.name,
+        phone: payload.phone,
+        city: payload.city,
+        area: `${payload.city} Sadar`,
+        addressLine: payload.address,
+        isDefault: true
+      }],
+      createdAt: new Date().toISOString()
     };
-    updateDb((draft) => {
+    updateDb(draft => {
       draft.users.push(newCustomer);
       draft.customers.push(newCustomer);
       return draft;
     });
     return {
       user: newCustomer,
-      accessToken: `demo-jwt-customer-${id}`,
+      accessToken: `demo-jwt-customer-${id}`
     };
   },
-
-  async registerVendor(payload) {
+  registerVendor: async payload => {
     if (!USE_MOCK_API) {
       return axiosInstance.post('/auth/register/vendor', payload);
     }
     await simulateDelay(220);
     const db = getDb();
-    const exists = db.users.some((u) => u.email.toLowerCase() === payload.email.toLowerCase());
+    const exists = db.users.some(u => u.email.toLowerCase() === payload.email.toLowerCase());
     if (exists) {
       throw new Error('An account with this email already exists.');
     }
@@ -110,8 +112,12 @@ export const authApi = {
       rating: 0,
       totalReviews: 0,
       description: payload.description,
-      payoutInfo: { method: 'bKash', accountNumber: payload.phone, accountName: payload.ownerName },
-      joinedAt: new Date().toISOString(),
+      payoutInfo: {
+        method: 'bKash',
+        accountNumber: payload.phone,
+        accountName: payload.ownerName
+      },
+      joinedAt: new Date().toISOString()
     };
     const newUser = {
       id: userId,
@@ -124,9 +130,9 @@ export const authApi = {
       isActive: true,
       city: payload.city,
       address: payload.businessAddress,
-      createdAt: new Date().toISOString(),
+      createdAt: new Date().toISOString()
     };
-    updateDb((draft) => {
+    updateDb(draft => {
       draft.users.push(newUser);
       draft.vendors.push(newVendor);
       draft.notifications.unshift({
@@ -136,66 +142,80 @@ export const authApi = {
         message: `${payload.storeName} applied to become a vendor.`,
         type: 'VENDOR',
         isRead: false,
-        createdAt: new Date().toISOString(),
+        createdAt: new Date().toISOString()
       });
       return draft;
     });
     return {
-      user: { ...newUser, vendorProfile: newVendor },
-      accessToken: `demo-jwt-vendor-${userId}`,
+      user: {
+        ...newUser,
+        vendorProfile: newVendor
+      },
+      accessToken: `demo-jwt-vendor-${userId}`
     };
   },
-
-  async refreshProfile(userId) {
+  refreshProfile: async userId => {
     if (!USE_MOCK_API) {
       return axiosInstance.get('/auth/me');
     }
     const db = getDb();
-    const user = db.users.find((u) => u.id === userId);
+    const user = db.users.find(u => u.id === userId);
     if (!user) return null;
-    const vendorProfile =
-      user.role === ROLES.VENDOR
-        ? db.vendors.find((v) => v.userId === user.id || v.id === user.vendorId) || null
-        : null;
-    return { ...user, vendorProfile };
+    const vendorProfile = user.role === ROLES.VENDOR ? db.vendors.find(v => v.userId === user.id || v.id === user.vendorId) || null : null;
+    return {
+      ...user,
+      vendorProfile
+    };
   },
-
-  async updateProfile(userId, updates) {
+  updateProfile: async (userId, updates) => {
     if (!USE_MOCK_API) {
       return axiosInstance.patch('/auth/profile', updates);
     }
     await simulateDelay(150);
     let updatedUser = null;
-    updateDb((draft) => {
-      const idx = draft.users.findIndex((u) => u.id === userId);
+    updateDb(draft => {
+      const idx = draft.users.findIndex(u => u.id === userId);
       if (idx !== -1) {
-        draft.users[idx] = { ...draft.users[idx], ...updates };
+        draft.users[idx] = {
+          ...draft.users[idx],
+          ...updates
+        };
         updatedUser = draft.users[idx];
       }
-      const cIdx = draft.customers.findIndex((c) => c.id === userId);
+      const cIdx = draft.customers.findIndex(c => c.id === userId);
       if (cIdx !== -1) {
-        draft.customers[cIdx] = { ...draft.customers[cIdx], ...updates };
+        draft.customers[cIdx] = {
+          ...draft.customers[cIdx],
+          ...updates
+        };
       }
       return draft;
     });
     return updatedUser;
   },
-
-  async changePassword(userId, { currentPassword, newPassword }) {
+  changePassword: async (userId, {
+    currentPassword,
+    newPassword
+  }) => {
     if (!USE_MOCK_API) {
-      return axiosInstance.post('/auth/change-password', { currentPassword, newPassword });
+      return axiosInstance.post('/auth/change-password', {
+        currentPassword,
+        newPassword
+      });
     }
     await simulateDelay(160);
     const db = getDb();
-    const user = db.users.find((u) => u.id === userId);
+    const user = db.users.find(u => u.id === userId);
     if (!user) throw new Error('User not found.');
     const matches = user.password ? user.password === currentPassword : currentPassword === DEMO_PASSWORD;
     if (!matches) throw new Error('Current password is incorrect.');
-    updateDb((draft) => {
-      const idx = draft.users.findIndex((u) => u.id === userId);
+    updateDb(draft => {
+      const idx = draft.users.findIndex(u => u.id === userId);
       if (idx !== -1) draft.users[idx].password = newPassword;
       return draft;
     });
-    return { success: true };
-  },
+    return {
+      success: true
+    };
+  }
 };

@@ -2,12 +2,11 @@ import { createContext, useCallback, useContext, useEffect, useState } from 'rea
 import { authApi } from '@/features/auth/auth.api';
 import { ROLES } from '@/constants/roles';
 import { adminApi } from '@/features/admin/admin.api';
-
 const SESSION_KEY = 'bm_auth_session';
-
 const AuthContext = createContext(null);
-
-export function AuthProvider({ children }) {
+export const AuthProvider = ({
+  children
+}) => {
   const [user, setUser] = useState(() => {
     try {
       const raw = localStorage.getItem(SESSION_KEY);
@@ -17,21 +16,18 @@ export function AuthProvider({ children }) {
     }
     return null;
   });
-
   const [isInitializing, setIsInitializing] = useState(true);
-
   const persistSession = useCallback((userData, accessToken) => {
     setUser(userData);
     if (userData) {
-      localStorage.setItem(
-        SESSION_KEY,
-        JSON.stringify({ user: userData, accessToken: accessToken || 'demo-jwt-token' })
-      );
+      localStorage.setItem(SESSION_KEY, JSON.stringify({
+        user: userData,
+        accessToken: accessToken || 'demo-jwt-token'
+      }));
     } else {
       localStorage.removeItem(SESSION_KEY);
     }
   }, []);
-
   const refreshUser = useCallback(async () => {
     if (!user?.id) return null;
     const fresh = await authApi.refreshProfile(user.id);
@@ -42,7 +38,6 @@ export function AuthProvider({ children }) {
     }
     return fresh;
   }, [user?.id, persistSession]);
-
   useEffect(() => {
     let active = true;
     (async () => {
@@ -64,80 +59,56 @@ export function AuthProvider({ children }) {
       active = false;
     };
   }, []);
-
-  const login = useCallback(
-    async (credentials) => {
-      const res = await authApi.login(credentials);
-      persistSession(res.user, res.accessToken);
-      return res.user;
-    },
-    [persistSession]
-  );
-
-  const registerCustomer = useCallback(
-    async (payload) => {
-      const res = await authApi.registerCustomer(payload);
-      persistSession(res.user, res.accessToken);
-      return res.user;
-    },
-    [persistSession]
-  );
-
-  const registerVendor = useCallback(
-    async (payload) => {
-      const res = await authApi.registerVendor(payload);
-      persistSession(res.user, res.accessToken);
-      return res.user;
-    },
-    [persistSession]
-  );
-
+  const login = useCallback(async credentials => {
+    const res = await authApi.login(credentials);
+    persistSession(res.user, res.accessToken);
+    return res.user;
+  }, [persistSession]);
+  const registerCustomer = useCallback(async payload => {
+    const res = await authApi.registerCustomer(payload);
+    persistSession(res.user, res.accessToken);
+    return res.user;
+  }, [persistSession]);
+  const registerVendor = useCallback(async payload => {
+    const res = await authApi.registerVendor(payload);
+    persistSession(res.user, res.accessToken);
+    return res.user;
+  }, [persistSession]);
   const logout = useCallback(() => {
     persistSession(null, null);
   }, [persistSession]);
-
-  const hasPermission = useCallback(
-    (permission) => {
-      if (!user) return false;
-      if (user.role === ROLES.SUPER_ADMIN) return true;
-      if (user.role === ROLES.ADMIN) {
-        return Array.isArray(user.permissions) && user.permissions.includes(permission);
-      }
-      return false;
-    },
-    [user]
-  );
-
+  const hasPermission = useCallback(permission => {
+    if (!user) return false;
+    if (user.role === ROLES.SUPER_ADMIN) return true;
+    if (user.role === ROLES.ADMIN) {
+      return Array.isArray(user.permissions) && user.permissions.includes(permission);
+    }
+    return false;
+  }, [user]);
   const resetDemoData = useCallback(async () => {
     await adminApi.resetDemoData();
     if (user?.id) {
       await refreshUser();
     }
   }, [user?.id, refreshUser]);
-
-  return (
-    <AuthContext.Provider
-      value={{
-        user,
-        role: user?.role || null,
-        isAuthenticated: Boolean(user),
-        isInitializing,
-        login,
-        logout,
-        registerCustomer,
-        registerVendor,
-        refreshUser,
-        hasPermission,
-        resetDemoData,
-      }}
-    >
+  return <AuthContext.Provider value={{
+    user,
+    role: user?.role || null,
+    isAuthenticated: Boolean(user),
+    isInitializing,
+    login,
+    logout,
+    registerCustomer,
+    registerVendor,
+    refreshUser,
+    hasPermission,
+    resetDemoData
+  }}>
       {children}
-    </AuthContext.Provider>
-  );
-}
-
-export function useAuth() {
+    </AuthContext.Provider>;
+};
+export const useAuth = () => {
   const ctx = useContext(AuthContext);
   if (!ctx) throw new Error('useAuth must be used inside AuthProvider');
   return ctx;
-}
+};

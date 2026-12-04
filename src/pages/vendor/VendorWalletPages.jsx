@@ -2,18 +2,7 @@ import { useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
-import {
-  AlertCircle,
-  ArrowDownLeft,
-  ArrowUpRight,
-  Banknote,
-  Clock,
-  FastForward,
-  Lock,
-  Percent,
-  Unlock,
-  Wallet,
-} from 'lucide-react';
+import { AlertCircle, ArrowDownLeft, ArrowUpRight, Banknote, Clock, FastForward, Lock, Percent, Unlock, Wallet } from 'lucide-react';
 import toast from 'react-hot-toast';
 import { PageHeader } from '@/components/common/PaginationAndHeader';
 import { StatCard, StatCardGrid } from '@/components/dashboard/StatCard';
@@ -30,57 +19,47 @@ import { withdrawalRequestSchema } from '@/schemas/validationSchemas';
 import { getHoldCountdownText, isHoldEligibleForRelease } from '@/utils/businessLogic';
 import { formatBDT, formatDateTime } from '@/utils/formatters';
 import { confirmAction, showSuccessAlert } from '@/utils/swal';
-
-export function VendorWalletPage() {
-  const { user } = useAuth();
+export const VendorWalletPage = () => {
+  const {
+    user
+  } = useAuth();
   const vendorId = user?.vendorId || user?.vendorProfile?.id;
   const qc = useQueryClient();
-
-  const { data, isLoading } = useQuery({
+  const {
+    data,
+    isLoading
+  } = useQuery({
     queryKey: queryKeys.wallets.vendor(vendorId),
     queryFn: () => walletApi.getVendorWallet(vendorId),
-    enabled: Boolean(vendorId),
+    enabled: Boolean(vendorId)
   });
-
   const releaseMutation = useMutation({
     mutationFn: () => walletApi.releaseEligibleHoldFunds(vendorId),
-    onSuccess: (res) => {
-      qc.invalidateQueries({ queryKey: queryKeys.wallets.vendor(vendorId) });
-      qc.invalidateQueries({ queryKey: queryKeys.analytics.dashboard('vendor', vendorId) });
-      showSuccessAlert(
-        'Hold Funds Released',
-        `${formatBDT(res.releasedTotal)} from ${res.releasedCount} eligible suborder(s) moved to Available Balance.`
-      );
+    onSuccess: res => {
+      qc.invalidateQueries({
+        queryKey: queryKeys.wallets.vendor(vendorId)
+      });
+      qc.invalidateQueries({
+        queryKey: queryKeys.analytics.dashboard('vendor', vendorId)
+      });
+      showSuccessAlert('Hold Funds Released', `${formatBDT(res.releasedTotal)} from ${res.releasedCount} eligible suborder(s) moved to Available Balance.`);
     },
-    onError: (err) => toast.error(err.message),
+    onError: err => toast.error(err.message)
   });
-
-  const simulateExpiry = async (suborderId) => {
+  const simulateExpiry = async suborderId => {
     await walletApi.simulateHoldExpiry(suborderId);
-    qc.invalidateQueries({ queryKey: queryKeys.wallets.vendor(vendorId) });
+    qc.invalidateQueries({
+      queryKey: queryKeys.wallets.vendor(vendorId)
+    });
     toast.success('Simulated 72-hour hold expiry! You can now release the eligible funds.');
   };
-
   const summary = data?.summary || {};
   const holdSuborders = data?.holdSuborders || [];
   const transactions = data?.transactions || [];
-
-  return (
-    <div className="space-y-6">
-      <PageHeader
-        title="Vendor Wallet & 72-Hour Hold Escrow"
-        subtitle="Delivered vendor earnings remain on hold for 72 hours (3 days) before becoming withdrawable."
-        actions={
-          <Button
-            leftIcon={Unlock}
-            disabled={!summary.releasableCount}
-            loading={releaseMutation.isPending}
-            onClick={() => releaseMutation.mutate()}
-          >
+  return <div className="space-y-6">
+      <PageHeader title="Vendor Wallet & 72-Hour Hold Escrow" subtitle="Delivered vendor earnings remain on hold for 72 hours (3 days) before becoming withdrawable." actions={<Button leftIcon={Unlock} disabled={!summary.releasableCount} loading={releaseMutation.isPending} onClick={() => releaseMutation.mutate()}>
             Release Eligible Hold ({formatBDT(summary.releasableAmount || 0)})
-          </Button>
-        }
-      />
+          </Button>} />
 
       <StatCardGrid cols={5}>
         <StatCard title="Total Earnings" value={formatBDT(summary.totalEarnings)} icon={Wallet} tone="indigo" />
@@ -97,12 +76,9 @@ export function VendorWalletPage() {
           </CardTitle>
         </CardHeader>
         <CardContent className="p-0 overflow-x-auto">
-          {isLoading ? null : holdSuborders.length === 0 ? (
-            <div className="p-6 text-center text-xs text-slate-500">
+          {isLoading ? null : holdSuborders.length === 0 ? <div className="p-6 text-center text-xs text-slate-500">
               All delivered suborders have been released to your Available Balance.
-            </div>
-          ) : (
-            <table className="w-full text-left text-xs">
+            </div> : <table className="w-full text-left text-xs">
               <thead>
                 <tr className="border-b border-slate-100 bg-slate-50/80 text-slate-500">
                   <th className="px-4 py-3">Suborder</th>
@@ -114,50 +90,32 @@ export function VendorWalletPage() {
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-100">
-                {holdSuborders.map((sub) => {
-                  const eligible = isHoldEligibleForRelease(sub);
-                  const blocked = sub.hasDispute || sub.refundStatus === 'PENDING';
-                  return (
-                    <tr key={sub.id}>
+                {holdSuborders.map(sub => {
+              const eligible = isHoldEligibleForRelease(sub);
+              const blocked = sub.hasDispute || sub.refundStatus === 'PENDING';
+              return <tr key={sub.id}>
                       <td className="px-4 py-3 font-semibold text-slate-900">
                         {sub.id} <span className="text-slate-400">({sub.parentOrderId})</span>
                       </td>
                       <td className="px-4 py-3 text-slate-600">{formatDateTime(sub.deliveredAt)}</td>
                       <td className="px-4 py-3 text-slate-600">{formatDateTime(sub.holdReleaseAt)}</td>
                       <td className="px-4 py-3">
-                        {blocked ? (
-                          <Badge variant="danger">
+                        {blocked ? <Badge variant="danger">
                             <Lock className="h-3 w-3" /> Blocked (Dispute/Refund Pending)
-                          </Badge>
-                        ) : eligible ? (
-                          <Badge variant="success">Eligible for Release</Badge>
-                        ) : (
-                          <Badge variant="warning">{getHoldCountdownText(sub.holdReleaseAt)}</Badge>
-                        )}
+                          </Badge> : eligible ? <Badge variant="success">Eligible for Release</Badge> : <Badge variant="warning">{getHoldCountdownText(sub.holdReleaseAt)}</Badge>}
                       </td>
                       <td className="px-4 py-3 font-bold text-slate-900">
                         {formatBDT(sub.vendorEarnings)}
                       </td>
                       <td className="px-4 py-3 text-right">
-                        {!eligible && !blocked ? (
-                          <Button
-                            size="xs"
-                            variant="outline"
-                            leftIcon={FastForward}
-                            onClick={() => simulateExpiry(sub.id)}
-                          >
+                        {!eligible && !blocked ? <Button size="xs" variant="outline" leftIcon={FastForward} onClick={() => simulateExpiry(sub.id)}>
                             Fast-Forward 72h
-                          </Button>
-                        ) : (
-                          <span className="text-[11px] text-slate-400">—</span>
-                        )}
+                          </Button> : <span className="text-[11px] text-slate-400">—</span>}
                       </td>
-                    </tr>
-                  );
-                })}
+                    </tr>;
+            })}
               </tbody>
-            </table>
-          )}
+            </table>}
         </CardContent>
       </Card>
 
@@ -176,199 +134,181 @@ export function VendorWalletPage() {
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-100">
-              {transactions.slice(0, 8).map((tx) => (
-                <tr key={tx.id}>
+              {transactions.slice(0, 8).map(tx => <tr key={tx.id}>
                   <td className="px-4 py-3 text-slate-500">{formatDateTime(tx.createdAt)}</td>
                   <td className="px-4 py-3">
                     <Badge variant={tx.direction === 'CREDIT' ? 'success' : 'warning'}>
-                      {tx.direction === 'CREDIT' ? (
-                        <ArrowDownLeft className="h-3 w-3" />
-                      ) : (
-                        <ArrowUpRight className="h-3 w-3" />
-                      )}
+                      {tx.direction === 'CREDIT' ? <ArrowDownLeft className="h-3 w-3" /> : <ArrowUpRight className="h-3 w-3" />}
                       {tx.type}
                     </Badge>
                   </td>
                   <td className="px-4 py-3 text-slate-700">{tx.description}</td>
-                  <td
-                    className={`px-4 py-3 text-right font-bold ${
-                      tx.direction === 'CREDIT' ? 'text-emerald-600' : 'text-rose-600'
-                    }`}
-                  >
+                  <td className={`px-4 py-3 text-right font-bold ${tx.direction === 'CREDIT' ? 'text-emerald-600' : 'text-rose-600'}`}>
                     {tx.direction === 'CREDIT' ? '+' : '-'}
                     {formatBDT(tx.amount)}
                   </td>
-                </tr>
-              ))}
+                </tr>)}
             </tbody>
           </table>
         </CardContent>
       </Card>
-    </div>
-  );
-}
-
-export function VendorTransactionsPage() {
-  const { user } = useAuth();
+    </div>;
+};
+export const VendorTransactionsPage = () => {
+  const {
+    user
+  } = useAuth();
   const vendorId = user?.vendorId || user?.vendorProfile?.id;
-
-  const { data: transactions = [], isLoading } = useQuery({
-    queryKey: queryKeys.wallets.transactions({ vendorId }),
-    queryFn: () => walletApi.getAllTransactions({ vendorId }),
-    enabled: Boolean(vendorId),
+  const {
+    data: transactions = [],
+    isLoading
+  } = useQuery({
+    queryKey: queryKeys.wallets.transactions({
+      vendorId
+    }),
+    queryFn: () => walletApi.getAllTransactions({
+      vendorId
+    }),
+    enabled: Boolean(vendorId)
   });
-
-  const columns = [
-    {
-      key: 'createdAt',
-      label: 'Date',
-      sortable: true,
-      render: (r) => <span className="text-xs text-slate-600">{formatDateTime(r.createdAt)}</span>,
-    },
-    {
-      key: 'type',
-      label: 'Type',
-      render: (r) => (
-        <Badge variant={r.direction === 'CREDIT' ? 'success' : 'warning'}>{r.type}</Badge>
-      ),
-    },
-    { key: 'description', label: 'Description' },
-    {
-      key: 'commissionDeducted',
-      label: 'Commission Deducted',
-      render: (r) => formatBDT(r.commissionDeducted || 0),
-    },
-    {
-      key: 'amount',
-      label: 'Amount',
-      sortable: true,
-      align: 'right',
-      render: (r) => (
-        <span className={`font-bold ${r.direction === 'CREDIT' ? 'text-emerald-600' : 'text-rose-600'}`}>
+  const columns = [{
+    key: 'createdAt',
+    label: 'Date',
+    sortable: true,
+    render: r => <span className="text-xs text-slate-600">{formatDateTime(r.createdAt)}</span>
+  }, {
+    key: 'type',
+    label: 'Type',
+    render: r => <Badge variant={r.direction === 'CREDIT' ? 'success' : 'warning'}>{r.type}</Badge>
+  }, {
+    key: 'description',
+    label: 'Description'
+  }, {
+    key: 'commissionDeducted',
+    label: 'Commission Deducted',
+    render: r => formatBDT(r.commissionDeducted || 0)
+  }, {
+    key: 'amount',
+    label: 'Amount',
+    sortable: true,
+    align: 'right',
+    render: r => <span className={`font-bold ${r.direction === 'CREDIT' ? 'text-emerald-600' : 'text-rose-600'}`}>
           {r.direction === 'CREDIT' ? '+' : '-'}
           {formatBDT(r.amount)}
         </span>
-      ),
-    },
-  ];
-
-  return (
-    <div className="space-y-5">
-      <PageHeader
-        title="Wallet Transactions"
-        subtitle="Complete audit trail of 72-hour hold releases and withdrawal payouts."
-      />
+  }];
+  return <div className="space-y-5">
+      <PageHeader title="Wallet Transactions" subtitle="Complete audit trail of 72-hour hold releases and withdrawal payouts." />
       <DataTable columns={columns} data={transactions} loading={isLoading} searchKeys={['description', 'type']} />
-    </div>
-  );
-}
-
-export function VendorWithdrawalsPage() {
-  const { user } = useAuth();
+    </div>;
+};
+export const VendorWithdrawalsPage = () => {
+  const {
+    user
+  } = useAuth();
   const vendorId = user?.vendorId || user?.vendorProfile?.id;
   const qc = useQueryClient();
   const [serverError, setServerError] = useState('');
-
-  const { data: walletData } = useQuery({
+  const {
+    data: walletData
+  } = useQuery({
     queryKey: queryKeys.wallets.vendor(vendorId),
     queryFn: () => walletApi.getVendorWallet(vendorId),
-    enabled: Boolean(vendorId),
+    enabled: Boolean(vendorId)
   });
-
-  const { data: withdrawals = [], isLoading } = useQuery({
-    queryKey: queryKeys.withdrawals.list({ vendorId }),
-    queryFn: () => withdrawalApi.getAll({ vendorId }),
-    enabled: Boolean(vendorId),
+  const {
+    data: withdrawals = [],
+    isLoading
+  } = useQuery({
+    queryKey: queryKeys.withdrawals.list({
+      vendorId
+    }),
+    queryFn: () => withdrawalApi.getAll({
+      vendorId
+    }),
+    enabled: Boolean(vendorId)
   });
-
   const availableBalance = walletData?.summary?.availableBalance || 0;
   const payoutDefaults = user?.vendorProfile?.payoutInfo || {};
-
   const {
     register,
     handleSubmit,
     reset,
-    formState: { errors, isSubmitting },
+    formState: {
+      errors,
+      isSubmitting
+    }
   } = useForm({
     resolver: zodResolver(withdrawalRequestSchema),
     defaultValues: {
       method: payoutDefaults.method || 'bKash',
       accountNumber: payoutDefaults.accountNumber || '',
       accountName: payoutDefaults.accountName || user?.vendorProfile?.storeName || '',
-      amount: '',
-    },
+      amount: ''
+    }
   });
-
-  const onSubmit = async (values) => {
+  const onSubmit = async values => {
     setServerError('');
     if (Number(values.amount) > availableBalance) {
-      setServerError(
-        `Requested amount (${formatBDT(values.amount)}) exceeds Available Balance (${formatBDT(availableBalance)}).`
-      );
+      setServerError(`Requested amount (${formatBDT(values.amount)}) exceeds Available Balance (${formatBDT(availableBalance)}).`);
       return;
     }
-
     const ok = await confirmAction({
       title: `Confirm Withdrawal of ${formatBDT(values.amount)}?`,
       text: `Payout via ${values.method} to ${values.accountNumber} (${values.accountName}).`,
       confirmText: 'Submit Request',
-      icon: 'question',
+      icon: 'question'
     });
     if (!ok) return;
-
     try {
       await withdrawalApi.requestWithdrawal(vendorId, values);
-      qc.invalidateQueries({ queryKey: queryKeys.withdrawals.all });
-      qc.invalidateQueries({ queryKey: queryKeys.wallets.vendor(vendorId) });
+      qc.invalidateQueries({
+        queryKey: queryKeys.withdrawals.all
+      });
+      qc.invalidateQueries({
+        queryKey: queryKeys.wallets.vendor(vendorId)
+      });
       showSuccessAlert('Withdrawal Submitted', 'Your payout request is now PENDING Admin review.');
-      reset({ ...values, amount: '' });
+      reset({
+        ...values,
+        amount: ''
+      });
     } catch (err) {
       setServerError(err.message);
     }
   };
-
-  const columns = [
-    { key: 'id', label: 'Request ID', sortable: true },
-    {
-      key: 'requestedAt',
-      label: 'Requested On',
-      sortable: true,
-      render: (r) => formatDateTime(r.requestedAt),
-    },
-    {
-      key: 'amount',
-      label: 'Amount',
-      sortable: true,
-      render: (r) => <span className="font-bold text-slate-900">{formatBDT(r.amount)}</span>,
-    },
-    {
-      key: 'method',
-      label: 'Payment Details',
-      render: (r) => (
-        <div className="text-xs">
+  const columns = [{
+    key: 'id',
+    label: 'Request ID',
+    sortable: true
+  }, {
+    key: 'requestedAt',
+    label: 'Requested On',
+    sortable: true,
+    render: r => formatDateTime(r.requestedAt)
+  }, {
+    key: 'amount',
+    label: 'Amount',
+    sortable: true,
+    render: r => <span className="font-bold text-slate-900">{formatBDT(r.amount)}</span>
+  }, {
+    key: 'method',
+    label: 'Payment Details',
+    render: r => <div className="text-xs">
           <p className="font-medium text-slate-900">{r.method}</p>
           <p className="text-slate-500">{r.accountNumber} ({r.accountName})</p>
         </div>
-      ),
-    },
-    {
-      key: 'status',
-      label: 'Status',
-      render: (r) => <StatusBadge status={r.status} />,
-    },
-    {
-      key: 'adminNotes',
-      label: 'Admin Notes',
-      render: (r) => <span className="text-xs text-slate-500">{r.adminNotes || '—'}</span>,
-    },
-  ];
-
-  return (
-    <div className="space-y-6">
-      <PageHeader
-        title="Withdrawals"
-        subtitle="Request payouts from your Available Balance (minimum ৳500)."
-      />
+  }, {
+    key: 'status',
+    label: 'Status',
+    render: r => <StatusBadge status={r.status} />
+  }, {
+    key: 'adminNotes',
+    label: 'Admin Notes',
+    render: r => <span className="text-xs text-slate-500">{r.adminNotes || '—'}</span>
+  }];
+  return <div className="space-y-6">
+      <PageHeader title="Withdrawals" subtitle="Request payouts from your Available Balance (minimum ৳500)." />
 
       <div className="grid gap-6 lg:grid-cols-12">
         <Card className="lg:col-span-5">
@@ -378,27 +318,25 @@ export function VendorWithdrawalsPage() {
             </CardTitle>
           </CardHeader>
           <CardContent>
-            {serverError ? (
-              <div className="mb-4 flex items-center gap-2 rounded-lg border border-rose-200 bg-rose-50 p-3 text-xs text-rose-700">
+            {serverError ? <div className="mb-4 flex items-center gap-2 rounded-lg border border-rose-200 bg-rose-50 p-3 text-xs text-rose-700">
                 <AlertCircle className="h-4 w-4 shrink-0" />
                 <span>{serverError}</span>
-              </div>
-            ) : null}
+              </div> : null}
 
             <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
-              <FormSelect
-                label="Payout Method"
-                name="method"
-                register={register}
-                error={errors.method}
-                required
-                options={[
-                  { value: 'bKash', label: 'bKash' },
-                  { value: 'Nagad', label: 'Nagad' },
-                  { value: 'Rocket', label: 'Rocket' },
-                  { value: 'Bank Transfer', label: 'Bank Transfer (BEFTN / NPSB)' },
-                ]}
-              />
+              <FormSelect label="Payout Method" name="method" register={register} error={errors.method} required options={[{
+              value: 'bKash',
+              label: 'bKash'
+            }, {
+              value: 'Nagad',
+              label: 'Nagad'
+            }, {
+              value: 'Rocket',
+              label: 'Rocket'
+            }, {
+              value: 'Bank Transfer',
+              label: 'Bank Transfer (BEFTN / NPSB)'
+            }]} />
               <FormInput label="Account / Wallet Number" name="accountNumber" register={register} error={errors.accountNumber} required />
               <FormInput label="Account Holder Name" name="accountName" register={register} error={errors.accountName} required />
               <FormInput label="Withdrawal Amount (৳)" name="amount" type="number" register={register} error={errors.amount} required />
@@ -411,15 +349,8 @@ export function VendorWithdrawalsPage() {
         </Card>
 
         <div className="lg:col-span-7">
-          <DataTable
-            columns={columns}
-            data={withdrawals}
-            loading={isLoading}
-            searchPlaceholder="Search withdrawal ID or method..."
-            searchKeys={['id', 'method', 'status']}
-          />
+          <DataTable columns={columns} data={withdrawals} loading={isLoading} searchPlaceholder="Search withdrawal ID or method..." searchKeys={['id', 'method', 'status']} />
         </div>
       </div>
-    </div>
-  );
-}
+    </div>;
+};

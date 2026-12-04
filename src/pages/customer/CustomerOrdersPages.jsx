@@ -1,14 +1,7 @@
 import { useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import {
-  CheckCircle2,
-  Eye,
-  MapPin,
-  Printer,
-  Truck,
-  XCircle,
-} from 'lucide-react';
+import { CheckCircle2, Eye, MapPin, Printer, Truck, XCircle } from 'lucide-react';
 import toast from 'react-hot-toast';
 import { PageHeader } from '@/components/common/PaginationAndHeader';
 import { DataTable } from '@/components/tables/DataTable';
@@ -24,212 +17,183 @@ import { canCustomerCancelOrder } from '@/utils/businessLogic';
 import { formatBDT, formatDateTime } from '@/utils/formatters';
 import { confirmWithReason, showSuccessAlert } from '@/utils/swal';
 import { ORDER_STATUS } from '@/constants/orderStatus';
-
-export function CustomerOrdersPage() {
-  const { user } = useAuth();
+export const CustomerOrdersPage = () => {
+  const {
+    user
+  } = useAuth();
   const [statusFilter, setStatusFilter] = useState('');
   const navigate = useNavigate();
   const qc = useQueryClient();
-
-  const { data: orders = [], isLoading } = useQuery({
-    queryKey: queryKeys.orders.list({ customerId: user?.id, status: statusFilter }),
-    queryFn: () => orderApi.getAllOrders({ customerId: user.id, status: statusFilter }),
-    enabled: Boolean(user?.id),
+  const {
+    data: orders = [],
+    isLoading
+  } = useQuery({
+    queryKey: queryKeys.orders.list({
+      customerId: user?.id,
+      status: statusFilter
+    }),
+    queryFn: () => orderApi.getAllOrders({
+      customerId: user.id,
+      status: statusFilter
+    }),
+    enabled: Boolean(user?.id)
   });
-
   const cancelMutation = useMutation({
-    mutationFn: ({ orderId, reason }) => orderApi.cancelOrderByCustomer(orderId, reason),
+    mutationFn: ({
+      orderId,
+      reason
+    }) => orderApi.cancelOrderByCustomer(orderId, reason),
     onSuccess: () => {
-      qc.invalidateQueries({ queryKey: queryKeys.orders.all });
-      qc.invalidateQueries({ queryKey: queryKeys.products.all });
+      qc.invalidateQueries({
+        queryKey: queryKeys.orders.all
+      });
+      qc.invalidateQueries({
+        queryKey: queryKeys.products.all
+      });
       showSuccessAlert('Order Cancelled', 'Your order has been cancelled and stock restored.');
     },
-    onError: (err) => toast.error(err.message),
+    onError: err => toast.error(err.message)
   });
-
-  const handleCancel = async (order) => {
-    const { confirmed, reason } = await confirmWithReason({
+  const handleCancel = async order => {
+    const {
+      confirmed,
+      reason
+    } = await confirmWithReason({
       title: `Cancel Order ${order.id}?`,
       text: 'Orders can only be cancelled before processing begins. Please tell us why you are cancelling.',
       inputLabel: 'Cancellation Reason',
       inputPlaceholder: 'e.g. Ordered wrong variant or changing delivery address',
       confirmText: 'Confirm Cancellation',
-      danger: true,
+      danger: true
     });
     if (confirmed) {
-      cancelMutation.mutate({ orderId: order.id, reason });
+      cancelMutation.mutate({
+        orderId: order.id,
+        reason
+      });
     }
   };
-
-  const columns = [
-    {
-      key: 'id',
-      label: 'Order ID',
-      sortable: true,
-      render: (row) => (
-        <Link to={`/customer/orders/${row.id}`} className="font-semibold text-indigo-600 hover:underline">
+  const columns = [{
+    key: 'id',
+    label: 'Order ID',
+    sortable: true,
+    render: row => <Link to={`/customer/orders/${row.id}`} className="font-semibold text-indigo-600 hover:underline">
           {row.id}
         </Link>
-      ),
-    },
-    {
-      key: 'createdAt',
-      label: 'Date',
-      sortable: true,
-      render: (row) => <span className="text-xs text-slate-600">{formatDateTime(row.createdAt)}</span>,
-    },
-    {
-      key: 'suborders',
-      label: 'Sellers',
-      render: (row) => <span className="text-xs">{row.suborders?.length || 1} shipment(s)</span>,
-    },
-    {
-      key: 'totalAmount',
-      label: 'Total',
-      sortable: true,
-      render: (row) => <span className="font-semibold text-slate-900">{formatBDT(row.totalAmount)}</span>,
-    },
-    {
-      key: 'paymentStatus',
-      label: 'Payment',
-      render: (row) => (
-        <div className="flex items-center gap-1.5">
+  }, {
+    key: 'createdAt',
+    label: 'Date',
+    sortable: true,
+    render: row => <span className="text-xs text-slate-600">{formatDateTime(row.createdAt)}</span>
+  }, {
+    key: 'suborders',
+    label: 'Sellers',
+    render: row => <span className="text-xs">{row.suborders?.length || 1} shipment(s)</span>
+  }, {
+    key: 'totalAmount',
+    label: 'Total',
+    sortable: true,
+    render: row => <span className="font-semibold text-slate-900">{formatBDT(row.totalAmount)}</span>
+  }, {
+    key: 'paymentStatus',
+    label: 'Payment',
+    render: row => <div className="flex items-center gap-1.5">
           <StatusBadge status={row.paymentStatus} />
           <span className="text-[11px] text-slate-500">{row.paymentMethod}</span>
         </div>
-      ),
-    },
-    {
-      key: 'status',
-      label: 'Status',
-      render: (row) => <StatusBadge status={row.status} />,
-    },
-    {
-      key: 'actions',
-      label: 'Actions',
-      align: 'right',
-      render: (row) => (
-        <div className="inline-flex items-center gap-2">
-          <Button
-            size="xs"
-            variant="outline"
-            leftIcon={Eye}
-            onClick={() => navigate(`/customer/orders/${row.id}`)}
-          >
+  }, {
+    key: 'status',
+    label: 'Status',
+    render: row => <StatusBadge status={row.status} />
+  }, {
+    key: 'actions',
+    label: 'Actions',
+    align: 'right',
+    render: row => <div className="inline-flex items-center gap-2">
+          <Button size="xs" variant="outline" leftIcon={Eye} onClick={() => navigate(`/customer/orders/${row.id}`)}>
             Details
           </Button>
-          {canCustomerCancelOrder(row.status) ? (
-            <Button
-              size="xs"
-              variant="danger"
-              leftIcon={XCircle}
-              onClick={() => handleCancel(row)}
-            >
+          {canCustomerCancelOrder(row.status) ? <Button size="xs" variant="danger" leftIcon={XCircle} onClick={() => handleCancel(row)}>
               Cancel
-            </Button>
-          ) : null}
+            </Button> : null}
         </div>
-      ),
-    },
-  ];
+  }];
+  return <div className="space-y-5">
+      <PageHeader title="My Orders" subtitle="View order details, track deliveries, download invoices, or cancel eligible orders (PENDING / CONFIRMED)." breadcrumbs={[{
+      label: 'Dashboard',
+      to: '/customer'
+    }, {
+      label: 'My Orders'
+    }]} />
 
-  return (
-    <div className="space-y-5">
-      <PageHeader
-        title="My Orders"
-        subtitle="View order details, track deliveries, download invoices, or cancel eligible orders (PENDING / CONFIRMED)."
-        breadcrumbs={[{ label: 'Dashboard', to: '/customer' }, { label: 'My Orders' }]}
-      />
-
-      <DataTable
-        columns={columns}
-        data={orders}
-        loading={isLoading}
-        searchPlaceholder="Search by Order ID..."
-        searchKeys={['id', 'status']}
-        filters={
-          <Select
-            value={statusFilter}
-            onChange={(e) => setStatusFilter(e.target.value)}
-            className="w-44 text-xs"
-          >
+      <DataTable columns={columns} data={orders} loading={isLoading} searchPlaceholder="Search by Order ID..." searchKeys={['id', 'status']} filters={<Select value={statusFilter} onChange={e => setStatusFilter(e.target.value)} className="w-44 text-xs">
             <option value="">All Statuses</option>
-            {Object.values(ORDER_STATUS).map((st) => (
-              <option key={st} value={st}>
+            {Object.values(ORDER_STATUS).map(st => <option key={st} value={st}>
                 {st}
-              </option>
-            ))}
-          </Select>
-        }
-      />
-    </div>
-  );
-}
-
-const TRACK_STEPS = [
-  ORDER_STATUS.PENDING,
-  ORDER_STATUS.CONFIRMED,
-  ORDER_STATUS.PROCESSING,
-  ORDER_STATUS.SHIPPED,
-  ORDER_STATUS.DELIVERED,
-];
-
-export function CustomerOrderDetailPage() {
-  const { orderId } = useParams();
+              </option>)}
+          </Select>} />
+    </div>;
+};
+const TRACK_STEPS = [ORDER_STATUS.PENDING, ORDER_STATUS.CONFIRMED, ORDER_STATUS.PROCESSING, ORDER_STATUS.SHIPPED, ORDER_STATUS.DELIVERED];
+export const CustomerOrderDetailPage = () => {
+  const {
+    orderId
+  } = useParams();
   const qc = useQueryClient();
-
-  const { data: order, isLoading, isError, refetch } = useQuery({
+  const {
+    data: order,
+    isLoading,
+    isError,
+    refetch
+  } = useQuery({
     queryKey: queryKeys.orders.detail(orderId),
     queryFn: () => orderApi.getOrderById(orderId),
-    enabled: Boolean(orderId),
+    enabled: Boolean(orderId)
   });
-
   const cancelMutation = useMutation({
-    mutationFn: (reason) => orderApi.cancelOrderByCustomer(orderId, reason),
+    mutationFn: reason => orderApi.cancelOrderByCustomer(orderId, reason),
     onSuccess: () => {
-      qc.invalidateQueries({ queryKey: queryKeys.orders.all });
-      qc.invalidateQueries({ queryKey: queryKeys.orders.detail(orderId) });
+      qc.invalidateQueries({
+        queryKey: queryKeys.orders.all
+      });
+      qc.invalidateQueries({
+        queryKey: queryKeys.orders.detail(orderId)
+      });
       showSuccessAlert('Order Cancelled', 'Cancellation reason recorded.');
     },
-    onError: (err) => toast.error(err.message),
+    onError: err => toast.error(err.message)
   });
-
   if (isLoading) return <Skeleton className="h-96 w-full" />;
   if (isError || !order) return <ErrorState title="Order not found" onRetry={refetch} />;
-
   const handleCancel = async () => {
-    const { confirmed, reason } = await confirmWithReason({
+    const {
+      confirmed,
+      reason
+    } = await confirmWithReason({
       title: `Cancel Order ${order.id}?`,
       text: 'Cancellation is allowed only before processing begins. Please enter a reason.',
       inputLabel: 'Cancellation Reason',
-      confirmText: 'Cancel Order',
+      confirmText: 'Cancel Order'
     });
     if (confirmed) cancelMutation.mutate(reason);
   };
-
-  return (
-    <div className="space-y-6">
-      <PageHeader
-        title={`Order ${order.id}`}
-        subtitle={`Placed on ${formatDateTime(order.createdAt)}`}
-        breadcrumbs={[
-          { label: 'Dashboard', to: '/customer' },
-          { label: 'My Orders', to: '/customer/orders' },
-          { label: order.id },
-        ]}
-        actions={
-          <div className="flex flex-wrap gap-2 no-print">
+  return <div className="space-y-6">
+      <PageHeader title={`Order ${order.id}`} subtitle={`Placed on ${formatDateTime(order.createdAt)}`} breadcrumbs={[{
+      label: 'Dashboard',
+      to: '/customer'
+    }, {
+      label: 'My Orders',
+      to: '/customer/orders'
+    }, {
+      label: order.id
+    }]} actions={<div className="flex flex-wrap gap-2 no-print">
             <Button variant="outline" size="sm" leftIcon={Printer} onClick={() => window.print()}>
               Print / Download Invoice
             </Button>
-            {canCustomerCancelOrder(order.status) ? (
-              <Button variant="danger" size="sm" leftIcon={XCircle} onClick={handleCancel}>
+            {canCustomerCancelOrder(order.status) ? <Button variant="danger" size="sm" leftIcon={XCircle} onClick={handleCancel}>
                 Cancel Order
-              </Button>
-            ) : null}
-          </div>
-        }
-      />
+              </Button> : null}
+          </div>} />
 
       {/* Order status & info */}
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
@@ -266,45 +230,34 @@ export function CustomerOrderDetailPage() {
         </Card>
       </div>
 
-      {order.cancellationReason ? (
-        <div className="rounded-xl border border-rose-200 bg-rose-50 p-4 text-xs text-rose-800">
+      {order.cancellationReason ? <div className="rounded-xl border border-rose-200 bg-rose-50 p-4 text-xs text-rose-800">
           <strong>Cancellation Reason:</strong> {order.cancellationReason}
-        </div>
-      ) : null}
+        </div> : null}
 
       {/* Track Order Progress */}
-      {order.status !== ORDER_STATUS.CANCELLED ? (
-        <Card>
+      {order.status !== ORDER_STATUS.CANCELLED ? <Card>
           <CardHeader>
             <CardTitle subtitle="Live shipment progression">Track Order</CardTitle>
           </CardHeader>
           <CardContent>
             <div className="grid grid-cols-5 gap-2">
               {TRACK_STEPS.map((step, idx) => {
-                const activeIdx = TRACK_STEPS.indexOf(order.status);
-                const done = idx <= activeIdx;
-                return (
-                  <div key={step} className="flex flex-col items-center text-center">
-                    <div
-                      className={`flex h-8 w-8 items-center justify-center rounded-full text-xs font-bold ${
-                        done ? 'bg-indigo-600 text-white' : 'bg-slate-100 text-slate-400'
-                      }`}
-                    >
+            const activeIdx = TRACK_STEPS.indexOf(order.status);
+            const done = idx <= activeIdx;
+            return <div key={step} className="flex flex-col items-center text-center">
+                    <div className={`flex h-8 w-8 items-center justify-center rounded-full text-xs font-bold ${done ? 'bg-indigo-600 text-white' : 'bg-slate-100 text-slate-400'}`}>
                       {done ? <CheckCircle2 className="h-4 w-4" /> : idx + 1}
                     </div>
                     <span className="mt-1.5 text-[11px] font-medium text-slate-700">{step}</span>
-                  </div>
-                );
-              })}
+                  </div>;
+          })}
             </div>
           </CardContent>
-        </Card>
-      ) : null}
+        </Card> : null}
 
       {/* Suborders & Invoice items */}
       <div className="space-y-4">
-        {order.suborders?.map((sub) => (
-          <Card key={sub.id}>
+        {order.suborders?.map(sub => <Card key={sub.id}>
             <CardHeader>
               <div>
                 <CardTitle subtitle={`Tracking: ${sub.trackingCode}`}>
@@ -329,15 +282,13 @@ export function CustomerOrderDetailPage() {
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-slate-100">
-                    {sub.items.map((item) => (
-                      <tr key={item.id}>
+                    {sub.items.map(item => <tr key={item.id}>
                         <td className="py-2.5 font-medium text-slate-900">{item.productName}</td>
                         <td className="py-2.5 text-slate-500">{item.variant}</td>
                         <td className="py-2.5">{formatBDT(item.unitPrice)}</td>
                         <td className="py-2.5">{item.quantity}</td>
                         <td className="py-2.5 text-right font-semibold">{formatBDT(item.lineTotal)}</td>
-                      </tr>
-                    ))}
+                      </tr>)}
                   </tbody>
                 </table>
               </div>
@@ -348,8 +299,7 @@ export function CustomerOrderDetailPage() {
                 <span className="font-bold text-slate-900">Suborder Total: {formatBDT(sub.subtotal)}</span>
               </div>
             </CardContent>
-          </Card>
-        ))}
+          </Card>)}
       </div>
 
       {/* Delivery & Invoice Summary */}
@@ -375,12 +325,10 @@ export function CustomerOrderDetailPage() {
               <span>Shipping Fee</span>
               <span>{order.shippingFee === 0 ? 'Free' : formatBDT(order.shippingFee)}</span>
             </div>
-            {order.discountTotal > 0 ? (
-              <div className="flex justify-between text-emerald-600">
+            {order.discountTotal > 0 ? <div className="flex justify-between text-emerald-600">
                 <span>Coupon Discount</span>
                 <span>-{formatBDT(order.discountTotal)}</span>
-              </div>
-            ) : null}
+              </div> : null}
             <div className="flex justify-between border-t border-slate-200 pt-2 text-sm font-bold text-slate-900">
               <span>Grand Total</span>
               <span>{formatBDT(order.totalAmount)}</span>
@@ -388,6 +336,5 @@ export function CustomerOrderDetailPage() {
           </div>
         </CardContent>
       </Card>
-    </div>
-  );
-}
+    </div>;
+};

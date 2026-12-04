@@ -1,7 +1,7 @@
-import { useEffect, useState } from 'react';
-import { createPortal } from 'react-dom';
-import { Link, NavLink, useNavigate } from 'react-router-dom';
-import { useQuery } from '@tanstack/react-query';
+import { useEffect, useState } from "react";
+import { createPortal } from "react-dom";
+import { Link, NavLink, useNavigate } from "react-router-dom";
+import { useQuery } from "@tanstack/react-query";
 import {
   Heart,
   LayoutDashboard,
@@ -10,23 +10,21 @@ import {
   Search,
   ShoppingCart,
   X,
-} from 'lucide-react';
-import { MainContainer } from '@/components/common/MainContainer';
-import { BrandLogo } from '@/components/common/BrandLogo';
-import { Button } from '@/components/common/Button';
-import { useAuth } from '@/context/AuthContext';
-import { useCart } from '@/context/CartContext';
-import { useWishlist } from '@/context/WishlistContext';
-import { categoryApi } from '@/features/categories/category.api';
-import { queryKeys } from '@/api/queryKeys';
-import { ROLE_HOME_ROUTES } from '@/constants/roles';
-import { confirmAction } from '@/utils/swal';
-import { cn } from '@/utils/cn';
-
+} from "lucide-react";
+import { MainContainer } from "@/components/common/MainContainer";
+import { BrandLogo } from "@/components/common/BrandLogo";
+import { Button } from "@/components/common/Button";
+import { useAuth } from "@/context/AuthContext";
+import { useCart } from "@/context/CartContext";
+import { useWishlist } from "@/context/WishlistContext";
+import { categoryApi } from "@/features/categories/category.api";
+import { queryKeys } from "@/api/queryKeys";
+import { ROLE_HOME_ROUTES } from "@/constants/roles";
+import { confirmAction } from "@/utils/swal";
+import { cn } from "@/utils/cn";
 const DRAWER_MS = 280;
-
-export function PublicNavbar() {
-  const [searchQuery, setSearchQuery] = useState('');
+export const PublicNavbar = () => {
+  const [searchQuery, setSearchQuery] = useState("");
   const [mobileOpen, setMobileOpen] = useState(false);
   const [drawerMounted, setDrawerMounted] = useState(false);
   const [drawerEntered, setDrawerEntered] = useState(false);
@@ -34,12 +32,10 @@ export function PublicNavbar() {
   const { user, isAuthenticated, role, logout } = useAuth();
   const { totalCount: cartCount, openCart } = useCart();
   const { count: wishlistCount } = useWishlist();
-
   const { data: categories = [] } = useQuery({
     queryKey: queryKeys.categories.all,
     queryFn: categoryApi.getAll,
   });
-
   useEffect(() => {
     if (mobileOpen) {
       setDrawerMounted(true);
@@ -48,63 +44,67 @@ export function PublicNavbar() {
       });
       return () => cancelAnimationFrame(frame);
     }
-
     setDrawerEntered(false);
     const timeout = setTimeout(() => setDrawerMounted(false), DRAWER_MS);
     return () => clearTimeout(timeout);
   }, [mobileOpen]);
-
   useEffect(() => {
     if (!drawerMounted) return undefined;
     const previous = document.body.style.overflow;
-    document.body.style.overflow = 'hidden';
+    document.body.style.overflow = "hidden";
     return () => {
       document.body.style.overflow = previous;
     };
   }, [drawerMounted]);
-
   const closeMobileMenu = () => setMobileOpen(false);
-
   const handleSearch = (e) => {
     e.preventDefault();
     const trimmed = searchQuery.trim();
     closeMobileMenu();
-    navigate(trimmed ? `/search?q=${encodeURIComponent(trimmed)}` : '/products');
+    navigate(
+      trimmed ? `/search?q=${encodeURIComponent(trimmed)}` : "/products",
+    );
   };
-
   const handleLogout = async () => {
     const ok = await confirmAction({
-      title: 'Sign out?',
-      text: 'Do you want to sign out of your account?',
-      confirmText: 'Sign Out',
-      icon: 'question',
+      title: "Sign out?",
+      text: "Do you want to sign out of your account?",
+      confirmText: "Sign Out",
+      icon: "question",
     });
     if (ok) {
       logout();
-      navigate('/');
+      navigate("/");
     }
   };
-
   const mobileDrawer =
-    drawerMounted && typeof document !== 'undefined'
+    drawerMounted && typeof document !== "undefined"
       ? createPortal(
-          <div className="fixed inset-0 z-[100] lg:hidden" role="dialog" aria-modal="true">
+          <div
+            className="fixed inset-0 z-[100] lg:hidden"
+            role="dialog"
+            aria-modal="true"
+          >
             <button
               type="button"
               aria-label="Close menu"
               className={cn(
-                'absolute inset-0 cursor-pointer bg-slate-900/50 transition-opacity ease-out',
-                drawerEntered ? 'opacity-100' : 'opacity-0'
+                "absolute inset-0 cursor-pointer bg-slate-900/50 transition-opacity ease-out",
+                drawerEntered ? "opacity-100" : "opacity-0",
               )}
-              style={{ transitionDuration: `${DRAWER_MS}ms` }}
+              style={{
+                transitionDuration: `${DRAWER_MS}ms`,
+              }}
               onClick={closeMobileMenu}
             />
             <div
               className={cn(
-                'absolute inset-y-0 left-0 z-10 flex h-full w-[min(20rem,85vw)] flex-col bg-white shadow-2xl transition-transform ease-out will-change-transform',
-                drawerEntered ? 'translate-x-0' : '-translate-x-full'
+                "absolute inset-y-0 left-0 z-10 flex h-full w-[min(20rem,85vw)] flex-col bg-white shadow-2xl transition-transform ease-out will-change-transform",
+                drawerEntered ? "translate-x-0" : "-translate-x-full",
               )}
-              style={{ transitionDuration: `${DRAWER_MS}ms` }}
+              style={{
+                transitionDuration: `${DRAWER_MS}ms`,
+              }}
             >
               <div className="flex items-center justify-between border-b border-slate-100 px-4 py-3">
                 <BrandLogo size="sm" />
@@ -182,12 +182,16 @@ export function PublicNavbar() {
                         className="w-full"
                         onClick={() => {
                           closeMobileMenu();
-                          navigate(ROLE_HOME_ROUTES[role] || '/');
+                          navigate(ROLE_HOME_ROUTES[role] || "/");
                         }}
                       >
                         Go to Dashboard
                       </Button>
-                      <Button variant="outline" className="w-full" onClick={handleLogout}>
+                      <Button
+                        variant="outline"
+                        className="w-full"
+                        onClick={handleLogout}
+                      >
                         Sign Out
                       </Button>
                     </>
@@ -197,7 +201,7 @@ export function PublicNavbar() {
                         className="w-full"
                         onClick={() => {
                           closeMobileMenu();
-                          navigate('/login');
+                          navigate("/login");
                         }}
                       >
                         Login
@@ -207,7 +211,7 @@ export function PublicNavbar() {
                         className="w-full"
                         onClick={() => {
                           closeMobileMenu();
-                          navigate('/register/customer');
+                          navigate("/register/customer");
                         }}
                       >
                         Create Account
@@ -218,10 +222,9 @@ export function PublicNavbar() {
               </div>
             </div>
           </div>,
-          document.body
+          document.body,
         )
       : null;
-
   return (
     <>
       <header className="sticky top-0 z-40 border-b border-slate-200 bg-white/95 backdrop-blur-sm">
@@ -231,11 +234,15 @@ export function PublicNavbar() {
             <p className="truncate">
               <span className="sm:hidden">Free shipping over ৳5,000</span>
               <span className="hidden sm:inline">
-                Nationwide delivery across Dhaka, Chattogram, Tangail, Rajshahi & Sylhet • Free shipping over ৳5,000
+                Nationwide delivery across Dhaka, Chattogram, Tangail, Rajshahi
+                & Sylhet • Free shipping over ৳5,000
               </span>
             </p>
             <div className="hidden sm:flex items-center gap-4 shrink-0">
-              <Link to="/register/vendor" className="hover:text-white transition-colors">
+              <Link
+                to="/register/vendor"
+                className="hover:text-white transition-colors"
+              >
                 Sell on Pochondo
               </Link>
               <Link to="/faq" className="hover:text-white transition-colors">
@@ -259,12 +266,19 @@ export function PublicNavbar() {
 
             <Link to="/" className="flex min-w-0 items-center shrink">
               <BrandLogo size="sm" className="sm:hidden" />
-              <BrandLogo size="md" showTagline className="hidden sm:inline-flex" />
+              <BrandLogo
+                size="md"
+                showTagline
+                className="hidden sm:inline-flex"
+              />
             </Link>
           </div>
 
           {/* Search */}
-          <form onSubmit={handleSearch} className="hidden md:flex flex-1 max-w-xl">
+          <form
+            onSubmit={handleSearch}
+            className="hidden md:flex flex-1 max-w-xl"
+          >
             <div className="relative flex w-full">
               <input
                 type="text"
@@ -286,7 +300,7 @@ export function PublicNavbar() {
           {/* Actions */}
           <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
             <Link
-              to={isAuthenticated ? '/customer/wishlist' : '/products'}
+              to={isAuthenticated ? "/customer/wishlist" : "/products"}
               className="relative inline-flex h-9 w-9 sm:h-10 sm:w-10 items-center justify-center rounded-lg border border-slate-200 text-slate-700 hover:bg-slate-50"
               aria-label="Wishlist"
             >
@@ -318,9 +332,9 @@ export function PublicNavbar() {
                   variant="outline"
                   size="sm"
                   leftIcon={LayoutDashboard}
-                  onClick={() => navigate(ROLE_HOME_ROUTES[role] || '/')}
+                  onClick={() => navigate(ROLE_HOME_ROUTES[role] || "/")}
                 >
-                  {user?.name?.split(' ')[0]}
+                  {user?.name?.split(" ")[0]}
                 </Button>
                 <button
                   type="button"
@@ -333,10 +347,17 @@ export function PublicNavbar() {
               </div>
             ) : (
               <div className="hidden sm:flex items-center gap-2 ml-1">
-                <Button variant="ghost" size="sm" onClick={() => navigate('/login')}>
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  onClick={() => navigate("/login")}
+                >
                   Login
                 </Button>
-                <Button size="sm" onClick={() => navigate('/register/customer')}>
+                <Button
+                  size="sm"
+                  onClick={() => navigate("/register/customer")}
+                >
                   Register
                 </Button>
               </div>
@@ -350,7 +371,10 @@ export function PublicNavbar() {
             <NavLink
               to="/products"
               className={({ isActive }) =>
-                cn('whitespace-nowrap hover:text-indigo-600', isActive && 'text-indigo-600 font-semibold')
+                cn(
+                  "whitespace-nowrap hover:text-indigo-600",
+                  isActive && "text-indigo-600 font-semibold",
+                )
               }
             >
               All Products
@@ -360,7 +384,10 @@ export function PublicNavbar() {
                 key={cat.id}
                 to={`/categories/${cat.id}`}
                 className={({ isActive }) =>
-                  cn('whitespace-nowrap hover:text-indigo-600', isActive && 'text-indigo-600 font-semibold')
+                  cn(
+                    "whitespace-nowrap hover:text-indigo-600",
+                    isActive && "text-indigo-600 font-semibold",
+                  )
                 }
               >
                 {cat.name}
@@ -373,4 +400,4 @@ export function PublicNavbar() {
       {mobileDrawer}
     </>
   );
-}
+};

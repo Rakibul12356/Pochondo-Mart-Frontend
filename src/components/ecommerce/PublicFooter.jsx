@@ -2,12 +2,11 @@ import { Link } from 'react-router-dom';
 import { MainContainer } from '@/components/common/MainContainer';
 import { BrandLogo } from '@/components/common/BrandLogo';
 import { useCart } from '@/context/CartContext';
-
-export function PublicFooter() {
-  const { openCart } = useCart();
-
-  return (
-    <footer className="mt-16 border-t border-slate-200 bg-white">
+export const PublicFooter = () => {
+  const {
+    openCart
+  } = useCart();
+  return <footer className="mt-16 border-t border-slate-200 bg-white">
       <MainContainer className="py-12">
         <div className="grid gap-8 sm:grid-cols-2 lg:grid-cols-4">
           <div>
@@ -26,11 +25,7 @@ export function PublicFooter() {
             <ul className="mt-3 space-y-2 text-xs text-slate-600">
               <li><Link to="/products" className="hover:text-indigo-600">All Products</Link></li>
               <li>
-                <button
-                  type="button"
-                  onClick={openCart}
-                  className="hover:text-indigo-600 cursor-pointer"
-                >
+                <button type="button" onClick={openCart} className="hover:text-indigo-600 cursor-pointer">
                   Shopping Cart
                 </button>
               </li>
@@ -68,6 +63,5 @@ export function PublicFooter() {
           <p>Currency: Bangladeshi Taka (৳ BDT)</p>
         </div>
       </MainContainer>
-    </footer>
-  );
-}
+    </footer>;
+};

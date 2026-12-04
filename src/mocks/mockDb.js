@@ -1,10 +1,7 @@
 import { createInitialSeedData } from './seedData';
-
 const DB_STORAGE_KEY = 'bm_marketplace_db_v1';
-
 let memoryCache = null;
-
-export function getDb() {
+export const getDb = () => {
   if (memoryCache) return memoryCache;
   try {
     const raw = localStorage.getItem(DB_STORAGE_KEY);
@@ -18,9 +15,8 @@ export function getDb() {
   const seeded = createInitialSeedData();
   saveDb(seeded);
   return seeded;
-}
-
-export function saveDb(nextDb) {
+};
+export const saveDb = nextDb => {
   memoryCache = nextDb;
   try {
     localStorage.setItem(DB_STORAGE_KEY, JSON.stringify(nextDb));
@@ -28,20 +24,17 @@ export function saveDb(nextDb) {
     // Ignore storage quota errors
   }
   return memoryCache;
-}
-
-export function updateDb(updater) {
+};
+export const updateDb = updater => {
   const current = getDb();
   const next = updater(structuredClone(current));
   return saveDb(next);
-}
-
-export function resetDemoDatabase() {
+};
+export const resetDemoDatabase = () => {
   const fresh = createInitialSeedData();
   saveDb(fresh);
   return fresh;
-}
-
-export function simulateDelay(ms = 120) {
-  return new Promise((resolve) => setTimeout(resolve, ms));
-}
+};
+export const simulateDelay = (ms = 120) => {
+  return new Promise(resolve => setTimeout(resolve, ms));
+};
