@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { Bell, CheckCheck, KeyRound, Plus, User } from 'lucide-react';
+import { Bell, Camera, CheckCheck, CheckCircle2, KeyRound, Lock, Plus, User } from 'lucide-react';
 import toast from 'react-hot-toast';
 import { PageHeader } from '@/components/common/PaginationAndHeader';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/common/Card';
@@ -11,7 +11,7 @@ import { StatusBadge } from '@/components/common/Badge';
 import { EmptyState } from '@/components/common/Feedback';
 import { Modal } from '@/components/common/Modal';
 import { FormInput, FormSelect, FormTextarea } from '@/components/forms/FormFields';
-import { Input } from '@/components/common/Inputs';
+import { Input, Select } from '@/components/common/Inputs';
 import { useAuth } from '@/context/AuthContext';
 import { notificationApi } from '@/features/notifications/notification.api';
 import { reportApi } from '@/features/reports/report.api';
@@ -168,10 +168,35 @@ export const ProfileSettingsPage = () => {
   const [form, setForm] = useState({
     name: user?.name || '',
     phone: user?.phone || '',
+    gender: user?.gender || '',
+    dob: user?.dob || '',
     city: user?.city || 'Dhaka',
-    address: user?.address || ''
+    address: user?.address || '',
+    avatar: user?.avatar || '',
   });
   const [saving, setSaving] = useState(false);
+
+  const {
+    register: registerPwd,
+    handleSubmit: handlePwdSubmit,
+    reset: resetPwd,
+    formState: { errors: pwdErrors, isSubmitting: pwdSubmitting },
+  } = useForm({
+    resolver: zodResolver(changePasswordSchema),
+  });
+
+  const handleAvatarUpload = (e) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      if (typeof reader.result === 'string') {
+        setForm((prev) => ({ ...prev, avatar: reader.result }));
+      }
+    };
+    reader.readAsDataURL(file);
+  };
+
   const handleSave = async e => {
     e.preventDefault();
     setSaving(true);
@@ -183,52 +208,166 @@ export const ProfileSettingsPage = () => {
       setSaving(false);
     }
   };
-  return <div className="space-y-6 max-w-2xl">
-      <PageHeader title="My Profile" subtitle="Update your personal contact information." />
-      <Card>
-        <CardHeader>
-          <CardTitle subtitle={user?.email}>Account Details</CardTitle>
-          <StatusBadge status={user?.role} />
-        </CardHeader>
-        <CardContent>
-          <form onSubmit={handleSave} className="space-y-4">
-            <div>
-              <label className="block text-xs font-medium text-slate-700 mb-1">Full Name</label>
-              <Input value={form.name} onChange={e => setForm({
-              ...form,
-              name: e.target.value
-            })} required />
+
+  const onChangePassword = async (values) => {
+    try {
+      await authApi.changePassword(user.id, values);
+      toast.success('Password updated successfully');
+      resetPwd();
+    } catch (err) {
+      toast.error(err.message);
+    }
+  };
+
+  return (
+    <Card>
+      <CardContent className="p-6 sm:p-8 space-y-8">
+        {/* Centered Avatar Upload Preview */}
+        <div className="flex flex-col items-center justify-center">
+          <div className="relative">
+            <div className="flex h-24 w-24 items-center justify-center overflow-hidden rounded-full border-2 border-slate-200 bg-slate-50 text-slate-400">
+              {form.avatar ? (
+                <img src={form.avatar} alt={form.name} className="h-full w-full object-cover" />
+              ) : (
+                <User className="h-11 w-11" strokeWidth={1.5} />
+              )}
             </div>
-            <div className="grid gap-4 sm:grid-cols-2">
-              <div>
-                <label className="block text-xs font-medium text-slate-700 mb-1">Phone</label>
-                <Input value={form.phone} onChange={e => setForm({
-                ...form,
-                phone: e.target.value
-              })} required />
+            <label
+              title="Change profile photo"
+              className="absolute bottom-0 right-0 flex h-8 w-8 cursor-pointer items-center justify-center rounded-full border-2 border-white bg-blue-900 text-white shadow-sm hover:bg-blue-800 transition-colors"
+            >
+              <Camera className="h-3.5 w-3.5" />
+              <input type="file" accept="image/*" onChange={handleAvatarUpload} className="hidden" />
+            </label>
+          </div>
+        </div>
+
+        {/* Profile Form */}
+        <form onSubmit={handleSave} className="space-y-4">
+          <div>
+            <label className="block text-xs font-medium text-slate-700 mb-1">
+              Full Name <span className="text-rose-500">*</span>
+            </label>
+            <Input
+              value={form.name}
+              onChange={e => setForm({ ...form, name: e.target.value })}
+              required
+            />
+          </div>
+
+          <div className="grid gap-4 sm:grid-cols-2">
+            <div>
+              <label className="block text-xs font-medium text-slate-700 mb-1">Gender</label>
+              <Select
+                value={form.gender}
+                onChange={e => setForm({ ...form, gender: e.target.value })}
+              >
+                <option value="">Select an option</option>
+                <option value="Male">Male</option>
+                <option value="Female">Female</option>
+                <option value="Other">Other</option>
+              </Select>
+            </div>
+            <div>
+              <label className="block text-xs font-medium text-slate-700 mb-1">Date of Birth</label>
+              <Input
+                type="date"
+                value={form.dob}
+                onChange={e => setForm({ ...form, dob: e.target.value })}
+              />
+            </div>
+          </div>
+
+          <div className="grid gap-4 sm:grid-cols-2">
+            <div>
+              <label className="block text-xs font-medium text-slate-700 mb-1">Email Address</label>
+              <div className="relative">
+                <Input value={user?.email || ''} disabled className="pr-9 bg-slate-50" />
+                <CheckCircle2 className="pointer-events-none absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 text-emerald-500" />
               </div>
-              <div>
-                <label className="block text-xs font-medium text-slate-700 mb-1">City</label>
-                <Input value={form.city} onChange={e => setForm({
-                ...form,
-                city: e.target.value
-              })} required />
-              </div>
+            </div>
+            <div>
+              <label className="block text-xs font-medium text-slate-700 mb-1">Mobile No</label>
+              <Input
+                value={form.phone}
+                onChange={e => setForm({ ...form, phone: e.target.value })}
+                required
+              />
+            </div>
+          </div>
+
+          <div className="grid gap-4 sm:grid-cols-2">
+            <div>
+              <label className="block text-xs font-medium text-slate-700 mb-1">City</label>
+              <Input
+                value={form.city}
+                onChange={e => setForm({ ...form, city: e.target.value })}
+                required
+              />
             </div>
             <div>
               <label className="block text-xs font-medium text-slate-700 mb-1">Address</label>
-              <Input value={form.address} onChange={e => setForm({
-              ...form,
-              address: e.target.value
-            })} />
+              <Input
+                value={form.address}
+                onChange={e => setForm({ ...form, address: e.target.value })}
+              />
             </div>
-            <Button type="submit" loading={saving} leftIcon={User}>
-              Save Changes
+          </div>
+
+          <div className="flex justify-end pt-1">
+            <Button
+              type="submit"
+              loading={saving}
+              className="bg-blue-900 hover:bg-blue-800 px-6"
+            >
+              Update Profile
             </Button>
+          </div>
+        </form>
+
+        {/* Integrated Change Password Section */}
+        <div className="border-t border-slate-100 pt-6">
+          <h3 className="mb-4 flex items-center gap-2 text-sm font-semibold text-slate-900">
+            <Lock className="h-4 w-4 text-slate-500" />
+            <span>Change Password</span>
+          </h3>
+          <form onSubmit={handlePwdSubmit(onChangePassword)} className="space-y-4">
+            <div className="grid gap-4 sm:grid-cols-3">
+              <FormInput
+                label="Current Password"
+                name="currentPassword"
+                type="password"
+                register={registerPwd}
+                error={pwdErrors.currentPassword}
+                required
+              />
+              <FormInput
+                label="New Password"
+                name="newPassword"
+                type="password"
+                register={registerPwd}
+                error={pwdErrors.newPassword}
+                required
+              />
+              <FormInput
+                label="Confirm Password"
+                name="confirmPassword"
+                type="password"
+                register={registerPwd}
+                error={pwdErrors.confirmPassword}
+                required
+              />
+            </div>
+            <div className="flex justify-end">
+              <Button type="submit" variant="outline" loading={pwdSubmitting}>
+                Change Password
+              </Button>
+            </div>
           </form>
-        </CardContent>
-      </Card>
-    </div>;
+        </div>
+      </CardContent>
+    </Card>
+  );
 };
 export const ChangePasswordPage = () => {
   const {

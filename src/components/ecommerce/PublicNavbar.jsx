@@ -1,14 +1,19 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { Link, NavLink, useNavigate } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import {
+  Bell,
+  ChevronDown,
+  ChevronUp,
   Heart,
-  LayoutDashboard,
+  LayoutGrid,
   LogOut,
   Menu,
+  Package,
   Search,
   ShoppingCart,
+  User,
   X,
 } from "lucide-react";
 import { MainContainer } from "@/components/common/MainContainer";
@@ -18,8 +23,9 @@ import { useAuth } from "@/context/AuthContext";
 import { useCart } from "@/context/CartContext";
 import { useWishlist } from "@/context/WishlistContext";
 import { categoryApi } from "@/features/categories/category.api";
+import { notificationApi } from "@/features/notifications/notification.api";
 import { queryKeys } from "@/api/queryKeys";
-import { ROLE_HOME_ROUTES } from "@/constants/roles";
+import { ROLE_HOME_ROUTES, ROLES } from "@/constants/roles";
 import { confirmAction } from "@/utils/swal";
 import { cn } from "@/utils/cn";
 
@@ -34,19 +40,46 @@ const OFFER_RAIL_ITEMS = [
   "Sell on Pochondo — grow your store with us",
 ];
 
-export const PublicNavbar = () => {
+export const PublicNavbar = ({ showCategoryBar = true } = {}) => {
   const [searchQuery, setSearchQuery] = useState("");
   const [mobileOpen, setMobileOpen] = useState(false);
+  const [accountOpen, setAccountOpen] = useState(false);
+  const accountRef = useRef(null);
   const [drawerMounted, setDrawerMounted] = useState(false);
   const [drawerEntered, setDrawerEntered] = useState(false);
   const navigate = useNavigate();
   const { user, isAuthenticated, role, logout } = useAuth();
   const { totalCount: cartCount, openCart } = useCart();
   const { count: wishlistCount } = useWishlist();
+  const isCustomer = isAuthenticated && role === ROLES.CUSTOMER;
   const { data: categories = [] } = useQuery({
     queryKey: queryKeys.categories.all,
     queryFn: categoryApi.getAll,
   });
+  const { data: notifications = [] } = useQuery({
+    queryKey: queryKeys.notifications.all(user?.id),
+    queryFn: () => notificationApi.getForUser(user.id),
+    enabled: Boolean(isCustomer && user?.id),
+  });
+  const unreadCount = notifications.filter((n) => !n.isRead).length;
+
+  useEffect(() => {
+    if (!accountOpen) return undefined;
+    const handleOutside = (e) => {
+      if (accountRef.current && !accountRef.current.contains(e.target)) {
+        setAccountOpen(false);
+      }
+    };
+    const handleEsc = (e) => {
+      if (e.key === "Escape") setAccountOpen(false);
+    };
+    document.addEventListener("mousedown", handleOutside);
+    window.addEventListener("keydown", handleEsc);
+    return () => {
+      document.removeEventListener("mousedown", handleOutside);
+      window.removeEventListener("keydown", handleEsc);
+    };
+  }, [accountOpen]);
   useEffect(() => {
     if (mobileOpen) {
       setDrawerMounted(true);
@@ -170,6 +203,29 @@ export const PublicNavbar = () => {
                   <p className="px-2 text-[11px] font-semibold uppercase tracking-wider text-slate-400">
                     Account
                   </p>
+                  {isCustomer ? (
+                    <>
+                      <Link
+                        to="/customer/orders"
+                        onClick={closeMobileMenu}
+                        className="block rounded-lg px-2 py-2 text-sm text-slate-600 hover:bg-slate-50"
+                      >
+                        My Orders
+                      </Link>
+                      <Link
+                        to="/customer/notifications"
+                        onClick={closeMobileMenu}
+                        className="flex items-center justify-between rounded-lg px-2 py-2 text-sm text-slate-600 hover:bg-slate-50"
+                      >
+                        <span>Notifications</span>
+                        {unreadCount > 0 ? (
+                          <span className="rounded-full bg-rose-600 px-1.5 py-0.5 text-[10px] font-bold text-white">
+                            {unreadCount}
+                          </span>
+                        ) : null}
+                      </Link>
+                    </>
+                  ) : null}
                   <Link
                     to="/register/vendor"
                     onClick={closeMobileMenu}
@@ -328,6 +384,118 @@ export const PublicNavbar = () => {
 
           {/* Actions */}
           <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
+            {isAuthenticated ? (
+              <div className="hidden sm:flex items-center gap-1.5">
+                {/* Account Dropdown */}
+                <div ref={accountRef} className="relative">
+                  <button
+                    type="button"
+                    onClick={() => setAccountOpen((prev) => !prev)}
+                    aria-expanded={accountOpen}
+                    aria-haspopup="menu"
+                    className="inline-flex h-9 items-center gap-1.5 rounded-lg px-2.5 text-sm font-medium text-slate-700 transition-colors hover:bg-slate-100 hover:text-slate-900 cursor-pointer"
+                  >
+                    <User className="h-4 w-4 text-slate-600" />
+                    <span>Account</span>
+                    {accountOpen ? (
+                      <ChevronUp className="h-3.5 w-3.5 text-slate-500" />
+                    ) : (
+                      <ChevronDown className="h-3.5 w-3.5 text-slate-500" />
+                    )}
+                  </button>
+
+                  {accountOpen ? (
+                    <div
+                      role="menu"
+                      className="absolute right-0 z-50 mt-2 w-48 rounded-xl border border-slate-200 bg-white p-1.5 shadow-xl"
+                    >
+                      <button
+                        type="button"
+                        role="menuitem"
+                        onClick={() => {
+                          setAccountOpen(false);
+                          navigate(ROLE_HOME_ROUTES[role] || "/");
+                        }}
+                        className="flex w-full items-center gap-2.5 rounded-lg px-3 py-2 text-left text-sm font-medium text-slate-700 transition-colors hover:bg-slate-50 hover:text-indigo-600 cursor-pointer"
+                      >
+                        <LayoutGrid className="h-4 w-4 text-slate-500" />
+                        <span>Dashboard</span>
+                      </button>
+                      <button
+                        type="button"
+                        role="menuitem"
+                        onClick={() => {
+                          setAccountOpen(false);
+                          handleLogout();
+                        }}
+                        className="flex w-full items-center gap-2.5 rounded-lg px-3 py-2 text-left text-sm font-medium text-slate-700 transition-colors hover:bg-rose-50 hover:text-rose-600 cursor-pointer"
+                      >
+                        <LogOut className="h-4 w-4 text-slate-500" />
+                        <span>Log out</span>
+                      </button>
+                    </div>
+                  ) : null}
+                </div>
+
+                {/* Customer-only Orders & Notifications */}
+                {isCustomer ? (
+                  <>
+                    <Link
+                      to="/customer/orders"
+                      className="inline-flex h-9 items-center gap-1.5 rounded-lg px-2.5 text-sm font-medium text-slate-700 transition-colors hover:bg-slate-100 hover:text-slate-900"
+                    >
+                      <Package className="h-4 w-4 text-slate-600" />
+                      <span>Orders</span>
+                    </Link>
+
+                    <Link
+                      to="/customer/notifications"
+                      className="relative inline-flex h-9 w-9 sm:h-10 sm:w-10 items-center justify-center rounded-lg border border-slate-200 text-slate-700 hover:bg-slate-50"
+                      aria-label="Notifications"
+                    >
+                      <Bell className="h-4 w-4 sm:h-5 sm:w-5" />
+                      {unreadCount > 0 ? (
+                        <span className="absolute -right-1 -top-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-rose-600 px-1 text-[10px] font-bold text-white">
+                          {unreadCount}
+                        </span>
+                      ) : null}
+                    </Link>
+                  </>
+                ) : null}
+              </div>
+            ) : (
+              <div className="hidden sm:flex items-center gap-2 mr-1">
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  onClick={() => navigate("/login")}
+                >
+                  Login
+                </Button>
+                <Button
+                  size="sm"
+                  onClick={() => navigate("/register/customer")}
+                >
+                  Register
+                </Button>
+              </div>
+            )}
+
+            {isCustomer ? (
+              <Link
+                to="/customer/notifications"
+                className="relative inline-flex sm:hidden h-9 w-9 items-center justify-center rounded-lg border border-slate-200 text-slate-700 hover:bg-slate-50"
+                aria-label="Notifications"
+              >
+                <Bell className="h-4 w-4" />
+                {unreadCount > 0 ? (
+                  <span className="absolute -right-1 -top-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-rose-600 px-1 text-[10px] font-bold text-white">
+                    {unreadCount}
+                  </span>
+                ) : null}
+              </Link>
+            ) : null}
+
             <Link
               to={isAuthenticated ? "/customer/wishlist" : "/products"}
               className="relative inline-flex h-9 w-9 sm:h-10 sm:w-10 items-center justify-center rounded-lg border border-slate-200 text-slate-700 hover:bg-slate-50"
@@ -354,65 +522,15 @@ export const PublicNavbar = () => {
                 </span>
               ) : null}
             </button>
-
-            {isAuthenticated ? (
-              <div className="hidden sm:flex items-center gap-2 ml-1">
-                <Button
-                  variant="outline"
-                  size="sm"
-                  leftIcon={LayoutDashboard}
-                  onClick={() => navigate(ROLE_HOME_ROUTES[role] || "/")}
-                >
-                  {user?.name?.split(" ")[0]}
-                </Button>
-                <button
-                  type="button"
-                  onClick={handleLogout}
-                  title="Sign out"
-                  className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-slate-200 text-slate-500 hover:bg-rose-50 hover:text-rose-600 cursor-pointer"
-                >
-                  <LogOut className="h-4 w-4" />
-                </button>
-              </div>
-            ) : (
-              <div className="hidden sm:flex items-center gap-2 ml-1">
-                <Button
-                  variant="ghost"
-                  size="sm"
-                  onClick={() => navigate("/login")}
-                >
-                  Login
-                </Button>
-                <Button
-                  size="sm"
-                  onClick={() => navigate("/register/customer")}
-                >
-                  Register
-                </Button>
-              </div>
-            )}
           </div>
         </MainContainer>
 
         {/* Category nav bar */}
-        <div className="hidden lg:block border-t border-slate-100 bg-slate-50/70">
-          <MainContainer className="flex items-center gap-6 overflow-x-auto py-2 text-xs font-medium text-slate-600">
-            <NavLink
-              to="/products"
-              className={({ isActive }) =>
-                cn(
-                  "whitespace-nowrap hover:text-indigo-600",
-                  isActive && "text-indigo-600 font-semibold",
-                )
-              }
-            >
-              All Products
-            </NavLink>
-            {categories.map((cat) => (
+        {showCategoryBar ? (
+          <div className="hidden lg:block border-t border-slate-100 bg-slate-50/70">
+            <MainContainer className="flex items-center gap-6 overflow-x-auto py-2 text-xs font-medium text-slate-600">
               <NavLink
-                key={cat.id}
-                to={`/categories/${cat.id}`}
-                title={cat.name}
+                to="/products"
                 className={({ isActive }) =>
                   cn(
                     "whitespace-nowrap hover:text-indigo-600",
@@ -420,11 +538,26 @@ export const PublicNavbar = () => {
                   )
                 }
               >
-                {cat.name}
+                All Products
               </NavLink>
-            ))}
-          </MainContainer>
-        </div>
+              {categories.map((cat) => (
+                <NavLink
+                  key={cat.id}
+                  to={`/categories/${cat.id}`}
+                  title={cat.name}
+                  className={({ isActive }) =>
+                    cn(
+                      "whitespace-nowrap hover:text-indigo-600",
+                      isActive && "text-indigo-600 font-semibold",
+                    )
+                  }
+                >
+                  {cat.name}
+                </NavLink>
+              ))}
+            </MainContainer>
+          </div>
+        ) : null}
       </header>
 
       {mobileDrawer}
