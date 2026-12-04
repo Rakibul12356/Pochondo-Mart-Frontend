@@ -1,4 +1,5 @@
 import { createBrowserRouter } from 'react-router-dom';
+import RootLayout from '@/layouts/RootLayout';
 import PublicLayout from '@/layouts/PublicLayout';
 import CustomerLayout from '@/layouts/CustomerLayout';
 import VendorLayout from '@/layouts/VendorLayout';
@@ -96,6 +97,9 @@ import {
 } from '@/pages/super-admin/SuperAdminGovernancePages';
 
 export const router = createBrowserRouter([
+  {
+    element: <RootLayout />,
+    children: [
   {
     element: <PublicLayout />,
     children: [
@@ -333,4 +337,6 @@ export const router = createBrowserRouter([
   },
   { path: '/access-denied', element: <AccessDeniedPage /> },
   { path: '*', element: <NotFoundPage /> },
+    ],
+  },
 ]);

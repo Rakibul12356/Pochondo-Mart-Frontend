@@ -30,39 +30,31 @@ export function DashboardSidebar({
   onToggleCollapse,
   onItemClick,
 }) {
-  const isMainPlatformBrand = brandTitle === 'Pochondo';
+  const showStoreSubtitle = brandTitle && brandTitle !== 'Pochondo';
   return (
     <div className="flex h-full flex-col bg-white border-r border-slate-200">
       <div
         className={cn(
           'flex h-16 items-center border-b border-slate-100',
-          collapsed ? 'justify-center px-2' : 'justify-between gap-2.5 px-4'
+          collapsed ? 'justify-center px-2' : 'justify-between gap-2 px-4'
         )}
       >
-        {isMainPlatformBrand ? (
-          <div className={cn('flex items-center min-w-0', collapsed && 'justify-center')}>
-            {collapsed ? (
-              <BrandLogo variant="mark" />
-            ) : (
-              <div>
-                <BrandLogo imgClassName="h-7 w-auto" />
-                <p className="text-[10px] font-medium text-indigo-600 truncate mt-0.5">{roleLabel}</p>
-              </div>
-            )}
-          </div>
-        ) : (
-          <div className={cn('flex items-center gap-2.5 min-w-0', collapsed && 'justify-center')}>
-            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-indigo-600 text-white shadow-xs">
-              <Store className="h-5 w-5" />
+        <Link
+          to="/"
+          title={collapsed ? 'Pochondo' : undefined}
+          className={cn('flex items-center min-w-0', collapsed && 'justify-center')}
+        >
+          {collapsed ? (
+            <BrandLogo variant="mark" size="sm" />
+          ) : (
+            <div className="min-w-0">
+              <BrandLogo size="sm" />
+              <p className="mt-0.5 truncate text-[10px] font-semibold text-indigo-600">
+                {showStoreSubtitle ? `${brandTitle} • ${roleLabel}` : roleLabel}
+              </p>
             </div>
-            {!collapsed ? (
-              <div className="min-w-0">
-                <p className="text-sm font-bold text-slate-900 truncate">{brandTitle}</p>
-                <p className="text-[11px] font-medium text-indigo-600 truncate">{roleLabel}</p>
-              </div>
-            ) : null}
-          </div>
-        )}
+          )}
+        </Link>
 
         {onToggleCollapse && !collapsed ? (
           <button

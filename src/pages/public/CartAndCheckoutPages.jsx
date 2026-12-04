@@ -1,17 +1,11 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import {
-  ArrowRight,
   CheckCircle2,
   CreditCard,
-  Minus,
-  Plus,
-  ShoppingBag,
-  Store,
-  Trash2,
   Truck,
 } from 'lucide-react';
 import toast from 'react-hot-toast';
@@ -30,178 +24,21 @@ import { formatBDT, formatDateTime } from '@/utils/formatters';
 import { queryKeys } from '@/api/queryKeys';
 import { ROLES } from '@/constants/roles';
 
+/** Deep-link helper: opens the right-side cart drawer, then leaves /cart. */
 export function CartPage() {
-  const { items, vendorGroups, subtotal, updateQuantity, removeFromCart, clearCart } = useCart();
+  const { openCart } = useCart();
   const navigate = useNavigate();
 
-  const shippingFee = subtotal >= 5000 || subtotal === 0 ? 0 : 80;
-  const total = subtotal + shippingFee;
+  useEffect(() => {
+    openCart();
+    navigate('/', { replace: true });
+  }, [openCart, navigate]);
 
-  return (
-    <MainContainer className="py-8">
-      <PageHeader
-        title="Shopping Cart"
-        subtitle={
-          items.length
-            ? `${items.length} line item(s) across ${vendorGroups.length} seller(s)`
-            : 'Review your selected marketplace items'
-        }
-        breadcrumbs={[{ label: 'Home', to: '/' }, { label: 'Cart' }]}
-      />
-
-      {items.length === 0 ? (
-        <EmptyState
-          icon={ShoppingBag}
-          title="Your cart is empty"
-          description="Browse Pochondo products across electronics, fashion, groceries, and more."
-          actionLabel="Start Shopping"
-          onAction={() => navigate('/products')}
-        />
-      ) : (
-        <div className="grid gap-6 lg:grid-cols-12">
-          <div className="lg:col-span-8 space-y-4">
-            {vendorGroups.map((group) => (
-              <Card key={group.sellerKey}>
-                <CardHeader className="py-3 bg-slate-50/70">
-                  <div className="flex items-center gap-2 text-xs font-semibold text-slate-700">
-                    <Store className="h-4 w-4 text-indigo-600" />
-                    <span>Fulfilled by: {group.sellerName}</span>
-                    <Badge variant={group.ownerType === 'PLATFORM' ? 'primary' : 'neutral'}>
-                      {group.ownerType === 'PLATFORM' ? 'Official' : 'Vendor Shipment'}
-                    </Badge>
-                  </div>
-                  <span className="text-xs font-semibold text-slate-900">
-                    Subtotal: {formatBDT(group.subtotal)}
-                  </span>
-                </CardHeader>
-                <CardContent className="divide-y divide-slate-100 p-0">
-                  {group.items.map((item) => (
-                    <div
-                      key={`${item.productId}-${item.variant}`}
-                      className="flex flex-wrap items-center justify-between gap-4 p-4"
-                    >
-                      <div className="flex items-center gap-3.5 min-w-0 flex-1">
-                        <img
-                          src={item.image}
-                          alt={item.name}
-                          className="h-16 w-16 rounded-lg border border-slate-200 object-cover shrink-0"
-                        />
-                        <div className="min-w-0">
-                          <Link
-                            to={`/products/${item.productId}`}
-                            className="text-sm font-semibold text-slate-900 hover:text-indigo-600 line-clamp-1"
-                          >
-                            {item.name}
-                          </Link>
-                          <p className="mt-0.5 text-xs text-slate-500">
-                            Variant: {item.variant} • Unit: {formatBDT(item.unitPrice)}
-                          </p>
-                        </div>
-                      </div>
-
-                      <div className="flex items-center gap-4">
-                        <div className="inline-flex items-center rounded-lg border border-slate-200">
-                          <button
-                            type="button"
-                            onClick={() =>
-                              updateQuantity(item.productId, item.variant, item.quantity - 1)
-                            }
-                            className="p-2 text-slate-600 hover:bg-slate-50 cursor-pointer"
-                            aria-label="Decrease"
-                          >
-                            <Minus className="h-3.5 w-3.5" />
-                          </button>
-                          <span className="w-8 text-center text-xs font-semibold">
-                            {item.quantity}
-                          </span>
-                          <button
-                            type="button"
-                            onClick={() =>
-                              updateQuantity(item.productId, item.variant, item.quantity + 1)
-                            }
-                            className="p-2 text-slate-600 hover:bg-slate-50 cursor-pointer"
-                            aria-label="Increase"
-                          >
-                            <Plus className="h-3.5 w-3.5" />
-                          </button>
-                        </div>
-
-                        <p className="w-24 text-right text-sm font-bold text-slate-900">
-                          {formatBDT(item.unitPrice * item.quantity)}
-                        </p>
-
-                        <button
-                          type="button"
-                          onClick={() => removeFromCart(item.productId, item.variant)}
-                          className="rounded-lg p-1.5 text-slate-400 hover:bg-rose-50 hover:text-rose-600 cursor-pointer"
-                          aria-label="Remove item"
-                        >
-                          <Trash2 className="h-4 w-4" />
-                        </button>
-                      </div>
-                    </div>
-                  ))}
-                </CardContent>
-              </Card>
-            ))}
-
-            <div className="flex justify-between">
-              <Link to="/products">
-                <Button variant="outline">Continue Shopping</Button>
-              </Link>
-              <Button variant="ghost" onClick={clearCart} className="text-rose-600">
-                Clear Cart
-              </Button>
-            </div>
-          </div>
-
-          <div className="lg:col-span-4">
-            <Card className="sticky top-24">
-              <CardHeader>
-                <CardTitle subtitle="Multi-vendor split happens automatically at checkout">
-                  Order Summary
-                </CardTitle>
-              </CardHeader>
-              <CardContent className="space-y-3 text-sm">
-                <div className="flex justify-between text-slate-600">
-                  <span>Items Subtotal</span>
-                  <span className="font-medium text-slate-900">{formatBDT(subtotal)}</span>
-                </div>
-                <div className="flex justify-between text-slate-600">
-                  <span>Delivery Fee</span>
-                  <span className="font-medium text-slate-900">
-                    {shippingFee === 0 ? 'Free' : formatBDT(shippingFee)}
-                  </span>
-                </div>
-                {shippingFee > 0 ? (
-                  <p className="text-[11px] text-indigo-600">
-                    Add {formatBDT(5000 - subtotal)} more for free nationwide shipping.
-                  </p>
-                ) : null}
-                <div className="border-t border-slate-100 pt-3 flex justify-between text-base font-bold text-slate-900">
-                  <span>Estimated Total</span>
-                  <span>{formatBDT(total)}</span>
-                </div>
-
-                <Button
-                  size="lg"
-                  className="w-full mt-2"
-                  rightIcon={ArrowRight}
-                  onClick={() => navigate('/checkout')}
-                >
-                  Proceed to Checkout
-                </Button>
-              </CardContent>
-            </Card>
-          </div>
-        </div>
-      )}
-    </MainContainer>
-  );
+  return null;
 }
 
 export function CheckoutPage() {
-  const { items, vendorGroups, subtotal, clearCart } = useCart();
+  const { items, vendorGroups, subtotal, clearCart, openCart } = useCart();
   const { user, isAuthenticated } = useAuth();
   const [couponCode, setCouponCode] = useState('');
   const [appliedCoupon, setAppliedCoupon] = useState('');
@@ -287,7 +124,7 @@ export function CheckoutPage() {
         title="Checkout"
         subtitle={`Your cart will automatically create 1 Parent Order and ${vendorGroups.length} Seller Suborder(s)`}
         breadcrumbs={[
-          { label: 'Cart', to: '/cart' },
+          { label: 'Cart', onClick: openCart },
           { label: 'Checkout' },
         ]}
       />

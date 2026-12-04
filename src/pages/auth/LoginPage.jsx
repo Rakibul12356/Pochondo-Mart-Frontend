@@ -67,7 +67,7 @@ export function LoginPage() {
         <Card className="lg:col-span-3">
           <CardContent className="p-6 sm:p-8">
             <div className="mb-6">
-              <BrandLogo imgClassName="h-10 w-auto mb-4" />
+              <BrandLogo size="lg" showTagline className="mb-4" />
               <h1 className="text-2xl font-bold text-slate-900">Sign in to Pochondo</h1>
               <p className="mt-1 text-sm text-slate-500">
                 Access your marketplace account or role dashboard.

@@ -1,5 +1,6 @@
 import { Outlet } from 'react-router-dom';
-import { PublicFooter, PublicNavbar } from '@/components/ecommerce/PublicChrome';
+import { PublicNavbar } from '@/components/ecommerce/PublicNavbar';
+import { PublicFooter } from '@/components/ecommerce/PublicFooter';
 
 export function PublicLayout() {
   return (

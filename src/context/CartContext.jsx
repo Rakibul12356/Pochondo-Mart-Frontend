@@ -16,6 +16,7 @@ export function CartProvider({ children }) {
       return [];
     }
   });
+  const [isCartOpen, setIsCartOpen] = useState(false);
 
   useEffect(() => {
     try {
@@ -24,6 +25,10 @@ export function CartProvider({ children }) {
       // Ignore storage error
     }
   }, [items]);
+
+  const openCart = useCallback(() => setIsCartOpen(true), []);
+  const closeCart = useCallback(() => setIsCartOpen(false), []);
+  const toggleCart = useCallback(() => setIsCartOpen((v) => !v), []);
 
   const addToCart = useCallback((product, quantity = 1, variant = null) => {
     if (!product || product.stock <= 0) {
@@ -125,6 +130,10 @@ export function CartProvider({ children }) {
         totalCount,
         subtotal,
         vendorGroups,
+        isCartOpen,
+        openCart,
+        closeCart,
+        toggleCart,
         addToCart,
         updateQuantity,
         removeFromCart,

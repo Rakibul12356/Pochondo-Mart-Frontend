@@ -86,7 +86,15 @@ export function Breadcrumbs({ items = [] }) {
         return (
           <span key={item.label} className="inline-flex items-center gap-1.5">
             {idx > 0 ? <ChevronRight className="h-3.5 w-3.5 text-slate-400" /> : null}
-            {item.to && !isLast ? (
+            {item.onClick && !isLast ? (
+              <button
+                type="button"
+                onClick={item.onClick}
+                className="hover:text-indigo-600 transition-colors cursor-pointer"
+              >
+                {item.label}
+              </button>
+            ) : item.to && !isLast ? (
               <Link to={item.to} className="hover:text-indigo-600 transition-colors">
                 {item.label}
               </Link>

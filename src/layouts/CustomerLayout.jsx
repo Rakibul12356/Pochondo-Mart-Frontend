@@ -1,7 +1,7 @@
 import { Outlet, Link, useLocation } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import { Heart, Home, Package, ShoppingBag, User } from 'lucide-react';
-import { CustomerNavbar } from '@/components/ecommerce/PublicChrome';
+import { CustomerNavbar } from '@/components/ecommerce/CustomerNavbar';
 import { MainContainer } from '@/components/common/MainContainer';
 import { useAuth } from '@/context/AuthContext';
 import { notificationApi } from '@/features/notifications/notification.api';
