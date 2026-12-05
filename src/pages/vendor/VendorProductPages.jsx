@@ -127,6 +127,7 @@ export const ProductFormPage = ({
   const qc = useQueryClient();
   const vendorId = user?.vendorId || user?.vendorProfile?.id;
   const isVendorApproved = mode !== 'vendor' || user?.vendorProfile?.status === VENDOR_STATUS.APPROVED;
+  const productsPath = mode === 'admin' ? '/admin/products' : '/vendor/products';
   const {
     data: categories = []
   } = useQuery({
@@ -213,13 +214,25 @@ export const ProductFormPage = ({
       qc.invalidateQueries({
         queryKey: queryKeys.products.all
       });
-      navigate(mode === 'admin' ? '/admin/products' : '/vendor/products');
+      navigate(productsPath);
     } catch (err) {
       toast.error(err.message);
     }
   };
-  return <div className="space-y-6 max-w-3xl">
-      <PageHeader title={isEdit ? 'Edit Product' : mode === 'admin' ? 'Add Platform-Owned Product' : 'Add New Product'} subtitle={mode === 'admin' ? 'Platform products have ownerType = PLATFORM, vendorId = null, and 100% platform revenue.' : 'Automatically published with ACTIVE status upon submission.'} />
+  return <div className="w-full space-y-6">
+      <PageHeader
+        title={isEdit ? 'Edit Product' : mode === 'admin' ? 'Add Platform-Owned Product' : 'Add New Product'}
+        subtitle={mode === 'admin' ? 'Platform products have ownerType = PLATFORM, vendorId = null, and 100% platform revenue.' : 'Automatically published with ACTIVE status upon submission.'}
+        breadcrumbs={[{
+          label: 'Products',
+          to: productsPath
+        }, {
+          label: isEdit ? 'Edit Product' : 'Add Product'
+        }]}
+        actions={<Link to={productsPath}>
+            <Button variant="outline" size="sm">Back to Products</Button>
+          </Link>}
+      />
 
       {mode === 'vendor' ? <VendorApprovalNotice vendor={user?.vendorProfile} /> : null}
 

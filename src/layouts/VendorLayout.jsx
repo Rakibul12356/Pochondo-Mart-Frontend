@@ -1,5 +1,5 @@
 import { useQuery } from '@tanstack/react-query';
-import { ArrowLeftRight, Banknote, Bell, Boxes, FileWarning, FolderTree, LayoutDashboard, Package, Percent, PlusCircle, Settings, ShoppingBag, Star, Store, User, Wallet } from 'lucide-react';
+import { ArrowLeftRight, Banknote, Bell, Boxes, FileWarning, FolderTree, LayoutDashboard, Package, Percent, Settings, ShoppingBag, Star, User, Wallet } from 'lucide-react';
 import { DashboardShell } from '@/components/dashboard/DashboardShell';
 import { useAuth } from '@/context/AuthContext';
 import { notificationApi } from '@/features/notifications/notification.api';
@@ -10,17 +10,9 @@ const VENDOR_NAV = [{
   icon: LayoutDashboard,
   end: true
 }, {
-  to: '/vendor/store',
-  label: 'My Store',
-  icon: Store
-}, {
   to: '/vendor/products',
   label: 'Products',
   icon: Package
-}, {
-  to: '/vendor/products/add',
-  label: 'Add Product',
-  icon: PlusCircle
 }, {
   to: '/vendor/categories',
   label: 'Categories',

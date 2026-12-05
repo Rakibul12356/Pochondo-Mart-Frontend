@@ -156,7 +156,7 @@ export const router = createBrowserRouter([
     ),
     children: [
       { index: true, element: <VendorOverviewPage /> },
-      { path: 'store', element: <VendorStoreSettingsPage title="My Store Profile" /> },
+      { path: 'store', element: <Navigate to="/vendor/settings" replace /> },
       { path: 'products', element: <VendorProductsPage /> },
       { path: 'products/add', element: <ProductFormPage mode="vendor" /> },
       { path: 'products/edit/:productId', element: <ProductFormPage mode="vendor" /> },
