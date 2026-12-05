@@ -497,7 +497,7 @@ export const PublicNavbar = ({ showCategoryBar = true } = {}) => {
             ) : null}
 
             <Link
-              to={isAuthenticated ? "/customer/wishlist" : "/products"}
+              to={isCustomer ? "/customer/wishlist" : "/products"}
               className="relative inline-flex h-9 w-9 sm:h-10 sm:w-10 items-center justify-center rounded-lg border border-slate-200 text-slate-700 hover:bg-slate-50"
               aria-label="Wishlist"
             >
