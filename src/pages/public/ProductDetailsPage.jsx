@@ -90,7 +90,7 @@ const ProductDetailsPage = ({
     toast.success(res.alreadySubscribed ? 'Already subscribed to stock alerts for this product.' : `You will be notified as soon as ${target.name} is restocked.`);
   };
   const handleBuyNow = () => {
-    addToCart(product, quantity, activeVariant);
+    if (!addToCart(product, quantity, activeVariant)) return;
     navigate('/checkout');
   };
   return <MainContainer className="py-8 space-y-12">

@@ -144,9 +144,7 @@ export const SuperAdminAuditLogsPage = () => {
       <DataTable columns={columns} data={logs} loading={isLoading} searchKeys={['actorName', 'module', 'action']} />
     </div>;
 };
-export const PlatformSettingsPage = ({
-  mode = 'system'
-}) => {
+export const PlatformSettingsPage = () => {
   const {
     user
   } = useAuth();
@@ -169,10 +167,10 @@ export const PlatformSettingsPage = ({
     setDraft(null);
   };
   return <div className="space-y-6 max-w-3xl">
-      <PageHeader title={mode === 'website' ? 'Website Settings' : 'System & Marketplace Settings'} subtitle="Configure storefront branding, shipping thresholds, escrow hold hours, and operating parameters." />
+      <PageHeader title="System & Marketplace Settings" subtitle="Configure storefront branding, shipping thresholds, escrow hold hours, and operating parameters." />
       <Card>
         <CardHeader>
-          <CardTitle>{mode === 'website' ? 'Storefront Identity' : 'Core System Parameters'}</CardTitle>
+          <CardTitle>Storefront & System Parameters</CardTitle>
         </CardHeader>
         <CardContent>
           <form onSubmit={handleSave} className="space-y-4">

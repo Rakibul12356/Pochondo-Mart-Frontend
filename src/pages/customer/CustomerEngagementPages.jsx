@@ -47,8 +47,9 @@ export const CustomerWishlistPage = () => {
       toast.error('Product is currently out of stock.');
       return;
     }
-    addToCart(product, 1);
-    removeFromWishlist(product.id);
+    if (addToCart(product, 1)) {
+      removeFromWishlist(product.id);
+    }
   };
   return <div className="space-y-5">
       <PageHeader title="My Wishlist" subtitle={`${wishlistProducts.length} saved item(s)`} breadcrumbs={[{

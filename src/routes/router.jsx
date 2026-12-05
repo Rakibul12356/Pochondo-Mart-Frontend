@@ -1,4 +1,4 @@
-import { createBrowserRouter } from 'react-router-dom';
+import { createBrowserRouter, Navigate } from 'react-router-dom';
 import RootLayout from '@/layouts/RootLayout';
 import PublicLayout from '@/layouts/PublicLayout';
 import CustomerLayout from '@/layouts/CustomerLayout';
@@ -303,7 +303,7 @@ export const router = createBrowserRouter([
         path: 'settings',
         element: (
           <PermissionRoute permission={PERMISSIONS.SETTINGS_MANAGE}>
-            <PlatformSettingsPage mode="system" />
+            <PlatformSettingsPage />
           </PermissionRoute>
         ),
       },
@@ -340,8 +340,8 @@ export const router = createBrowserRouter([
       { path: 'reviews', element: <AdminReviewsPage /> },
       { path: 'audit-logs', element: <SuperAdminAuditLogsPage /> },
       { path: 'hero-slides', element: <HeroSlidesPage /> },
-      { path: 'website-settings', element: <PlatformSettingsPage mode="website" /> },
-      { path: 'system-settings', element: <PlatformSettingsPage mode="system" /> },
+      { path: 'website-settings', element: <Navigate to="/super-admin/system-settings" replace /> },
+      { path: 'system-settings', element: <PlatformSettingsPage /> },
       { path: 'profile', element: <ProfileSettingsPage /> },
     ],
   },

@@ -90,3 +90,12 @@ export const showErrorAlert = (title, text = '') => {
     confirmButtonText: 'OK'
   });
 };
+export const promptCustomerLogin = () => {
+  return confirmAction({
+    title: 'Please login as a customer',
+    text: 'Only signed-in customer accounts can add products to the cart.',
+    confirmText: 'Login as Customer',
+    cancelText: 'Cancel',
+    icon: 'warning'
+  });
+};
