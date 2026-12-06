@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { BellRing, Heart, MapPin, Plus, ShoppingCart, Star, Trash2 } from 'lucide-react';
+import { BellRing, CheckCircle2, Heart, MapPin, PenLine, Plus, ShoppingCart, Star, Trash2 } from 'lucide-react';
 import toast from 'react-hot-toast';
 import { PageHeader } from '@/components/common/PaginationAndHeader';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/common/Card';
@@ -12,7 +12,7 @@ import { Badge, StatusBadge } from '@/components/common/Badge';
 import { EmptyState } from '@/components/common/Feedback';
 import { Modal } from '@/components/common/Modal';
 import { Checkbox, Input, Select } from '@/components/common/Inputs';
-import { FormFileUpload, FormInput, FormSelect, FormTextarea } from '@/components/forms/FormFields';
+import { FormFileUpload, FormInput, FormTextarea } from '@/components/forms/FormFields';
 import { RatingStars } from '@/components/ecommerce/EcommerceComponents';
 import { useWishlist } from '@/context/WishlistContext';
 import { useCart } from '@/context/CartContext';
@@ -47,16 +47,12 @@ export const CustomerWishlistPage = () => {
       toast.error('Product is currently out of stock.');
       return;
     }
-    addToCart(product, 1);
-    removeFromWishlist(product.id);
+    if (addToCart(product, 1)) {
+      removeFromWishlist(product.id);
+    }
   };
   return <div className="space-y-5">
-      <PageHeader title="My Wishlist" subtitle={`${wishlistProducts.length} saved item(s)`} breadcrumbs={[{
-      label: 'Dashboard',
-      to: '/customer'
-    }, {
-      label: 'Wishlist'
-    }]} />
+      <PageHeader title="My Wishlist" subtitle={`${wishlistProducts.length} saved item(s)`} />
 
       {wishlistProducts.length === 0 ? <EmptyState icon={Heart} title="Your wishlist is empty" description="Save items you like while browsing to compare or move to your cart later." /> : <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {wishlistProducts.map(p => <Card key={p.id} className="overflow-hidden">
@@ -132,6 +128,8 @@ export const CustomerReviewsPage = () => {
     register,
     handleSubmit,
     reset,
+    watch,
+    setValue,
     formState: {
       errors,
       isSubmitting
@@ -144,6 +142,7 @@ export const CustomerReviewsPage = () => {
       comment: ''
     }
   });
+  const selectedRating = Number(watch('rating')) || 5;
   const createMutation = useMutation({
     mutationFn: payload => reviewApi.create(payload),
     onSuccess: () => {
@@ -173,75 +172,145 @@ export const CustomerReviewsPage = () => {
     });
   };
   return <div className="space-y-6">
-      <PageHeader title="My Reviews" subtitle="Review delivered products and view your submitted ratings." breadcrumbs={[{
-      label: 'Dashboard',
-      to: '/customer'
-    }, {
-      label: 'My Reviews'
-    }]} />
+      <PageHeader title="My Reviews" subtitle="Review delivered products and view your submitted ratings." />
 
       <Card>
         <CardHeader>
           <CardTitle subtitle="Products from your delivered orders eligible for review">
             Purchased Products
           </CardTitle>
+          <Badge variant="neutral">{purchasedProducts.length} item(s)</Badge>
         </CardHeader>
         <CardContent>
-          {purchasedProducts.length === 0 ? <EmptyState title="No delivered products yet" description="Once an order is delivered, you can rate and review items here." /> : <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+          {purchasedProducts.length === 0 ? (
+            <EmptyState title="No delivered products yet" description="Once an order is delivered, you can rate and review items here." />
+          ) : (
+            <div className="grid gap-3.5 sm:grid-cols-2">
               {purchasedProducts.map(p => {
-            const alreadyReviewed = myReviews.some(r => r.productId === p.productId);
-            return <div key={p.productId} className="flex items-center justify-between gap-3 rounded-xl border border-slate-200 p-3">
+                const alreadyReviewed = myReviews.some(r => r.productId === p.productId);
+                return (
+                  <div
+                    key={p.productId}
+                    className="flex items-center justify-between gap-3.5 rounded-xl border border-slate-200 bg-white p-3.5 transition-all hover:border-slate-300 hover:shadow-xs"
+                  >
                     <div className="flex items-center gap-3 min-w-0">
-                      <img src={p.image} alt={p.productName} className="h-12 w-12 rounded-lg object-cover border border-slate-200" />
-                      <p className="text-xs font-semibold text-slate-900 line-clamp-2">{p.productName}</p>
+                      <img
+                        src={p.image}
+                        alt={p.productName}
+                        className="h-14 w-14 shrink-0 rounded-xl border border-slate-200 bg-slate-50 object-cover"
+                      />
+                      <div className="min-w-0">
+                        <p className="text-xs sm:text-sm font-semibold text-slate-900 line-clamp-2">
+                          {p.productName}
+                        </p>
+                        <p className="mt-0.5 text-[11px] text-slate-500">
+                          {alreadyReviewed ? 'Review published' : 'Delivered • Eligible for review'}
+                        </p>
+                      </div>
                     </div>
-                    {alreadyReviewed ? <Badge variant="success">Reviewed</Badge> : <Button size="xs" onClick={() => setSelectedProduct(p)}>
+                    {alreadyReviewed ? (
+                      <Badge variant="success" className="shrink-0">
+                        <CheckCircle2 className="h-3 w-3" />
+                        Reviewed
+                      </Badge>
+                    ) : (
+                      <Button
+                        size="sm"
+                        leftIcon={PenLine}
+                        onClick={() => setSelectedProduct(p)}
+                      >
                         Write Review
-                      </Button>}
-                  </div>;
-          })}
-            </div>}
+                      </Button>
+                    )}
+                  </div>
+                );
+              })}
+            </div>
+          )}
         </CardContent>
       </Card>
 
       <Card>
         <CardHeader>
-          <CardTitle>Submitted Reviews ({myReviews.length})</CardTitle>
+          <CardTitle subtitle="Your published marketplace feedback">
+            Submitted Reviews
+          </CardTitle>
+          <Badge variant="primary">{myReviews.length} review(s)</Badge>
         </CardHeader>
-        <CardContent className="space-y-3">
-          {myReviews.length === 0 ? <p className="text-xs text-slate-500">You have not written any reviews yet.</p> : myReviews.map(rev => <div key={rev.id} className="rounded-xl border border-slate-200 p-4 space-y-1.5">
-                <div className="flex items-center justify-between">
-                  <p className="text-sm font-semibold text-slate-900">{rev.productName}</p>
-                  <span className="text-xs text-slate-400">{formatDate(rev.createdAt)}</span>
+        <CardContent className="space-y-3.5">
+          {myReviews.length === 0 ? (
+            <p className="text-xs text-slate-500">You have not written any reviews yet.</p>
+          ) : (
+            myReviews.map(rev => (
+              <div
+                key={rev.id}
+                className="flex flex-col gap-3 rounded-xl border border-slate-200 bg-slate-50/40 p-4 sm:flex-row sm:items-start"
+              >
+                {rev.productImage ? (
+                  <img
+                    src={rev.productImage}
+                    alt={rev.productName}
+                    className="h-14 w-14 shrink-0 rounded-xl border border-slate-200 bg-white object-cover"
+                  />
+                ) : null}
+                <div className="min-w-0 flex-1 space-y-1.5">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <p className="text-sm font-semibold text-slate-900">{rev.productName}</p>
+                    <span className="rounded-full bg-white px-2.5 py-0.5 text-[11px] font-medium text-slate-500 border border-slate-200">
+                      {formatDate(rev.createdAt)}
+                    </span>
+                  </div>
+                  <RatingStars rating={rev.rating} />
+                  <p className="text-xs font-semibold text-slate-800">{rev.title}</p>
+                  <p className="text-xs leading-relaxed text-slate-600">{rev.comment}</p>
+                  {rev.images?.length ? (
+                    <div className="flex flex-wrap gap-2 pt-1">
+                      {rev.images.map((src, i) => (
+                        <img
+                          key={i}
+                          src={src}
+                          alt="Review upload"
+                          className="h-12 w-12 rounded-lg object-cover border border-slate-200"
+                        />
+                      ))}
+                    </div>
+                  ) : null}
                 </div>
-                <RatingStars rating={rev.rating} />
-                <p className="text-xs font-semibold text-slate-800">{rev.title}</p>
-                <p className="text-xs text-slate-600">{rev.comment}</p>
-                {rev.images?.length ? <div className="flex gap-2 pt-1">
-                    {rev.images.map((src, i) => <img key={i} src={src} alt="Review upload" className="h-12 w-12 rounded-lg object-cover border border-slate-200" />)}
-                  </div> : null}
-              </div>)}
+              </div>
+            ))
+          )}
         </CardContent>
       </Card>
 
       <Modal open={Boolean(selectedProduct)} onClose={() => setSelectedProduct(null)} title={`Review: ${selectedProduct?.productName}`}>
         <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
-          <FormSelect label="Rating" name="rating" register={register} error={errors.rating} options={[{
-          value: 5,
-          label: '5 Stars — Excellent'
-        }, {
-          value: 4,
-          label: '4 Stars — Good'
-        }, {
-          value: 3,
-          label: '3 Stars — Average'
-        }, {
-          value: 2,
-          label: '2 Stars — Poor'
-        }, {
-          value: 1,
-          label: '1 Star — Very Poor'
-        }]} />
+          <div className="space-y-1.5">
+            <label className="block text-xs font-medium text-slate-700">
+              Your Rating <span className="text-rose-500">*</span>
+            </label>
+            <div className="flex items-center gap-1.5">
+              {[1, 2, 3, 4, 5].map((star) => (
+                <button
+                  key={star}
+                  type="button"
+                  onClick={() => setValue('rating', star, { shouldValidate: true })}
+                  aria-label={`Rate ${star} stars`}
+                  className="rounded-lg p-1 transition-transform hover:scale-110 cursor-pointer"
+                >
+                  <Star
+                    className={`h-6 w-6 ${
+                      star <= selectedRating
+                        ? 'fill-amber-400 text-amber-400'
+                        : 'fill-slate-100 text-slate-300'
+                    }`}
+                  />
+                </button>
+              ))}
+              <span className="ml-2 text-xs font-medium text-slate-600">
+                {selectedRating} / 5
+              </span>
+            </div>
+          </div>
           <FormInput label="Review Title" name="title" register={register} error={errors.title} required />
           <FormTextarea label="Your Comment" name="comment" register={register} error={errors.comment} required />
           <FormFileUpload label="Review Images (Optional UI Preview)" images={reviewImages} onChange={setReviewImages} maxFiles={3} />
@@ -303,12 +372,7 @@ export const CustomerAddressesPage = () => {
     }
   };
   return <div className="space-y-5">
-      <PageHeader title="My Addresses" subtitle="Manage your Bangladesh delivery locations." breadcrumbs={[{
-      label: 'Dashboard',
-      to: '/customer'
-    }, {
-      label: 'My Addresses'
-    }]} actions={<Button size="sm" leftIcon={Plus} onClick={() => setModalOpen(true)}>
+      <PageHeader title="My Addresses" subtitle="Manage your Bangladesh delivery locations." actions={<Button size="sm" leftIcon={Plus} onClick={() => setModalOpen(true)}>
             Add Address
           </Button>} />
 
@@ -401,12 +465,7 @@ export const CustomerStockAlertsPage = () => {
     toast.success('Stock alert removed');
   };
   return <div className="space-y-5">
-      <PageHeader title="Stock Alerts" subtitle="Products you subscribed to via 'Notify Me' when out of stock." breadcrumbs={[{
-      label: 'Dashboard',
-      to: '/customer'
-    }, {
-      label: 'Stock Alerts'
-    }]} />
+      <PageHeader title="Stock Alerts" subtitle="Products you subscribed to via 'Notify Me' when out of stock." />
 
       {alerts.length === 0 ? <EmptyState icon={BellRing} title="No active stock alerts" description="Click 'Notify Me' on any out-of-stock product to receive an instant restock notification." /> : <div className="grid gap-4 sm:grid-cols-2">
           {alerts.map(a => <Card key={a.id}>

@@ -26,7 +26,7 @@ export const Button = ({
   type = 'button',
   ...props
 }) => {
-  return <button type={type} disabled={disabled || loading} className={cn('inline-flex items-center justify-center font-medium transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-1 disabled:opacity-55 disabled:cursor-not-allowed cursor-pointer', VARIANTS[variant] || VARIANTS.primary, SIZES[size] || SIZES.md, className)} {...props}>
+  return <button type={type} disabled={disabled || loading} className={cn('inline-flex shrink-0 items-center justify-center whitespace-nowrap font-medium transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-1 disabled:opacity-55 disabled:cursor-not-allowed cursor-pointer', VARIANTS[variant] || VARIANTS.primary, SIZES[size] || SIZES.md, className)} {...props}>
       {loading ? <Loader2 className="h-4 w-4 animate-spin" /> : LeftIcon ? <LeftIcon className="h-4 w-4 shrink-0" /> : null}
       {children}
       {!loading && RightIcon ? <RightIcon className="h-4 w-4 shrink-0" /> : null}

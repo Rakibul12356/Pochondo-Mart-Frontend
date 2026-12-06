@@ -119,12 +119,7 @@ export const CustomerOrdersPage = () => {
         </div>
   }];
   return <div className="space-y-5">
-      <PageHeader title="My Orders" subtitle="View order details, track deliveries, download invoices, or cancel eligible orders (PENDING / CONFIRMED)." breadcrumbs={[{
-      label: 'Dashboard',
-      to: '/customer'
-    }, {
-      label: 'My Orders'
-    }]} />
+      <PageHeader title="My Orders" subtitle="View order details, track deliveries, download invoices, or cancel eligible orders (PENDING / CONFIRMED)." />
 
       <DataTable columns={columns} data={orders} loading={isLoading} searchPlaceholder="Search by Order ID..." searchKeys={['id', 'status']} filters={<Select value={statusFilter} onChange={e => setStatusFilter(e.target.value)} className="w-44 text-xs">
             <option value="">All Statuses</option>

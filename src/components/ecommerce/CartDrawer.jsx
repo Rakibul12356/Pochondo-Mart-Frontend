@@ -5,6 +5,8 @@ import { ArrowRight, Minus, Plus, ShoppingBag, Store, Trash2, X } from 'lucide-r
 import { Button } from '@/components/common/Button';
 import { Badge } from '@/components/common/Badge';
 import { useCart } from '@/context/CartContext';
+import { useAuth } from '@/context/AuthContext';
+import { ROLES } from '@/constants/roles';
 import { formatBDT } from '@/utils/formatters';
 import { cn } from '@/utils/cn';
 const DRAWER_MS = 280;
@@ -19,6 +21,11 @@ export const CartDrawer = () => {
     removeFromCart,
     clearCart
   } = useCart();
+  const {
+    user,
+    isAuthenticated
+  } = useAuth();
+  const isCustomer = Boolean(isAuthenticated && user?.role === ROLES.CUSTOMER);
   const navigate = useNavigate();
   const [mounted, setMounted] = useState(false);
   const [entered, setEntered] = useState(false);
@@ -52,6 +59,10 @@ export const CartDrawer = () => {
     closeCart();
     navigate('/products');
   };
+  const goLogin = () => {
+    closeCart();
+    navigate('/login');
+  };
   if (!mounted || typeof document === 'undefined') return null;
   return createPortal(<div className="fixed inset-0 z-[100]" role="dialog" aria-modal="true" aria-label="Shopping cart">
       <button type="button" aria-label="Close cart" className={cn('absolute inset-0 cursor-pointer bg-slate-900/50 transition-opacity ease-out', entered ? 'opacity-100' : 'opacity-0')} style={{
@@ -78,13 +89,24 @@ export const CartDrawer = () => {
               <div className="mb-4 flex h-14 w-14 items-center justify-center rounded-full bg-indigo-50 text-indigo-600">
                 <ShoppingBag className="h-6 w-6" />
               </div>
-              <p className="text-sm font-semibold text-slate-900">Your cart is empty</p>
-              <p className="mt-1.5 text-xs leading-relaxed text-slate-500">
-                Browse Pochondo products across electronics, fashion, groceries, and more.
+              <p className="text-sm font-semibold text-slate-900">
+                {isCustomer ? 'Your cart is empty' : 'Please login as a customer'}
               </p>
-              <Button className="mt-5" variant="outline" onClick={goShopping}>
-                Start Shopping
-              </Button>
+              <p className="mt-1.5 text-xs leading-relaxed text-slate-500">
+                {isCustomer
+                  ? 'Browse Pochondo products across electronics, fashion, groceries, and more.'
+                  : 'Sign in with a customer account to add products to your cart and place orders.'}
+              </p>
+              {isCustomer ? <Button className="mt-5" variant="outline" onClick={goShopping}>
+                  Start Shopping
+                </Button> : <div className="mt-5 flex flex-wrap justify-center gap-2">
+                  <Button onClick={goLogin}>
+                    Login as Customer
+                  </Button>
+                  <Button variant="outline" onClick={goShopping}>
+                    Browse Products
+                  </Button>
+                </div>}
             </div> : <div className="space-y-4 p-4">
               {vendorGroups.map(group => <div key={group.sellerKey} className="overflow-hidden rounded-xl border border-slate-200">
                   <div className="flex items-center justify-between gap-2 border-b border-slate-100 bg-slate-50/80 px-3 py-2.5">

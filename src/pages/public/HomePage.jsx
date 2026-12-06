@@ -181,8 +181,9 @@ export const HomePage = () => {
             <p className="text-sm text-slate-600">{quickProduct.description}</p>
             <div className="flex items-center gap-2 pt-2">
               {quickProduct.stock > 0 ? <Button className="flex-1" onClick={() => {
-            addToCart(quickProduct, 1);
-            setQuickProduct(null);
+            if (addToCart(quickProduct, 1)) {
+              setQuickProduct(null);
+            }
           }}>
                   Add to Cart
                 </Button> : <Button variant="outline" className="flex-1" onClick={() => {
