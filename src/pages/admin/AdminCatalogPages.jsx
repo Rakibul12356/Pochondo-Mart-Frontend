@@ -134,15 +134,7 @@ export const AdminCategoriesPage = () => {
     }
   } = useForm({
     resolver: zodResolver(categorySchema),
-    values: editing ? {
-      name: editing.name,
-      otherName: editing.otherName || '',
-      description: editing.description,
-      commissionRate: editing.commissionRate,
-      isCommissionActive: editing.isCommissionActive,
-      isFeatured: editing.isFeatured,
-      subcategories: editing.subcategories?.length ? editing.subcategories : [emptySub()],
-    } : {
+    defaultValues: {
       name: '',
       otherName: '',
       description: '',
@@ -154,8 +146,9 @@ export const AdminCategoriesPage = () => {
   });
 
   const openCreate = () => {
+    const initialSubs = [emptySub()];
     setEditing(null);
-    setSubcategories([emptySub()]);
+    setSubcategories(initialSubs);
     reset({
       name: '',
       otherName: '',
@@ -163,7 +156,7 @@ export const AdminCategoriesPage = () => {
       commissionRate: 5,
       isCommissionActive: true,
       isFeatured: true,
-      subcategories: [emptySub()],
+      subcategories: initialSubs,
     });
     setModalOpen(true);
   };

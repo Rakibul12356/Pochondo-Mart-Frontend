@@ -320,7 +320,7 @@ export const router = createBrowserRouter([
     children: [
       { index: true, element: <SuperAdminOverviewPage /> },
       { path: 'admins', element: <SuperAdminAdminsPage /> },
-      { path: 'permissions', element: <SuperAdminPermissionsPage /> },
+      { path: 'permissions', element: <Navigate to="/super-admin/admins?tab=permissions" replace /> },
       { path: 'customers', element: <AdminCustomersPage /> },
       { path: 'vendors', element: <AdminVendorsPage basePath="/super-admin" /> },
       { path: 'vendors/:vendorId', element: <AdminVendorDetailPage basePath="/super-admin" /> },

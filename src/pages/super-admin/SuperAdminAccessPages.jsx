@@ -1,8 +1,9 @@
 import { useState } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { Pencil, Plus, ShieldCheck } from 'lucide-react';
+import { Pencil, Plus, ShieldCheck, UserCog } from 'lucide-react';
 import toast from 'react-hot-toast';
 import { PageHeader } from '@/components/common/PaginationAndHeader';
 import { DataTable } from '@/components/tables/DataTable';
@@ -11,6 +12,7 @@ import { Button } from '@/components/common/Button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/common/Card';
 import { Checkbox, Switch } from '@/components/common/Inputs';
 import { Modal } from '@/components/common/Modal';
+import { Tabs } from '@/components/common/NavigationUI';
 import { FormInput } from '@/components/forms/FormFields';
 import { useAuth } from '@/context/AuthContext';
 import { adminApi } from '@/features/admin/admin.api';
@@ -23,6 +25,8 @@ export const SuperAdminAdminsPage = () => {
   const {
     user
   } = useAuth();
+  const [searchParams, setSearchParams] = useSearchParams();
+  const activeTab = searchParams.get('tab') === 'permissions' ? 'permissions' : 'accounts';
   const [modalOpen, setModalOpen] = useState(false);
   const [editing, setEditing] = useState(null);
   const [selectedPerms, setSelectedPerms] = useState([]);
@@ -148,11 +152,24 @@ export const SuperAdminAdminsPage = () => {
         </Button>
   }];
   return <div className="space-y-5">
-      <PageHeader title="Admin Account Management" subtitle="Create, activate/deactivate, and assign granular permissions to Admin accounts." actions={<Button size="sm" leftIcon={Plus} onClick={openCreate}>
+      <PageHeader title="Admin & Permission Management" subtitle="Create, activate/deactivate, and assign granular permissions to Admin accounts." actions={<Button size="sm" leftIcon={Plus} onClick={openCreate}>
             Create Admin
           </Button>} />
 
-      <DataTable columns={columns} data={admins} loading={isLoading} searchKeys={['name', 'email', 'department']} />
+      <Tabs
+        activeTab={activeTab}
+        onChange={(tab) => setSearchParams(tab === 'permissions' ? { tab: 'permissions' } : {})}
+        tabs={[
+          { value: 'accounts', label: 'Admin Accounts', icon: UserCog, badge: admins.length },
+          { value: 'permissions', label: 'Roles & Permissions Matrix', icon: ShieldCheck },
+        ]}
+      />
+
+      {activeTab === 'permissions' ? (
+        <SuperAdminPermissionsPage embedded />
+      ) : (
+        <DataTable columns={columns} data={admins} loading={isLoading} searchKeys={['name', 'email', 'department']} />
+      )}
 
       <Modal open={modalOpen} onClose={() => setModalOpen(false)} title={editing ? `Edit Admin: ${editing.name}` : 'Create New Admin Account'} size="lg">
         <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
@@ -195,7 +212,7 @@ export const SuperAdminAdminsPage = () => {
       </Modal>
     </div>;
 };
-export const SuperAdminPermissionsPage = () => {
+export const SuperAdminPermissionsPage = ({ embedded = false }) => {
   const {
     user
   } = useAuth();
@@ -229,7 +246,9 @@ export const SuperAdminPermissionsPage = () => {
     });
   };
   return <div className="space-y-6">
-      <PageHeader title="Roles & Permission Matrix" subtitle="Super Admin holds all 16 permissions automatically. Toggle explicit permissions per Admin below." />
+      {!embedded ? (
+        <PageHeader title="Roles & Permission Matrix" subtitle="Super Admin holds all 16 permissions automatically. Toggle explicit permissions per Admin below." />
+      ) : null}
 
       <Card>
         <CardHeader>
