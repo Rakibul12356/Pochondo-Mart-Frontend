@@ -75,47 +75,97 @@ export const VendorWalletPage = () => {
             72-Hour Hold Queue ({holdSuborders.length})
           </CardTitle>
         </CardHeader>
-        <CardContent className="p-0 overflow-x-auto">
-          {isLoading ? null : holdSuborders.length === 0 ? <div className="p-6 text-center text-xs text-slate-500">
+        <CardContent className="p-0">
+          {isLoading ? null : holdSuborders.length === 0 ? (
+            <div className="p-6 text-center text-xs text-slate-500">
               All delivered suborders have been released to your Available Balance.
-            </div> : <table className="w-full text-left text-xs">
-              <thead>
-                <tr className="border-b border-slate-100 bg-slate-50/80 text-slate-500">
-                  <th className="px-4 py-3">Suborder</th>
-                  <th className="px-4 py-3">Delivered At</th>
-                  <th className="px-4 py-3">Release Date (72h)</th>
-                  <th className="px-4 py-3">Countdown / Status</th>
-                  <th className="px-4 py-3">Amount Held</th>
-                  <th className="px-4 py-3 text-right">Demo Simulation</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-slate-100">
+            </div>
+          ) : (
+            <>
+              {/* Mobile Cards */}
+              <div className="space-y-3 bg-slate-50/60 p-3.5 md:hidden">
                 {holdSuborders.map(sub => {
-              const eligible = isHoldEligibleForRelease(sub);
-              const blocked = sub.hasDispute || sub.refundStatus === 'PENDING';
-              return <tr key={sub.id}>
-                      <td className="px-4 py-3 font-semibold text-slate-900">
-                        {sub.id} <span className="text-slate-400">({sub.parentOrderId})</span>
-                      </td>
-                      <td className="px-4 py-3 text-slate-600">{formatDateTime(sub.deliveredAt)}</td>
-                      <td className="px-4 py-3 text-slate-600">{formatDateTime(sub.holdReleaseAt)}</td>
-                      <td className="px-4 py-3">
-                        {blocked ? <Badge variant="danger">
-                            <Lock className="h-3 w-3" /> Blocked (Dispute/Refund Pending)
-                          </Badge> : eligible ? <Badge variant="success">Eligible for Release</Badge> : <Badge variant="warning">{getHoldCountdownText(sub.holdReleaseAt)}</Badge>}
-                      </td>
-                      <td className="px-4 py-3 font-bold text-slate-900">
-                        {formatBDT(sub.vendorEarnings)}
-                      </td>
-                      <td className="px-4 py-3 text-right">
-                        {!eligible && !blocked ? <Button size="xs" variant="outline" leftIcon={FastForward} onClick={() => simulateExpiry(sub.id)}>
+                  const eligible = isHoldEligibleForRelease(sub);
+                  const blocked = sub.hasDispute || sub.refundStatus === 'PENDING';
+                  return (
+                    <div key={sub.id} className="rounded-xl border border-slate-200 bg-white p-3.5 space-y-2 text-xs">
+                      <div className="flex items-start justify-between gap-2 border-b border-slate-100 pb-2">
+                        <div>
+                          <p className="font-semibold text-slate-900">{sub.id}</p>
+                          <p className="text-[11px] text-slate-400">{sub.parentOrderId}</p>
+                        </div>
+                        <span className="font-bold text-slate-900">{formatBDT(sub.vendorEarnings)}</span>
+                      </div>
+                      <div className="flex justify-between">
+                        <span className="text-slate-500">Delivered</span>
+                        <span className="text-slate-700">{formatDateTime(sub.deliveredAt)}</span>
+                      </div>
+                      <div className="flex justify-between">
+                        <span className="text-slate-500">Release (72h)</span>
+                        <span className="text-slate-700">{formatDateTime(sub.holdReleaseAt)}</span>
+                      </div>
+                      <div className="flex flex-wrap items-center justify-between gap-2 pt-1 border-t border-slate-100">
+                        {blocked ? (
+                          <Badge variant="danger"><Lock className="h-3 w-3" /> Blocked (Dispute/Refund)</Badge>
+                        ) : eligible ? (
+                          <Badge variant="success">Eligible for Release</Badge>
+                        ) : (
+                          <Badge variant="warning">{getHoldCountdownText(sub.holdReleaseAt)}</Badge>
+                        )}
+                        {!eligible && !blocked ? (
+                          <Button size="xs" variant="outline" leftIcon={FastForward} onClick={() => simulateExpiry(sub.id)}>
                             Fast-Forward 72h
-                          </Button> : <span className="text-[11px] text-slate-400">—</span>}
-                      </td>
-                    </tr>;
-            })}
-              </tbody>
-            </table>}
+                          </Button>
+                        ) : null}
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+
+              {/* Desktop Table */}
+              <div className="hidden md:block overflow-x-auto">
+                <table className="w-full text-left text-xs">
+                  <thead>
+                    <tr className="border-b border-slate-100 bg-slate-50/80 text-slate-500">
+                      <th className="px-4 py-3">Suborder</th>
+                      <th className="px-4 py-3">Delivered At</th>
+                      <th className="px-4 py-3">Release Date (72h)</th>
+                      <th className="px-4 py-3">Countdown / Status</th>
+                      <th className="px-4 py-3">Amount Held</th>
+                      <th className="px-4 py-3 text-right">Demo Simulation</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-slate-100">
+                    {holdSuborders.map(sub => {
+                      const eligible = isHoldEligibleForRelease(sub);
+                      const blocked = sub.hasDispute || sub.refundStatus === 'PENDING';
+                      return <tr key={sub.id}>
+                              <td className="px-4 py-3 font-semibold text-slate-900">
+                                {sub.id} <span className="text-slate-400">({sub.parentOrderId})</span>
+                              </td>
+                              <td className="px-4 py-3 text-slate-600">{formatDateTime(sub.deliveredAt)}</td>
+                              <td className="px-4 py-3 text-slate-600">{formatDateTime(sub.holdReleaseAt)}</td>
+                              <td className="px-4 py-3">
+                                {blocked ? <Badge variant="danger">
+                                    <Lock className="h-3 w-3" /> Blocked (Dispute/Refund Pending)
+                                  </Badge> : eligible ? <Badge variant="success">Eligible for Release</Badge> : <Badge variant="warning">{getHoldCountdownText(sub.holdReleaseAt)}</Badge>}
+                              </td>
+                              <td className="px-4 py-3 font-bold text-slate-900">
+                                {formatBDT(sub.vendorEarnings)}
+                              </td>
+                              <td className="px-4 py-3 text-right">
+                                {!eligible && !blocked ? <Button size="xs" variant="outline" leftIcon={FastForward} onClick={() => simulateExpiry(sub.id)}>
+                                    Fast-Forward 72h
+                                  </Button> : <span className="text-[11px] text-slate-400">—</span>}
+                              </td>
+                            </tr>;
+                    })}
+                  </tbody>
+                </table>
+              </div>
+            </>
+          )}
         </CardContent>
       </Card>
 
@@ -123,33 +173,55 @@ export const VendorWalletPage = () => {
         <CardHeader>
           <CardTitle>Recent Wallet Transactions</CardTitle>
         </CardHeader>
-        <CardContent className="p-0 overflow-x-auto">
-          <table className="w-full text-left text-xs">
-            <thead>
-              <tr className="border-b border-slate-100 bg-slate-50/70 text-slate-500">
-                <th className="px-4 py-3">Date</th>
-                <th className="px-4 py-3">Type</th>
-                <th className="px-4 py-3">Description</th>
-                <th className="px-4 py-3 text-right">Amount</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-slate-100">
-              {transactions.slice(0, 8).map(tx => <tr key={tx.id}>
-                  <td className="px-4 py-3 text-slate-500">{formatDateTime(tx.createdAt)}</td>
-                  <td className="px-4 py-3">
-                    <Badge variant={tx.direction === 'CREDIT' ? 'success' : 'warning'}>
-                      {tx.direction === 'CREDIT' ? <ArrowDownLeft className="h-3 w-3" /> : <ArrowUpRight className="h-3 w-3" />}
-                      {tx.type}
-                    </Badge>
-                  </td>
-                  <td className="px-4 py-3 text-slate-700">{tx.description}</td>
-                  <td className={`px-4 py-3 text-right font-bold ${tx.direction === 'CREDIT' ? 'text-emerald-600' : 'text-rose-600'}`}>
-                    {tx.direction === 'CREDIT' ? '+' : '-'}
-                    {formatBDT(tx.amount)}
-                  </td>
-                </tr>)}
-            </tbody>
-          </table>
+        <CardContent className="p-0">
+          {/* Mobile Cards */}
+          <div className="space-y-2.5 bg-slate-50/60 p-3.5 md:hidden">
+            {transactions.slice(0, 8).map(tx => (
+              <div key={tx.id} className="rounded-xl border border-slate-200 bg-white p-3.5 space-y-1.5 text-xs">
+                <div className="flex items-center justify-between gap-2">
+                  <Badge variant={tx.direction === 'CREDIT' ? 'success' : 'warning'}>
+                    {tx.direction === 'CREDIT' ? <ArrowDownLeft className="h-3 w-3" /> : <ArrowUpRight className="h-3 w-3" />}
+                    {tx.type}
+                  </Badge>
+                  <span className={`font-bold ${tx.direction === 'CREDIT' ? 'text-emerald-600' : 'text-rose-600'}`}>
+                    {tx.direction === 'CREDIT' ? '+' : '-'}{formatBDT(tx.amount)}
+                  </span>
+                </div>
+                <p className="text-slate-700">{tx.description}</p>
+                <p className="text-[11px] text-slate-400">{formatDateTime(tx.createdAt)}</p>
+              </div>
+            ))}
+          </div>
+
+          {/* Desktop Table */}
+          <div className="hidden md:block overflow-x-auto">
+            <table className="w-full text-left text-xs">
+              <thead>
+                <tr className="border-b border-slate-100 bg-slate-50/70 text-slate-500">
+                  <th className="px-4 py-3">Date</th>
+                  <th className="px-4 py-3">Type</th>
+                  <th className="px-4 py-3">Description</th>
+                  <th className="px-4 py-3 text-right">Amount</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-slate-100">
+                {transactions.slice(0, 8).map(tx => <tr key={tx.id}>
+                    <td className="px-4 py-3 text-slate-500">{formatDateTime(tx.createdAt)}</td>
+                    <td className="px-4 py-3">
+                      <Badge variant={tx.direction === 'CREDIT' ? 'success' : 'warning'}>
+                        {tx.direction === 'CREDIT' ? <ArrowDownLeft className="h-3 w-3" /> : <ArrowUpRight className="h-3 w-3" />}
+                        {tx.type}
+                      </Badge>
+                    </td>
+                    <td className="px-4 py-3 text-slate-700">{tx.description}</td>
+                    <td className={`px-4 py-3 text-right font-bold ${tx.direction === 'CREDIT' ? 'text-emerald-600' : 'text-rose-600'}`}>
+                      {tx.direction === 'CREDIT' ? '+' : '-'}
+                      {formatBDT(tx.amount)}
+                    </td>
+                  </tr>)}
+              </tbody>
+            </table>
+          </div>
         </CardContent>
       </Card>
     </div>;

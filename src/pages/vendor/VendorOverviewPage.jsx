@@ -98,7 +98,25 @@ export const VendorOverviewPage = () => {
                 <CardTitle subtitle="Your highest-grossing catalog items">Top Selling Products</CardTitle>
               </CardHeader>
               <CardContent className="p-0">
-                <div className="overflow-x-auto">
+                {/* Mobile Card List */}
+                <div className="space-y-2.5 p-3.5 md:hidden">
+                  {(!data?.topProducts || data.topProducts.length === 0) ? (
+                    <p className="py-4 text-center text-xs text-slate-500">No sales recorded yet.</p>
+                  ) : (
+                    data.topProducts.map((p) => (
+                      <div key={p.id} className="rounded-xl border border-slate-200 bg-slate-50/50 p-3 space-y-1.5 text-xs">
+                        <p className="font-semibold text-slate-900">{p.name}</p>
+                        <div className="flex items-center justify-between text-slate-600">
+                          <span>Units Sold: <strong className="text-slate-900">{p.units}</strong></span>
+                          <span className="font-bold text-slate-900">{formatBDT(p.revenue)}</span>
+                        </div>
+                      </div>
+                    ))
+                  )}
+                </div>
+
+                {/* Desktop Table */}
+                <div className="hidden md:block overflow-x-auto">
                   <table className="w-full text-left text-xs">
                     <thead>
                       <tr className="border-b border-slate-100 bg-slate-50/70 text-slate-500">

@@ -241,36 +241,68 @@ export const SuperAdminPermissionsPage = () => {
           </div>
           <StatusBadge status="ACTIVE" label="Live Enforcement" />
         </CardHeader>
-        <CardContent className="p-0 overflow-x-auto">
-          <table className="w-full text-left text-xs">
-            <thead>
-              <tr className="border-b border-slate-200 bg-slate-50 text-slate-600">
-                <th className="px-4 py-3">Permission Key</th>
-                <th className="px-4 py-3">Super Admin</th>
-                {admins.map(adm => <th key={adm.id} className="px-4 py-3">
-                    <div>{adm.name}</div>
-                    <div className="text-[10px] font-normal text-slate-400">{adm.email}</div>
-                  </th>)}
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-slate-100">
-              {PERMISSION_GROUPS.flatMap(g => g.items).map(perm => <tr key={perm.key} className="hover:bg-slate-50/70">
-                  <td className="px-4 py-3">
+        <CardContent className="p-0">
+          {/* Mobile Cards */}
+          <div className="space-y-3 bg-slate-50/60 p-3.5 md:hidden">
+            {PERMISSION_GROUPS.flatMap(g => g.items).map(perm => (
+              <div key={perm.key} className="rounded-xl border border-slate-200 bg-white p-3.5 space-y-2.5 text-xs">
+                <div className="flex items-start justify-between gap-2 border-b border-slate-100 pb-2">
+                  <div className="min-w-0">
                     <p className="font-semibold text-slate-900">{perm.key}</p>
                     <p className="text-[11px] text-slate-500">{perm.description}</p>
-                  </td>
-                  <td className="px-4 py-3">
-                    <Badge variant="success">Granted</Badge>
-                  </td>
+                  </div>
+                  <Badge variant="success" className="shrink-0">Super Admin</Badge>
+                </div>
+                <div className="space-y-2">
                   {admins.map(adm => {
-                const granted = (adm.permissions || []).includes(perm.key);
-                return <td key={adm.id} className="px-4 py-3">
+                    const granted = (adm.permissions || []).includes(perm.key);
+                    return (
+                      <div key={adm.id} className="flex items-center justify-between gap-2">
+                        <div className="min-w-0">
+                          <p className="font-medium text-slate-800 truncate">{adm.name}</p>
+                          <p className="text-[10px] text-slate-400 truncate">{adm.email}</p>
+                        </div>
                         <Switch checked={granted} onChange={() => handleToggle(adm, perm.key)} />
-                      </td>;
-              })}
-                </tr>)}
-            </tbody>
-          </table>
+                      </div>
+                    );
+                  })}
+                </div>
+              </div>
+            ))}
+          </div>
+
+          {/* Desktop Matrix Table */}
+          <div className="hidden md:block overflow-x-auto">
+            <table className="w-full text-left text-xs">
+              <thead>
+                <tr className="border-b border-slate-200 bg-slate-50 text-slate-600">
+                  <th className="px-4 py-3">Permission Key</th>
+                  <th className="px-4 py-3">Super Admin</th>
+                  {admins.map(adm => <th key={adm.id} className="px-4 py-3">
+                      <div>{adm.name}</div>
+                      <div className="text-[10px] font-normal text-slate-400">{adm.email}</div>
+                    </th>)}
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-slate-100">
+                {PERMISSION_GROUPS.flatMap(g => g.items).map(perm => <tr key={perm.key} className="hover:bg-slate-50/70">
+                    <td className="px-4 py-3">
+                      <p className="font-semibold text-slate-900">{perm.key}</p>
+                      <p className="text-[11px] text-slate-500">{perm.description}</p>
+                    </td>
+                    <td className="px-4 py-3">
+                      <Badge variant="success">Granted</Badge>
+                    </td>
+                    {admins.map(adm => {
+                      const granted = (adm.permissions || []).includes(perm.key);
+                      return <td key={adm.id} className="px-4 py-3">
+                              <Switch checked={granted} onChange={() => handleToggle(adm, perm.key)} />
+                            </td>;
+                    })}
+                  </tr>)}
+              </tbody>
+            </table>
+          </div>
         </CardContent>
       </Card>
     </div>;

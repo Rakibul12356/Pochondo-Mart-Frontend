@@ -265,7 +265,23 @@ export const CustomerOrderDetailPage = () => {
               </div>
             </CardHeader>
             <CardContent className="space-y-3">
-              <div className="overflow-x-auto">
+              {/* Mobile Item Cards */}
+              <div className="space-y-2.5 md:hidden">
+                {sub.items.map(item => (
+                  <div key={item.id} className="rounded-xl border border-slate-200 bg-slate-50/50 p-3 space-y-1 text-xs">
+                    <div className="flex items-start justify-between gap-2">
+                      <p className="font-semibold text-slate-900">{item.productName}</p>
+                      <span className="shrink-0 font-bold text-slate-900">{formatBDT(item.lineTotal)}</span>
+                    </div>
+                    <p className="text-slate-500">
+                      {item.variant} · {formatBDT(item.unitPrice)} × {item.quantity}
+                    </p>
+                  </div>
+                ))}
+              </div>
+
+              {/* Desktop Table */}
+              <div className="hidden md:block overflow-x-auto">
                 <table className="w-full text-left text-xs">
                   <thead>
                     <tr className="border-b border-slate-100 text-slate-500">

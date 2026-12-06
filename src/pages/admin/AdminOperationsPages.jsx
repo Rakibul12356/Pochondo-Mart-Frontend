@@ -180,29 +180,60 @@ export const AdminOrderDetailPage = ({
                   </Button> : null}
               </div>
             </CardHeader>
-            <CardContent className="p-0 overflow-x-auto">
-              <table className="w-full text-left text-xs">
-                <thead>
-                  <tr className="border-b border-slate-100 bg-slate-50 text-slate-500">
-                    <th className="px-4 py-2.5">Product</th>
-                    <th className="px-4 py-2.5">Qty</th>
-                    <th className="px-4 py-2.5">Line Total</th>
-                    <th className="px-4 py-2.5">Comm. Snapshot</th>
-                    <th className="px-4 py-2.5">Platform Rev.</th>
-                    <th className="px-4 py-2.5 text-right">Vendor Earning</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-slate-100">
-                  {sub.items.map(i => <tr key={i.id}>
-                      <td className="px-4 py-2.5 font-medium text-slate-900">{i.productName}</td>
-                      <td className="px-4 py-2.5">{i.quantity}</td>
-                      <td className="px-4 py-2.5">{formatBDT(i.lineTotal)}</td>
-                      <td className="px-4 py-2.5">{i.commissionRateSnapshot}%</td>
-                      <td className="px-4 py-2.5 text-indigo-700">{formatBDT(i.platformRevenue)}</td>
-                      <td className="px-4 py-2.5 text-right text-emerald-700 font-semibold">{formatBDT(i.vendorEarnings)}</td>
-                    </tr>)}
-                </tbody>
-              </table>
+            <CardContent className="p-0">
+              {/* Mobile Cards */}
+              <div className="space-y-2.5 bg-slate-50/60 p-3.5 md:hidden">
+                {sub.items.map(i => (
+                  <div key={i.id} className="rounded-xl border border-slate-200 bg-white p-3.5 space-y-1.5 text-xs">
+                    <div className="flex items-start justify-between gap-2 border-b border-slate-100 pb-2">
+                      <p className="font-semibold text-slate-900">{i.productName}</p>
+                      <span className="shrink-0 font-bold text-slate-900">{formatBDT(i.lineTotal)}</span>
+                    </div>
+                    <div className="flex justify-between text-slate-600">
+                      <span>Quantity</span>
+                      <span>{i.quantity}</span>
+                    </div>
+                    <div className="flex justify-between text-slate-600">
+                      <span>Comm. Snapshot</span>
+                      <span>{i.commissionRateSnapshot}%</span>
+                    </div>
+                    <div className="flex justify-between text-slate-600">
+                      <span>Platform Revenue</span>
+                      <span className="font-medium text-indigo-700">{formatBDT(i.platformRevenue)}</span>
+                    </div>
+                    <div className="flex justify-between text-slate-600">
+                      <span>Vendor Earning</span>
+                      <span className="font-semibold text-emerald-700">{formatBDT(i.vendorEarnings)}</span>
+                    </div>
+                  </div>
+                ))}
+              </div>
+
+              {/* Desktop Table */}
+              <div className="hidden md:block overflow-x-auto">
+                <table className="w-full text-left text-xs">
+                  <thead>
+                    <tr className="border-b border-slate-100 bg-slate-50 text-slate-500">
+                      <th className="px-4 py-2.5">Product</th>
+                      <th className="px-4 py-2.5">Qty</th>
+                      <th className="px-4 py-2.5">Line Total</th>
+                      <th className="px-4 py-2.5">Comm. Snapshot</th>
+                      <th className="px-4 py-2.5">Platform Rev.</th>
+                      <th className="px-4 py-2.5 text-right">Vendor Earning</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-slate-100">
+                    {sub.items.map(i => <tr key={i.id}>
+                        <td className="px-4 py-2.5 font-medium text-slate-900">{i.productName}</td>
+                        <td className="px-4 py-2.5">{i.quantity}</td>
+                        <td className="px-4 py-2.5">{formatBDT(i.lineTotal)}</td>
+                        <td className="px-4 py-2.5">{i.commissionRateSnapshot}%</td>
+                        <td className="px-4 py-2.5 text-indigo-700">{formatBDT(i.platformRevenue)}</td>
+                        <td className="px-4 py-2.5 text-right text-emerald-700 font-semibold">{formatBDT(i.vendorEarnings)}</td>
+                      </tr>)}
+                  </tbody>
+                </table>
+              </div>
             </CardContent>
           </Card>)}
       </div>

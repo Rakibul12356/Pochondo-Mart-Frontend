@@ -217,27 +217,53 @@ export const AdminVendorDetailPage = ({
         <CardHeader>
           <CardTitle>Vendor Products ({products.length})</CardTitle>
         </CardHeader>
-        <CardContent className="p-0 overflow-x-auto">
-          <table className="w-full text-left text-xs">
-            <thead>
-              <tr className="border-b border-slate-100 bg-slate-50 text-slate-500">
-                <th className="px-4 py-3">SKU</th>
-                <th className="px-4 py-3">Product</th>
-                <th className="px-4 py-3">Price</th>
-                <th className="px-4 py-3">Stock</th>
-                <th className="px-4 py-3">Status</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-slate-100">
-              {products.map(p => <tr key={p.id}>
-                  <td className="px-4 py-3">{p.sku}</td>
-                  <td className="px-4 py-3 font-semibold text-slate-900">{p.name}</td>
-                  <td className="px-4 py-3">{formatBDT(p.effectivePrice)}</td>
-                  <td className="px-4 py-3">{p.stock}</td>
-                  <td className="px-4 py-3"><StatusBadge status={p.status} /></td>
-                </tr>)}
-            </tbody>
-          </table>
+        <CardContent className="p-0">
+          {/* Mobile Cards */}
+          <div className="space-y-2.5 bg-slate-50/60 p-3.5 md:hidden">
+            {products.map(p => (
+              <div key={p.id} className="rounded-xl border border-slate-200 bg-white p-3.5 space-y-1.5 text-xs">
+                <div className="flex items-start justify-between gap-2 border-b border-slate-100 pb-2">
+                  <div>
+                    <p className="font-semibold text-slate-900">{p.name}</p>
+                    <p className="text-[11px] text-slate-400">SKU: {p.sku}</p>
+                  </div>
+                  <StatusBadge status={p.status} />
+                </div>
+                <div className="flex justify-between text-slate-600">
+                  <span>Price</span>
+                  <span className="font-semibold text-slate-900">{formatBDT(p.effectivePrice)}</span>
+                </div>
+                <div className="flex justify-between text-slate-600">
+                  <span>Stock</span>
+                  <span>{p.stock}</span>
+                </div>
+              </div>
+            ))}
+          </div>
+
+          {/* Desktop Table */}
+          <div className="hidden md:block overflow-x-auto">
+            <table className="w-full text-left text-xs">
+              <thead>
+                <tr className="border-b border-slate-100 bg-slate-50 text-slate-500">
+                  <th className="px-4 py-3">SKU</th>
+                  <th className="px-4 py-3">Product</th>
+                  <th className="px-4 py-3">Price</th>
+                  <th className="px-4 py-3">Stock</th>
+                  <th className="px-4 py-3">Status</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-slate-100">
+                {products.map(p => <tr key={p.id}>
+                    <td className="px-4 py-3">{p.sku}</td>
+                    <td className="px-4 py-3 font-semibold text-slate-900">{p.name}</td>
+                    <td className="px-4 py-3">{formatBDT(p.effectivePrice)}</td>
+                    <td className="px-4 py-3">{p.stock}</td>
+                    <td className="px-4 py-3"><StatusBadge status={p.status} /></td>
+                  </tr>)}
+              </tbody>
+            </table>
+          </div>
         </CardContent>
       </Card>
     </div>;
