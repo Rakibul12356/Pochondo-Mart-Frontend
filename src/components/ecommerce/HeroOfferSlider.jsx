@@ -107,7 +107,7 @@ export const HeroOfferSlider = () => {
   if (isLoading) {
     return (
       <section className="w-full border-b border-slate-200 bg-slate-100">
-        <Skeleton className="h-[460px] w-full rounded-none sm:h-[540px] lg:h-[620px]" />
+        <Skeleton className="h-115 w-full rounded-none sm:h-135 lg:h-155" />
       </section>
     );
   }
@@ -120,7 +120,7 @@ export const HeroOfferSlider = () => {
       aria-roledescription="carousel"
       aria-label="Marketplace offers"
     >
-      <div className="relative h-[460px] sm:h-[540px] lg:h-[620px]">
+      <div className="relative h-115 sm:h-135 lg:h-155">
         {/* Full-bleed vibrant photography */}
         {slides.map((slide, i) => {
           const src = slide.imageUrl || HERO_IMAGE_LINKS[i % HERO_IMAGE_LINKS.length];
@@ -142,13 +142,13 @@ export const HeroOfferSlider = () => {
                   e.currentTarget.src = `/hero/slide-${(i % 5) + 1}.svg`;
                 }}
                 className={cn(
-                  'h-full w-full object-cover object-center transition-transform duration-[5500ms] ease-out',
+                  'h-full w-full object-cover object-center transition-transform duration-5500 ease-out',
                   isCurrent ? 'scale-100' : 'scale-105'
                 )}
               />
               {/* Clean directional scrim: dark on left for readability, bright & vivid on right */}
-              <div className="absolute inset-0 bg-gradient-to-r from-slate-950/85 via-slate-950/40 to-transparent" />
-              <div className="absolute inset-x-0 bottom-0 h-32 bg-gradient-to-t from-slate-950/75 via-slate-950/25 to-transparent" />
+              <div className="absolute inset-0 bg-linear-to-r from-slate-950/85 via-slate-950/40 to-transparent" />
+              <div className="absolute inset-x-0 bottom-0 h-32 bg-linear-to-r from-slate-950/75 via-slate-950/25 to-transparent" />
             </div>
           );
         })}
@@ -176,7 +176,7 @@ export const HeroOfferSlider = () => {
             <div className="flex flex-wrap items-center gap-3.5 pt-2">
               <Link
                 to={active?.ctaLink || '/products'}
-                className="inline-flex h-12 items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-blue-600 to-indigo-600 px-6 text-sm font-semibold text-white shadow-lg shadow-blue-950/40 transition-all hover:from-blue-500 hover:to-indigo-500 hover:shadow-xl"
+                className="inline-flex h-12 items-center justify-center gap-2 rounded-xl bg-linear-to-r from-blue-600 to-indigo-600 px-6 text-sm font-semibold text-white shadow-lg shadow-blue-950/40 transition-all hover:from-blue-500 hover:to-indigo-500 hover:shadow-xl"
               >
                 <span>{active?.ctaLabel || 'Shop Now'}</span>
                 <ArrowRight className="h-4 w-4" />
@@ -222,7 +222,7 @@ export const HeroOfferSlider = () => {
                         className={cn(
                           'h-full rounded-full transition-all duration-500',
                           isActive
-                            ? 'w-full bg-gradient-to-r from-cyan-300 to-blue-400'
+                            ? 'w-full bg-linear-to-r from-cyan-300 to-blue-400'
                             : 'w-0 bg-white/60 group-hover/tab:w-1/2'
                         )}
                       />
