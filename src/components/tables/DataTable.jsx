@@ -2,7 +2,7 @@ import { useMemo, useState } from 'react';
 import { ArrowDown, ArrowUp, ArrowUpDown, Eye, Pencil, Trash2 } from 'lucide-react';
 import { EmptyState, Skeleton } from '@/components/common/Feedback';
 import { Pagination } from '@/components/common/PaginationAndHeader';
-import { SearchInput, Select } from '@/components/common/Inputs';
+import { SearchInput } from '@/components/common/Inputs';
 import { cn } from '@/utils/cn';
 
 export const TableActions = ({
@@ -164,23 +164,9 @@ export const DataTable = ({
             ) : null}
             {filters}
           </div>
-          <div className="flex items-center justify-between gap-2 sm:justify-end">
-            {headerActions}
-            <Select
-              value={pageSize}
-              onChange={(e) => {
-                setPageSize(Number(e.target.value));
-                setPage(1);
-              }}
-              className="w-24 text-xs"
-              aria-label="Rows per page"
-            >
-              <option value={8}>8 / pg</option>
-              <option value={10}>10 / pg</option>
-              <option value={20}>20 / pg</option>
-              <option value={50}>50 / pg</option>
-            </Select>
-          </div>
+          {headerActions ? (
+            <div className="flex items-center justify-end gap-2">{headerActions}</div>
+          ) : null}
         </div>
       ) : null}
 
@@ -324,6 +310,10 @@ export const DataTable = ({
           totalItems={sortedData.length}
           pageSize={pageSize}
           onPageChange={setPage}
+          onPageSizeChange={(size) => {
+            setPageSize(size);
+            setPage(1);
+          }}
         />
       ) : null}
     </div>

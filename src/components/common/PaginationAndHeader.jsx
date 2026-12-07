@@ -6,42 +6,95 @@ export const Pagination = ({
   totalPages,
   totalItems,
   pageSize,
-  onPageChange
+  onPageChange,
+  onPageSizeChange,
+  pageSizeOptions = [8, 10, 20, 50],
 }) => {
-  if (totalPages <= 1 && totalItems <= pageSize) return null;
-  const start = totalItems === 0 ? 0 : (page - 1) * pageSize + 1;
+  if (totalItems <= 0) return null;
+  const start = (page - 1) * pageSize + 1;
   const end = Math.min(page * pageSize, totalItems);
   const pages = [];
   for (let i = 1; i <= totalPages; i++) {
-    if (i === 1 || i === totalPages || i >= page - 1 && i <= page + 1) {
+    if (i === 1 || i === totalPages || (i >= page - 1 && i <= page + 1)) {
       pages.push(i);
     } else if (pages[pages.length - 1] !== '...') {
       pages.push('...');
     }
   }
-  return <div className="flex flex-wrap items-center justify-between gap-3 border-t border-slate-100 px-4 py-3 text-xs text-slate-600">
-      <span>
-        Showing <strong className="font-medium text-slate-900">{start}</strong>–
-        <strong className="font-medium text-slate-900">{end}</strong> of{' '}
-        <strong className="font-medium text-slate-900">{totalItems}</strong>
-      </span>
-
-      <div className="flex items-center gap-1">
-        <button type="button" disabled={page <= 1} onClick={() => onPageChange(page - 1)} className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-slate-200 bg-white text-slate-600 hover:bg-slate-50 disabled:opacity-40 cursor-pointer" aria-label="Previous page">
-          <ChevronLeft className="h-4 w-4" />
-        </button>
-
-        {pages.map((p, idx) => p === '...' ? <span key={`dots-${idx}`} className="px-2 text-slate-400">
-              ...
-            </span> : <button key={p} type="button" onClick={() => onPageChange(p)} className={cn('inline-flex h-8 min-w-8 items-center justify-center rounded-lg px-2.5 text-xs font-medium transition-colors cursor-pointer', p === page ? 'bg-indigo-600 text-white' : 'border border-slate-200 bg-white text-slate-700 hover:bg-slate-50')}>
-              {p}
-            </button>)}
-
-        <button type="button" disabled={page >= totalPages} onClick={() => onPageChange(page + 1)} className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-slate-200 bg-white text-slate-600 hover:bg-slate-50 disabled:opacity-40 cursor-pointer" aria-label="Next page">
-          <ChevronRight className="h-4 w-4" />
-        </button>
+  return (
+    <div className="flex flex-wrap items-center justify-between gap-3 border-t border-slate-100 px-4 py-3 text-xs text-slate-600">
+      <div className="flex flex-wrap items-center gap-3">
+        <span>
+          Showing <strong className="font-medium text-slate-900">{start}</strong>–
+          <strong className="font-medium text-slate-900">{end}</strong> of{' '}
+          <strong className="font-medium text-slate-900">{totalItems}</strong>
+        </span>
+        {onPageSizeChange ? (
+          <label className="inline-flex items-center gap-1.5 text-slate-600">
+            <span className="whitespace-nowrap">Per page</span>
+            <select
+              value={pageSize}
+              onChange={(e) => onPageSizeChange(Number(e.target.value))}
+              aria-label="Rows per page"
+              className="h-8 rounded-lg border border-slate-200 bg-white px-2 text-xs font-medium text-slate-700 outline-none focus:border-indigo-500"
+            >
+              {pageSizeOptions.map((n) => (
+                <option key={n} value={n}>
+                  {n} / pg
+                </option>
+              ))}
+            </select>
+          </label>
+        ) : null}
       </div>
-    </div>;
+
+      {totalPages > 1 ? (
+        <div className="flex items-center gap-1">
+          <button
+            type="button"
+            disabled={page <= 1}
+            onClick={() => onPageChange(page - 1)}
+            className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-slate-200 bg-white text-slate-600 hover:bg-slate-50 disabled:opacity-40 cursor-pointer"
+            aria-label="Previous page"
+          >
+            <ChevronLeft className="h-4 w-4" />
+          </button>
+
+          {pages.map((p, idx) =>
+            p === '...' ? (
+              <span key={`dots-${idx}`} className="px-2 text-slate-400">
+                ...
+              </span>
+            ) : (
+              <button
+                key={p}
+                type="button"
+                onClick={() => onPageChange(p)}
+                className={cn(
+                  'inline-flex h-8 min-w-8 items-center justify-center rounded-lg px-2.5 text-xs font-medium transition-colors cursor-pointer',
+                  p === page
+                    ? 'bg-indigo-600 text-white'
+                    : 'border border-slate-200 bg-white text-slate-700 hover:bg-slate-50',
+                )}
+              >
+                {p}
+              </button>
+            ),
+          )}
+
+          <button
+            type="button"
+            disabled={page >= totalPages}
+            onClick={() => onPageChange(page + 1)}
+            className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-slate-200 bg-white text-slate-600 hover:bg-slate-50 disabled:opacity-40 cursor-pointer"
+            aria-label="Next page"
+          >
+            <ChevronRight className="h-4 w-4" />
+          </button>
+        </div>
+      ) : null}
+    </div>
+  );
 };
 export const Breadcrumbs = ({
   items = []
