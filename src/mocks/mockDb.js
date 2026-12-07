@@ -1,6 +1,6 @@
 import { createInitialSeedData } from './seedData';
 
-const DB_STORAGE_KEY = 'bm_marketplace_db_v5';
+const DB_STORAGE_KEY = 'bm_marketplace_db_v7';
 let memoryCache = null;
 
 const ensureHeroSlides = (db) => {
@@ -27,17 +27,44 @@ const ensureHeroSlides = (db) => {
   };
 };
 
+const ensureCollections = (db) => {
+  const seeded = createInitialSeedData();
+  return {
+    ...db,
+    returnRequests: Array.isArray(db?.returnRequests) ? db.returnRequests : [],
+    disputes: Array.isArray(db?.disputes) ? db.disputes : [],
+    settings: {
+      ...seeded.settings,
+      ...(db?.settings || {}),
+    },
+  };
+};
+
+const migrateDb = (db) => ensureCollections(ensureHeroSlides(db));
+
+const tryParse = (key) => {
+  try {
+    const raw = localStorage.getItem(key);
+    return raw ? JSON.parse(raw) : null;
+  } catch {
+    return null;
+  }
+};
+
 export const getDb = () => {
   if (memoryCache) return memoryCache;
-  try {
-    const raw = localStorage.getItem(DB_STORAGE_KEY);
-    if (raw) {
-      memoryCache = ensureHeroSlides(JSON.parse(raw));
-      saveDb(memoryCache);
-      return memoryCache;
-    }
-  } catch {
-    // Fallback to seed data
+  const current = tryParse(DB_STORAGE_KEY);
+  if (current) {
+    memoryCache = migrateDb(current);
+    saveDb(memoryCache);
+    return memoryCache;
+  }
+  const legacy =
+    tryParse('bm_marketplace_db_v6') || tryParse('bm_marketplace_db_v5');
+  if (legacy) {
+    memoryCache = migrateDb(legacy);
+    saveDb(memoryCache);
+    return memoryCache;
   }
   const seeded = createInitialSeedData();
   saveDb(seeded);

@@ -26,6 +26,21 @@ export const PAYMENT_METHODS = {
   COD: 'COD',
 };
 
+/** Mock gateways now — Stripe / SSLCommerz wired for real keys later */
+export const PAYMENT_GATEWAYS = {
+  BKASH: 'bKash',
+  NAGAD: 'Nagad',
+  SSLCOMMERZ: 'SSLCommerz',
+  STRIPE: 'Stripe',
+  COD: 'COD',
+};
+
+/** How money is booked in mock ledger */
+export const PAYMENT_ACCOUNTING = {
+  ONLINE_GATEWAY: 'ONLINE_GATEWAY',
+  COD_CASH: 'COD_CASH',
+};
+
 export const PAYMENT_STATUS = {
   PAID: 'PAID',
   PENDING: 'PENDING',
@@ -33,11 +48,51 @@ export const PAYMENT_STATUS = {
   FAILED: 'FAILED',
 };
 
+export const COURIER_PROVIDERS = ['Pathao', 'RedX', 'Steadfast', 'Platform Fleet'];
+
+export const DISPUTE_STATUS = {
+  OPEN: 'OPEN',
+  IN_REVIEW: 'IN_REVIEW',
+  RESOLVED: 'RESOLVED',
+  REJECTED: 'REJECTED',
+};
+
 export const REFUND_STATUS = {
   NONE: 'NONE',
   PENDING: 'PENDING',
   PROCESSED: 'PROCESSED',
   REJECTED: 'REJECTED',
+};
+
+/** Customer must request return within N days of delivery */
+export const RETURN_WINDOW_DAYS = 3;
+export const RETURN_REFUND_SLA_DAYS = 3;
+export const VENDOR_RETURN_RESPONSE_HOURS = 48;
+
+export const RETURN_STATUS = {
+  REQUESTED: 'RETURN_REQUESTED',
+  APPROVED: 'RETURN_APPROVED',
+  REJECTED: 'RETURN_REJECTED',
+  ITEM_RECEIVED: 'RETURN_ITEM_RECEIVED',
+  REFUND_PROCESSING: 'REFUND_PROCESSING',
+  REFUNDED: 'REFUNDED',
+  CANCELLED: 'RETURN_CANCELLED',
+};
+
+export const RETURN_REASONS = [
+  'Wrong item received',
+  'Damaged / defective product',
+  'Not as described',
+  'Size / variant issue',
+  'Changed mind',
+  'Other',
+];
+
+export const REFUND_CHANNELS = {
+  ORIGINAL: 'ORIGINAL',
+  BKASH: 'bKash',
+  NAGAD: 'Nagad',
+  BANK: 'Bank Transfer',
 };
 
 export const VENDOR_STATUS = {

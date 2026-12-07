@@ -68,10 +68,14 @@ export const CheckoutPage = () => {
       area: defaultAddr?.area || 'Uttara / Dhanmondi',
       addressLine: defaultAddr?.addressLine || user?.address || '',
       paymentMethod: 'ONLINE',
+      paymentGateway: 'SSLCommerz',
+      simulatePaymentFail: false,
       notes: ''
     }
   });
   const paymentMethod = watch('paymentMethod');
+  const paymentGateway = watch('paymentGateway');
+  const simulatePaymentFail = watch('simulatePaymentFail');
   if (!items.length) {
     return <MainContainer className="py-12">
         <EmptyState title="No items in checkout" description="Add products to your cart before proceeding to checkout." actionLabel="Browse Products" onAction={() => navigate('/products')} />
@@ -100,6 +104,9 @@ export const CheckoutPage = () => {
         customer: user,
         shippingAddress: values,
         paymentMethod: values.paymentMethod,
+        paymentGateway:
+          values.paymentMethod === 'COD' ? 'COD' : values.paymentGateway || 'SSLCommerz',
+        simulatePaymentFail: Boolean(values.simulatePaymentFail),
         items,
         couponCode: appliedCoupon
       });
@@ -110,7 +117,11 @@ export const CheckoutPage = () => {
       qc.invalidateQueries({
         queryKey: queryKeys.products.all
       });
-      toast.success(`Order ${order.id} placed successfully!`);
+      if (order.paymentStatus === 'FAILED') {
+        toast.error(order.paymentError || 'Payment failed — retry from order details.');
+      } else {
+        toast.success(`Order ${order.id} placed successfully!`);
+      }
       navigate(`/order-confirmation/${order.id}`, {
         replace: true
       });
@@ -173,36 +184,74 @@ export const CheckoutPage = () => {
 
           <Card>
             <CardHeader>
-              <CardTitle subtitle="Demo payment mode — no real funds are charged">
+              <CardTitle subtitle="Mock flow only — Stripe / SSLCommerz real keys later">
                 Payment Method
               </CardTitle>
             </CardHeader>
-            <CardContent className="grid gap-3 sm:grid-cols-2">
-              <label className={`flex cursor-pointer items-start gap-3 rounded-xl border p-4 transition-colors ${paymentMethod === 'ONLINE' ? 'border-indigo-600 bg-indigo-50/50' : 'border-slate-200 bg-white'}`}>
-                <input type="radio" value="ONLINE" {...register('paymentMethod')} className="mt-1" />
-                <div>
-                  <div className="flex items-center gap-1.5 text-sm font-semibold text-slate-900">
-                    <CreditCard className="h-4 w-4 text-indigo-600" />
-                    <span>Online Payment (Mock)</span>
+            <CardContent className="space-y-4">
+              <div className="grid gap-3 sm:grid-cols-2">
+                <label className={`flex cursor-pointer items-start gap-3 rounded-xl border p-4 transition-colors ${paymentMethod === 'ONLINE' ? 'border-indigo-600 bg-indigo-50/50' : 'border-slate-200 bg-white'}`}>
+                  <input type="radio" value="ONLINE" {...register('paymentMethod')} className="mt-1" />
+                  <div>
+                    <div className="flex items-center gap-1.5 text-sm font-semibold text-slate-900">
+                      <CreditCard className="h-4 w-4 text-indigo-600" />
+                      <span>Online (Gateway ledger)</span>
+                    </div>
+                    <p className="mt-1 text-xs text-slate-500">
+                      Books as ONLINE_GATEWAY. Can fail + retry from order page.
+                    </p>
                   </div>
-                  <p className="mt-1 text-xs text-slate-500">
-                    Simulates instant paid status via bKash / Nagad / Card gateway.
-                  </p>
-                </div>
-              </label>
+                </label>
 
-              <label className={`flex cursor-pointer items-start gap-3 rounded-xl border p-4 transition-colors ${paymentMethod === 'COD' ? 'border-indigo-600 bg-indigo-50/50' : 'border-slate-200 bg-white'}`}>
-                <input type="radio" value="COD" {...register('paymentMethod')} className="mt-1" />
-                <div>
-                  <div className="flex items-center gap-1.5 text-sm font-semibold text-slate-900">
-                    <Truck className="h-4 w-4 text-emerald-600" />
-                    <span>Cash on Delivery</span>
+                <label className={`flex cursor-pointer items-start gap-3 rounded-xl border p-4 transition-colors ${paymentMethod === 'COD' ? 'border-indigo-600 bg-indigo-50/50' : 'border-slate-200 bg-white'}`}>
+                  <input type="radio" value="COD" {...register('paymentMethod')} className="mt-1" />
+                  <div>
+                    <div className="flex items-center gap-1.5 text-sm font-semibold text-slate-900">
+                      <Truck className="h-4 w-4 text-emerald-600" />
+                      <span>Cash on Delivery</span>
+                    </div>
+                    <p className="mt-1 text-xs text-slate-500">
+                      Separate COD_CASH ledger — marked paid only on delivery.
+                    </p>
                   </div>
-                  <p className="mt-1 text-xs text-slate-500">
-                    Pay in BDT cash upon doorstep delivery.
+                </label>
+              </div>
+
+              {paymentMethod === 'ONLINE' ? (
+                <div className="space-y-3 rounded-xl border border-slate-200 bg-slate-50 p-4">
+                  <p className="text-xs font-semibold uppercase tracking-wide text-slate-500">
+                    Mock gateway
                   </p>
+                  <div className="grid gap-2 sm:grid-cols-2">
+                    {['bKash', 'Nagad', 'SSLCommerz', 'Stripe'].map((gw) => (
+                      <label
+                        key={gw}
+                        className={`flex cursor-pointer items-center gap-2 rounded-lg border px-3 py-2 text-xs ${
+                          paymentGateway === gw
+                            ? 'border-indigo-600 bg-white font-semibold text-indigo-700'
+                            : 'border-slate-200 bg-white text-slate-700'
+                        }`}
+                      >
+                        <input type="radio" value={gw} {...register('paymentGateway')} />
+                        {gw}
+                        {gw === 'Stripe' || gw === 'SSLCommerz' ? (
+                          <span className="text-[10px] font-normal text-slate-400">(later real)</span>
+                        ) : null}
+                      </label>
+                    ))}
+                  </div>
+                  {errors.paymentGateway ? (
+                    <p className="text-xs text-rose-600">{errors.paymentGateway.message}</p>
+                  ) : null}
+                  <label className="flex items-center gap-2 text-xs text-slate-700">
+                    <input type="checkbox" {...register('simulatePaymentFail')} />
+                    Force payment failure (to test retry flow)
+                    {simulatePaymentFail ? (
+                      <span className="text-rose-600">— will create FAILED payment</span>
+                    ) : null}
+                  </label>
                 </div>
-              </label>
+              ) : null}
             </CardContent>
           </Card>
         </div>

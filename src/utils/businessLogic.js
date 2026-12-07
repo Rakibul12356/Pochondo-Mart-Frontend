@@ -1,4 +1,4 @@
-import { CUSTOMER_CANCELLABLE_STATUSES, HOLD_DURATION_MS, ORDER_STATUS, ORDER_STATUS_TRANSITIONS, PRODUCT_OWNER_TYPE, REFUND_STATUS } from '@/constants/orderStatus';
+import { CUSTOMER_CANCELLABLE_STATUSES, HOLD_DURATION_MS, ORDER_STATUS, ORDER_STATUS_TRANSITIONS, PRODUCT_OWNER_TYPE, REFUND_STATUS, RETURN_STATUS, RETURN_WINDOW_DAYS } from '@/constants/orderStatus';
 export const roundMoney = value => {
   return Math.round((Number(value) + Number.EPSILON) * 100) / 100;
 };
@@ -108,3 +108,35 @@ export const computeVendorWalletSummary = ({
     releasableCount: releasableSuborders.length
   };
 };
+
+export const getReturnDeadline = (deliveredAt) => {
+  if (!deliveredAt) return null;
+  const deadline = new Date(deliveredAt);
+  deadline.setDate(deadline.getDate() + RETURN_WINDOW_DAYS);
+  return deadline.toISOString();
+};
+
+export const isWithinReturnWindow = (deliveredAt, now = new Date()) => {
+  if (!deliveredAt) return false;
+  const deadline = new Date(deliveredAt);
+  deadline.setDate(deadline.getDate() + RETURN_WINDOW_DAYS);
+  return now.getTime() <= deadline.getTime();
+};
+
+export const canRequestReturn = (order, existingOpenReturn = null) => {
+  if (!order) return false;
+  if (order.status !== ORDER_STATUS.DELIVERED) return false;
+  if (!isWithinReturnWindow(order.deliveredAt)) return false;
+  if (existingOpenReturn) {
+    const closed = [RETURN_STATUS.REJECTED, RETURN_STATUS.REFUNDED, RETURN_STATUS.CANCELLED];
+    if (!closed.includes(existingOpenReturn.status)) return false;
+  }
+  return true;
+};
+
+export const getOpenReturnForOrder = (returnRequests = [], orderId) =>
+  returnRequests.find(
+    (r) =>
+      r.orderId === orderId &&
+      ![RETURN_STATUS.REJECTED, RETURN_STATUS.REFUNDED, RETURN_STATUS.CANCELLED].includes(r.status),
+  );

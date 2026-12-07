@@ -2652,9 +2652,15 @@ export const createInitialSeedData = () => {
     freeShippingThreshold: 5000,
     standardShippingFee: 80,
     minWithdrawalAmount: 500,
+    withdrawalFeeFlat: 15,
+    withdrawalFeePercent: 0,
+    maxPendingWithdrawals: 1,
+    maxDailyWithdrawalAmount: 50000,
     platformExpensesMonthly: 18500,
     maintenanceMode: false,
     autoPublishVendorProducts: true,
+    mockNotifyEmail: true,
+    mockNotifySms: true,
   };
   const heroSlides = [
     {
@@ -2747,5 +2753,7 @@ export const createInitialSeedData = () => {
     auditLogs,
     settings,
     heroSlides,
+    returnRequests: [],
+    disputes: [],
   };
 };

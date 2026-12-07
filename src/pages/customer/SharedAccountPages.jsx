@@ -61,7 +61,12 @@ export const NotificationsPage = ({
                     {!n.isRead ? <span className="h-2 w-2 rounded-full bg-indigo-600" /> : null}
                   </div>
                   <p className="text-xs text-slate-600">{n.message}</p>
-                  <p className="text-[11px] text-slate-400">{formatRelativeTime(n.createdAt)}</p>
+                  <p className="text-[11px] text-slate-400">
+                    {formatRelativeTime(n.createdAt)}
+                    {n.channels?.length
+                      ? ` · ${(n.channels || []).join(' · ')}`
+                      : ' · IN_APP'}
+                  </p>
                 </div>
                 <StatusBadge status={n.type} />
               </div>)}

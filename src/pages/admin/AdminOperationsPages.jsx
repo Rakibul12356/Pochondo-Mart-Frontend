@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { CheckCircle, Eye, MessageSquare, ShieldAlert, XCircle } from 'lucide-react';
+import { CheckCircle, Eye, MessageSquare, ShieldAlert, Truck, XCircle } from 'lucide-react';
 import toast from 'react-hot-toast';
 import { PageHeader } from '@/components/common/PaginationAndHeader';
 import { DataTable } from '@/components/tables/DataTable';
@@ -16,11 +16,13 @@ import { orderApi } from '@/features/orders/order.api';
 import { reportApi } from '@/features/reports/report.api';
 import { withdrawalApi } from '@/features/withdrawals/withdrawal.api';
 import { reviewApi } from '@/features/reviews/review.api';
+import { disputeApi } from '@/features/disputes/dispute.api';
 import { queryKeys } from '@/api/queryKeys';
-import { ORDER_STATUS, REPORT_CATEGORIES, REPORT_STATUS, WITHDRAWAL_STATUS } from '@/constants/orderStatus';
-import { canCustomerCancelOrder } from '@/utils/businessLogic';
+import { COURIER_PROVIDERS, DISPUTE_STATUS, ORDER_STATUS, REPORT_CATEGORIES, REPORT_STATUS, WITHDRAWAL_STATUS } from '@/constants/orderStatus';
+import { canCustomerCancelOrder, getAllowedNextStatuses } from '@/utils/businessLogic';
 import { formatBDT, formatDate, formatDateTime } from '@/utils/formatters';
 import { confirmAction, confirmWithReason, showSuccessAlert } from '@/utils/swal';
+import { useAuth } from '@/context/AuthContext';
 export const AdminOrdersPage = ({
   basePath = '/admin'
 }) => {
@@ -173,11 +175,66 @@ export const AdminOrderDetailPage = ({
               <CardTitle subtitle={`Owner: ${sub.ownerType} • Subtotal: ${formatBDT(sub.subtotal)} • Commission: ${formatBDT(sub.commissionAmount)} • Vendor Earning: ${formatBDT(sub.vendorEarnings)}`}>
                 {sub.id} — {sub.sellerName}
               </CardTitle>
-              <div className="flex items-center gap-2">
+              <div className="flex flex-wrap items-center gap-2">
                 <StatusBadge status={sub.status} />
+                {sub.courierProvider ? (
+                  <Badge variant="info">
+                    {sub.courierProvider} · {sub.courierAwb || sub.trackingCode}
+                  </Badge>
+                ) : null}
+                {sub.paymentAccounting ? (
+                  <Badge variant="neutral">{sub.paymentAccounting}</Badge>
+                ) : null}
                 {sub.ownerType === 'VENDOR' ? <Button size="xs" variant={sub.hasDispute ? 'success' : 'outline'} leftIcon={ShieldAlert} onClick={() => handleToggleDispute(sub)}>
                     {sub.hasDispute ? 'Clear Dispute' : 'Flag Dispute'}
                   </Button> : null}
+                {!sub.courierProvider &&
+                ![ORDER_STATUS.DELIVERED, ORDER_STATUS.CANCELLED].includes(sub.status) ? (
+                  <Button
+                    size="xs"
+                    variant="outline"
+                    leftIcon={Truck}
+                    onClick={async () => {
+                      try {
+                        await orderApi.assignCourier(sub.id, { courierProvider: 'Platform Fleet' });
+                        qc.invalidateQueries({ queryKey: queryKeys.orders.detail(orderId) });
+                        toast.success('Assigned Platform Fleet (mock)');
+                      } catch (err) {
+                        toast.error(err.message);
+                      }
+                    }}
+                  >
+                    Assign Courier
+                  </Button>
+                ) : null}
+                {getAllowedNextStatuses(sub.status).map((next) => (
+                  <Button
+                    key={next}
+                    size="xs"
+                    variant={next === ORDER_STATUS.CANCELLED ? 'danger' : 'primary'}
+                    onClick={async () => {
+                      try {
+                        if (next === ORDER_STATUS.SHIPPED && !sub.courierProvider) {
+                          toast.error('Assign courier first');
+                          return;
+                        }
+                        const ok = await confirmAction({
+                          title: `Mark ${sub.id} as ${next}?`,
+                          confirmText: next,
+                        });
+                        if (!ok) return;
+                        await orderApi.updateSuborderStatus(sub.id, next);
+                        qc.invalidateQueries({ queryKey: queryKeys.orders.detail(orderId) });
+                        qc.invalidateQueries({ queryKey: queryKeys.orders.all });
+                        toast.success(`Updated to ${next}`);
+                      } catch (err) {
+                        toast.error(err.message);
+                      }
+                    }}
+                  >
+                    {next}
+                  </Button>
+                ))}
               </div>
             </CardHeader>
             <CardContent className="p-0">
@@ -255,9 +312,17 @@ export const AdminPaymentsPage = () => {
     key: 'customerName',
     label: 'Customer',
     sortable: true
-  }, {
+  },   {
     key: 'paymentMethod',
-    label: 'Method'
+    label: 'Method',
+    render: (r) => (
+      <div className="text-xs">
+        <div className="font-medium">{r.paymentMethod}</div>
+        <div className="text-slate-500">
+          {r.paymentGateway || '—'} · {r.paymentAccounting || '—'}
+        </div>
+      </div>
+    ),
   }, {
     key: 'totalAmount',
     label: 'Amount',
@@ -277,8 +342,8 @@ export const AdminPaymentsPage = () => {
     render: r => formatDateTime(r.createdAt)
   }];
   return <div className="space-y-5">
-      <PageHeader title="Payments & Refunds" subtitle="Monitor Online and COD order payments across the marketplace." />
-      <DataTable columns={columns} data={orders} loading={isLoading} searchKeys={['id', 'customerName', 'paymentMethod', 'paymentStatus']} />
+      <PageHeader title="Payments & Refunds" subtitle="ONLINE_GATEWAY vs COD_CASH ledgers (mock). Stripe/SSLCommerz real keys later." />
+      <DataTable columns={columns} data={orders} loading={isLoading} searchKeys={['id', 'customerName', 'paymentMethod', 'paymentStatus', 'paymentGateway']} />
     </div>;
 };
 export const AdminReportsPage = () => {
@@ -549,4 +614,144 @@ export const AdminReviewsPage = () => {
       <PageHeader title="Marketplace Reviews" subtitle="Browse verified customer product ratings and feedback." />
       <DataTable columns={columns} data={reviews} loading={isLoading} searchKeys={['productName', 'customerName', 'title']} />
     </div>;
+};
+
+export const AdminDisputesPage = ({ basePath = '/admin' }) => {
+  const { user } = useAuth();
+  const qc = useQueryClient();
+  const [statusFilter, setStatusFilter] = useState('');
+  const { data: disputes = [], isLoading } = useQuery({
+    queryKey: queryKeys.disputes.list({ status: statusFilter }),
+    queryFn: () => disputeApi.getAll({ status: statusFilter || undefined }),
+  });
+
+  const updateMutation = useMutation({
+    mutationFn: ({ id, status, note }) =>
+      disputeApi.updateStatus(id, { actor: user, status, note }),
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: queryKeys.disputes.all });
+      qc.invalidateQueries({ queryKey: queryKeys.orders.all });
+      qc.invalidateQueries({ queryKey: queryKeys.wallets.all });
+      toast.success('Dispute updated');
+    },
+    onError: (err) => toast.error(err.message),
+  });
+
+  const columns = [
+    { key: 'id', label: 'Dispute', sortable: true },
+    { key: 'orderId', label: 'Order' },
+    { key: 'suborderId', label: 'Shipment' },
+    { key: 'customerName', label: 'Customer' },
+    { key: 'sellerName', label: 'Seller' },
+    { key: 'reason', label: 'Reason' },
+    {
+      key: 'status',
+      label: 'Status',
+      render: (r) => <StatusBadge status={r.status} />,
+    },
+    {
+      key: 'actions',
+      label: 'Actions',
+      align: 'right',
+      render: (r) => (
+        <div className="inline-flex flex-wrap gap-1">
+          {r.status === DISPUTE_STATUS.OPEN ? (
+            <Button
+              size="xs"
+              variant="outline"
+              onClick={() =>
+                updateMutation.mutate({
+                  id: r.id,
+                  status: DISPUTE_STATUS.IN_REVIEW,
+                  note: 'Taken into review',
+                })
+              }
+            >
+              Review
+            </Button>
+          ) : null}
+          {[DISPUTE_STATUS.OPEN, DISPUTE_STATUS.IN_REVIEW].includes(r.status) ? (
+            <>
+              <Button
+                size="xs"
+                variant="success"
+                onClick={async () => {
+                  const { confirmed, reason } = await confirmWithReason({
+                    title: `Resolve ${r.id}?`,
+                    inputLabel: 'Resolution note',
+                    confirmText: 'Resolve',
+                    danger: false,
+                  });
+                  if (confirmed) {
+                    updateMutation.mutate({
+                      id: r.id,
+                      status: DISPUTE_STATUS.RESOLVED,
+                      note: reason,
+                    });
+                  }
+                }}
+              >
+                Resolve
+              </Button>
+              <Button
+                size="xs"
+                variant="danger"
+                onClick={async () => {
+                  const { confirmed, reason } = await confirmWithReason({
+                    title: `Reject ${r.id}?`,
+                    inputLabel: 'Rejection note',
+                    confirmText: 'Reject',
+                  });
+                  if (confirmed) {
+                    updateMutation.mutate({
+                      id: r.id,
+                      status: DISPUTE_STATUS.REJECTED,
+                      note: reason,
+                    });
+                  }
+                }}
+              >
+                Reject
+              </Button>
+            </>
+          ) : null}
+          <Link
+            to={`${basePath}/orders/${r.orderId}`}
+            className="inline-flex h-7 items-center rounded-md border border-slate-300 px-2 text-xs"
+          >
+            Order
+          </Link>
+        </div>
+      ),
+    },
+  ];
+
+  return (
+    <div className="space-y-5">
+      <PageHeader
+        title="Disputes"
+        subtitle="Customer/vendor mediation. Open disputes freeze 72h earnings release."
+      />
+      <DataTable
+        columns={columns}
+        data={disputes}
+        loading={isLoading}
+        searchKeys={['id', 'orderId', 'suborderId', 'customerName', 'sellerName', 'reason']}
+        filters={
+          <Select
+            value={statusFilter}
+            onChange={(e) => setStatusFilter(e.target.value)}
+            className="w-44 text-xs"
+          >
+            <option value="">All Statuses</option>
+            {Object.values(DISPUTE_STATUS).map((st) => (
+              <option key={st} value={st}>
+                {st}
+              </option>
+            ))}
+          </Select>
+        }
+      />
+    </div>
+  );
 };

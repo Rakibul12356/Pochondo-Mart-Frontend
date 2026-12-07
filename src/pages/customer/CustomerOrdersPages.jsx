@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { CheckCircle2, Eye, MapPin, Printer, Truck, XCircle } from 'lucide-react';
+import { CheckCircle2, Eye, MapPin, Printer, RefreshCw, RotateCcw, ShieldAlert, Truck, XCircle } from 'lucide-react';
 import toast from 'react-hot-toast';
 import { PageHeader } from '@/components/common/PaginationAndHeader';
 import { DataTable } from '@/components/tables/DataTable';
@@ -12,11 +12,14 @@ import { Select } from '@/components/common/Inputs';
 import { ErrorState, Skeleton } from '@/components/common/Feedback';
 import { useAuth } from '@/context/AuthContext';
 import { orderApi } from '@/features/orders/order.api';
+import { returnApi } from '@/features/returns/return.api';
+import { disputeApi } from '@/features/disputes/dispute.api';
 import { queryKeys } from '@/api/queryKeys';
-import { canCustomerCancelOrder } from '@/utils/businessLogic';
+import { canCustomerCancelOrder, canRequestReturn, getReturnDeadline } from '@/utils/businessLogic';
 import { formatBDT, formatDateTime } from '@/utils/formatters';
 import { confirmWithReason, showSuccessAlert } from '@/utils/swal';
-import { ORDER_STATUS } from '@/constants/orderStatus';
+import { ORDER_STATUS, PAYMENT_STATUS } from '@/constants/orderStatus';
+import { ReturnRequestModal } from '@/pages/customer/CustomerReturnsPages';
 export const CustomerOrdersPage = () => {
   const {
     user
@@ -134,7 +137,10 @@ export const CustomerOrderDetailPage = () => {
   const {
     orderId
   } = useParams();
+  const { user } = useAuth();
+  const navigate = useNavigate();
   const qc = useQueryClient();
+  const [returnOpen, setReturnOpen] = useState(false);
   const {
     data: order,
     isLoading,
@@ -145,6 +151,15 @@ export const CustomerOrderDetailPage = () => {
     queryFn: () => orderApi.getOrderById(orderId),
     enabled: Boolean(orderId)
   });
+  const { data: orderReturns = [] } = useQuery({
+    queryKey: queryKeys.returns.byOrder(orderId),
+    queryFn: () => returnApi.getForOrder(orderId),
+    enabled: Boolean(orderId)
+  });
+  const openReturn = orderReturns.find(
+    (r) => !['RETURN_REJECTED', 'REFUNDED', 'RETURN_CANCELLED'].includes(r.status),
+  );
+  const eligibleForReturn = canRequestReturn(order, openReturn);
   const cancelMutation = useMutation({
     mutationFn: reason => orderApi.cancelOrderByCustomer(orderId, reason),
     onSuccess: () => {
@@ -157,6 +172,35 @@ export const CustomerOrderDetailPage = () => {
       showSuccessAlert('Order Cancelled', 'Cancellation reason recorded.');
     },
     onError: err => toast.error(err.message)
+  });
+  const retryMutation = useMutation({
+    mutationFn: () => orderApi.retryPayment(orderId),
+    onSuccess: (ord) => {
+      qc.invalidateQueries({ queryKey: queryKeys.orders.detail(orderId) });
+      qc.invalidateQueries({ queryKey: queryKeys.orders.all });
+      if (ord.paymentStatus === PAYMENT_STATUS.PAID) {
+        showSuccessAlert('Payment Successful', 'Mock gateway captured the payment.');
+      } else {
+        toast.error(ord.paymentError || 'Payment still failed — try again.');
+      }
+    },
+    onError: (err) => toast.error(err.message),
+  });
+  const disputeMutation = useMutation({
+    mutationFn: ({ suborderId, reason, description }) =>
+      disputeApi.open({
+        customer: user,
+        orderId,
+        suborderId,
+        reason,
+        description,
+      }),
+    onSuccess: (d) => {
+      qc.invalidateQueries({ queryKey: queryKeys.disputes.all });
+      qc.invalidateQueries({ queryKey: queryKeys.orders.detail(orderId) });
+      showSuccessAlert('Dispute Opened', `${d.id} — vendor earnings stay on hold.`);
+    },
+    onError: (err) => toast.error(err.message),
   });
   if (isLoading) return <Skeleton className="h-96 w-full" />;
   if (isError || !order) return <ErrorState title="Order not found" onRetry={refetch} />;
@@ -172,6 +216,11 @@ export const CustomerOrderDetailPage = () => {
     });
     if (confirmed) cancelMutation.mutate(reason);
   };
+  const refreshReturns = () => {
+    qc.invalidateQueries({ queryKey: queryKeys.returns.all });
+    qc.invalidateQueries({ queryKey: queryKeys.returns.byOrder(orderId) });
+    qc.invalidateQueries({ queryKey: queryKeys.orders.detail(orderId) });
+  };
   return <div className="space-y-6">
       <PageHeader title={`Order ${order.id}`} subtitle={`Placed on ${formatDateTime(order.createdAt)}`} breadcrumbs={[{
       label: 'Dashboard',
@@ -185,10 +234,71 @@ export const CustomerOrderDetailPage = () => {
             <Button variant="outline" size="sm" leftIcon={Printer} onClick={() => window.print()}>
               Print / Download Invoice
             </Button>
+            {order.paymentStatus === PAYMENT_STATUS.FAILED ? (
+              <Button
+                variant="primary"
+                size="sm"
+                leftIcon={RefreshCw}
+                loading={retryMutation.isPending}
+                onClick={() => retryMutation.mutate()}
+              >
+                Retry Payment
+              </Button>
+            ) : null}
+            {eligibleForReturn ? <Button variant="outline" size="sm" leftIcon={RotateCcw} onClick={() => setReturnOpen(true)}>
+                Request Return
+              </Button> : null}
+            {openReturn ? <Button variant="secondary" size="sm" leftIcon={Eye} onClick={() => navigate(`/customer/returns/${openReturn.id}`)}>
+                View Return
+              </Button> : null}
             {canCustomerCancelOrder(order.status) ? <Button variant="danger" size="sm" leftIcon={XCircle} onClick={handleCancel}>
                 Cancel Order
               </Button> : null}
           </div>} />
+
+      {order.paymentStatus === PAYMENT_STATUS.FAILED ? (
+        <div className="rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-xs text-rose-800">
+          <strong>Payment failed</strong> via {order.paymentGateway || 'gateway'}.{' '}
+          {order.paymentError} Ledger: {order.paymentAccounting || 'ONLINE_GATEWAY'}.
+        </div>
+      ) : null}
+
+      <div className="rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 text-xs text-slate-700">
+        Payment: <strong>{order.paymentMethod}</strong>
+        {order.paymentGateway ? ` · ${order.paymentGateway}` : ''}
+        {order.paymentAccounting ? ` · ledger ${order.paymentAccounting}` : ''}
+      </div>
+
+      {order.status === ORDER_STATUS.DELIVERED && order.deliveredAt ? <div className="rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 text-xs text-slate-700">
+          Return window closes {formatDateTime(getReturnDeadline(order.deliveredAt))}
+          {eligibleForReturn ? ' — you can still request a return.' : openReturn ? ` — open return: ${openReturn.id}.` : ' — window closed or not eligible.'}
+        </div> : null}
+
+      {orderReturns.length ? <Card>
+          <CardHeader>
+            <CardTitle subtitle="Return requests linked to this order">Returns</CardTitle>
+          </CardHeader>
+          <CardContent className="space-y-2">
+            {orderReturns.map((r) => (
+              <Link
+                key={r.id}
+                to={`/customer/returns/${r.id}`}
+                className="flex items-center justify-between rounded-lg border border-slate-100 px-3 py-2 text-xs hover:bg-slate-50"
+              >
+                <span className="font-semibold text-indigo-600">{r.id}</span>
+                <StatusBadge status={r.status} />
+                <span className="font-semibold">{formatBDT(r.refundAmount)}</span>
+              </Link>
+            ))}
+          </CardContent>
+        </Card> : null}
+
+      <ReturnRequestModal
+        open={returnOpen}
+        onClose={() => setReturnOpen(false)}
+        order={order}
+        onSuccess={refreshReturns}
+      />
 
       {/* Order status & info */}
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
@@ -259,9 +369,42 @@ export const CustomerOrderDetailPage = () => {
                   {sub.sellerName} ({sub.id})
                 </CardTitle>
               </div>
-              <div className="flex items-center gap-2">
+              <div className="flex flex-wrap items-center gap-2">
                 <StatusBadge status={sub.status} />
                 <Badge variant="neutral">{sub.ownerType}</Badge>
+                {sub.courierProvider ? (
+                  <Badge variant="info">
+                    {sub.courierProvider} · {sub.courierAwb || sub.trackingCode}
+                  </Badge>
+                ) : null}
+                {sub.hasDispute ? <Badge variant="danger">Dispute</Badge> : null}
+                {[ORDER_STATUS.SHIPPED, ORDER_STATUS.DELIVERED].includes(sub.status) &&
+                !sub.hasDispute ? (
+                  <Button
+                    size="xs"
+                    variant="outline"
+                    leftIcon={ShieldAlert}
+                    loading={disputeMutation.isPending}
+                    onClick={async () => {
+                      const { confirmed, reason } = await confirmWithReason({
+                        title: `Open dispute on ${sub.id}?`,
+                        text: 'Freezes vendor earnings hold until admin resolves.',
+                        inputLabel: 'Dispute details',
+                        confirmText: 'Open Dispute',
+                        danger: true,
+                      });
+                      if (confirmed) {
+                        disputeMutation.mutate({
+                          suborderId: sub.id,
+                          reason: 'Customer dispute',
+                          description: reason,
+                        });
+                      }
+                    }}
+                  >
+                    Open Dispute
+                  </Button>
+                ) : null}
               </div>
             </CardHeader>
             <CardContent className="space-y-3">

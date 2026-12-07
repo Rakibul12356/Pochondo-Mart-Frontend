@@ -97,7 +97,7 @@ export const HeroOfferSlider = () => {
       setIndex((current) => (current + 1) % total);
     }, SLIDE_MS);
     return () => clearInterval(timer);
-  }, [paused, total]);
+  }, [paused, total]); 
 
   const goTo = (next) => {
     if (!total) return;

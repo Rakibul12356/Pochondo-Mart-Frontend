@@ -12,6 +12,7 @@ import {
   LogOut,
   MapPin,
   Package,
+  RotateCcw,
   ShoppingBag,
   Star,
   User,
@@ -31,6 +32,7 @@ const ROUTE_TITLES = {
   '/customer/account': 'Account',
   '/customer/profile': 'Profile & Password',
   '/customer/orders': 'My Orders',
+  '/customer/returns': 'My Returns',
   '/customer/stock-alerts': 'Notified Products',
   '/customer/wishlist': 'Wishlists',
   '/customer/addresses': 'Delivery Address',
@@ -56,6 +58,7 @@ export const CustomerLayout = () => {
   const sidebarItems = [
     { to: '/customer', label: 'Overview', icon: LayoutDashboard, end: true },
     { to: '/customer/orders', label: 'My Orders', icon: Package },
+    { to: '/customer/returns', label: 'My Returns', icon: RotateCcw },
     { to: '/customer/stock-alerts', label: 'Notified Products', icon: BellRing },
     { to: '/customer/wishlist', label: 'Wishlists', icon: Heart },
     { to: '/customer/addresses', label: 'Delivery Address', icon: MapPin },

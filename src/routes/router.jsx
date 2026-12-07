@@ -32,6 +32,11 @@ import { AboutPage, ContactPage, FaqPage, LegalPage } from '@/pages/public/Stati
 import { CustomerOverviewPage } from '@/pages/customer/CustomerOverviewPage';
 import { CustomerOrderDetailPage, CustomerOrdersPage } from '@/pages/customer/CustomerOrdersPages';
 import {
+  CustomerReturnDetailPage,
+  CustomerReturnsPage,
+} from '@/pages/customer/CustomerReturnsPages';
+import { ReturnDetailPage, ReturnsListPage } from '@/pages/shared/ReturnsManagementPages';
+import {
   CustomerAddressesPage,
   CustomerReviewsPage,
   CustomerStockAlertsPage,
@@ -72,6 +77,7 @@ import {
   AdminProductsPage,
 } from '@/pages/admin/AdminCatalogPages';
 import {
+  AdminDisputesPage,
   AdminOrderDetailPage,
   AdminOrdersPage,
   AdminPaymentsPage,
@@ -138,6 +144,8 @@ export const router = createBrowserRouter([
       { path: 'profile', element: <ProfileSettingsPage /> },
       { path: 'orders', element: <CustomerOrdersPage /> },
       { path: 'orders/:orderId', element: <CustomerOrderDetailPage /> },
+      { path: 'returns', element: <CustomerReturnsPage /> },
+      { path: 'returns/:returnId', element: <CustomerReturnDetailPage /> },
       { path: 'track-order', element: <CustomerOrdersPage /> },
       { path: 'wishlist', element: <CustomerWishlistPage /> },
       { path: 'reviews', element: <CustomerReviewsPage /> },
@@ -165,6 +173,8 @@ export const router = createBrowserRouter([
       { path: 'inventory', element: <VendorInventoryPage /> },
       { path: 'orders', element: <VendorOrdersPage /> },
       { path: 'orders/:orderId', element: <VendorOrderDetailPage /> },
+      { path: 'returns', element: <ReturnsListPage mode="vendor" basePath="/vendor" /> },
+      { path: 'returns/:returnId', element: <ReturnDetailPage mode="vendor" basePath="/vendor" /> },
       { path: 'discounts', element: <VendorDiscountsPage /> },
       { path: 'reviews', element: <VendorReviewsPage /> },
       { path: 'reports', element: <SubmitReportsPage title="Vendor Reports to Admin" /> },
@@ -258,6 +268,30 @@ export const router = createBrowserRouter([
         ),
       },
       {
+        path: 'returns',
+        element: (
+          <PermissionRoute permission={PERMISSIONS.ORDER_VIEW}>
+            <ReturnsListPage mode="admin" basePath="/admin" />
+          </PermissionRoute>
+        ),
+      },
+      {
+        path: 'returns/:returnId',
+        element: (
+          <PermissionRoute permission={PERMISSIONS.ORDER_VIEW}>
+            <ReturnDetailPage mode="admin" basePath="/admin" />
+          </PermissionRoute>
+        ),
+      },
+      {
+        path: 'disputes',
+        element: (
+          <PermissionRoute permission={PERMISSIONS.ORDER_VIEW}>
+            <AdminDisputesPage basePath="/admin" />
+          </PermissionRoute>
+        ),
+      },
+      {
         path: 'payments',
         element: (
           <PermissionRoute permission={PERMISSIONS.ORDER_VIEW}>
@@ -330,6 +364,12 @@ export const router = createBrowserRouter([
       { path: 'commissions', element: <AdminCommissionsPage /> },
       { path: 'orders', element: <AdminOrdersPage basePath="/super-admin" /> },
       { path: 'orders/:orderId', element: <AdminOrderDetailPage basePath="/super-admin" /> },
+      { path: 'returns', element: <ReturnsListPage mode="super-admin" basePath="/super-admin" /> },
+      {
+        path: 'returns/:returnId',
+        element: <ReturnDetailPage mode="super-admin" basePath="/super-admin" />,
+      },
+      { path: 'disputes', element: <AdminDisputesPage basePath="/super-admin" /> },
       { path: 'payments', element: <AdminPaymentsPage /> },
       { path: 'financial-overview', element: <SuperAdminFinancialOverviewPage /> },
       { path: 'transactions', element: <SuperAdminTransactionsPage /> },

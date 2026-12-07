@@ -37,7 +37,16 @@ const STATUS_STYLE_MAP = {
   FAILED: 'danger',
   PLATFORM: 'primary',
   VENDOR: 'neutral',
-  INACTIVE: 'neutral'
+  INACTIVE: 'neutral',
+  RETURN_REQUESTED: 'warning',
+  RETURN_APPROVED: 'info',
+  RETURN_REJECTED: 'danger',
+  RETURN_ITEM_RECEIVED: 'primary',
+  REFUND_PROCESSING: 'warning',
+  RETURN_CANCELLED: 'neutral',
+  NONE: 'neutral',
+  PROCESSED: 'success',
+  HIGH_AMOUNT: 'warning',
 };
 export const StatusBadge = ({
   status,

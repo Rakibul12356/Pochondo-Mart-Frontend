@@ -124,22 +124,44 @@ export const categorySchema = z.object({
   subcategories: z.array(subcategoryItemSchema).min(1, 'Add at least one subcategory'),
 });
 
-export const checkoutSchema = z.object({
-  fullName: z.string().min(2, 'Recipient name is required'),
-  phone: z.string().min(11, 'Valid phone number is required'),
-  city: z.string().min(2, 'Select a delivery city'),
-  area: z.string().min(2, 'Area / Thana is required'),
-  addressLine: z.string().min(5, 'Full delivery address is required'),
-  paymentMethod: z.enum(['ONLINE', 'COD']),
-  notes: z.string().optional(),
-});
+export const checkoutSchema = z
+  .object({
+    fullName: z.string().min(2, 'Recipient name is required'),
+    phone: z.string().min(11, 'Valid phone number is required'),
+    city: z.string().min(2, 'Select a delivery city'),
+    area: z.string().min(2, 'Area / Thana is required'),
+    addressLine: z.string().min(5, 'Full delivery address is required'),
+    paymentMethod: z.enum(['ONLINE', 'COD']),
+    paymentGateway: z.enum(['bKash', 'Nagad', 'SSLCommerz', 'Stripe', 'COD']).optional(),
+    simulatePaymentFail: z.boolean().optional(),
+    notes: z.string().optional(),
+  })
+  .superRefine((data, ctx) => {
+    if (data.paymentMethod === 'ONLINE' && !data.paymentGateway) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        message: 'Select a payment gateway',
+        path: ['paymentGateway'],
+      });
+    }
+  });
 
 export const withdrawalRequestSchema = z.object({
-  amount: z.coerce.number().min(500, 'Minimum withdrawal amount is ৳500'),
+  amount: z.coerce.number().min(1, 'Enter withdrawal amount'),
   method: z.enum(['bKash', 'Nagad', 'Bank Transfer', 'Rocket']),
   accountNumber: z.string().min(6, 'Valid account or wallet number is required'),
   accountName: z.string().min(2, 'Account holder name is required'),
   notes: z.string().optional(),
+});
+
+export const disputeSchema = z.object({
+  reason: z.string().min(4, 'Select or enter a reason'),
+  description: z.string().min(15, 'Describe the issue (min 15 characters)'),
+});
+
+export const courierAssignSchema = z.object({
+  courierProvider: z.enum(['Pathao', 'RedX', 'Steadfast', 'Platform Fleet']),
+  courierAwb: z.string().optional(),
 });
 
 export const reportSchema = z.object({
@@ -173,3 +195,30 @@ export const heroSlideSchema = z.object({
   sortOrder: z.coerce.number().int().min(0).optional(),
   isActive: z.boolean().default(true),
 });
+
+export const returnRequestSchema = z
+  .object({
+    reason: z.string().min(2, 'Select a return reason'),
+    reasonDetail: z.string().min(10, 'Please explain the issue (min 10 characters)'),
+    refundChannel: z.enum(['ORIGINAL', 'bKash', 'Nagad', 'Bank Transfer']),
+    refundAccountNumber: z.string().optional(),
+    refundAccountName: z.string().optional(),
+  })
+  .superRefine((data, ctx) => {
+    if (data.refundChannel !== 'ORIGINAL') {
+      if (!data.refundAccountNumber || data.refundAccountNumber.trim().length < 6) {
+        ctx.addIssue({
+          code: z.ZodIssueCode.custom,
+          message: 'Enter a valid bKash / Nagad / bank account number',
+          path: ['refundAccountNumber'],
+        });
+      }
+      if (!data.refundAccountName || data.refundAccountName.trim().length < 2) {
+        ctx.addIssue({
+          code: z.ZodIssueCode.custom,
+          message: 'Account holder name is required',
+          path: ['refundAccountName'],
+        });
+      }
+    }
+  });

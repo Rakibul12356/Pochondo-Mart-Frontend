@@ -1,5 +1,5 @@
 import axiosInstance, { USE_MOCK_API } from '@/api/axiosInstance';
-import { PRODUCT_OWNER_TYPE, PRODUCT_STATUS } from '@/constants/orderStatus';
+import { PRODUCT_OWNER_TYPE, PRODUCT_STATUS, VENDOR_STATUS } from '@/constants/orderStatus';
 import { getDb, simulateDelay, updateDb } from '@/mocks/mockDb';
 import { calculateDiscountPercentage, getEffectivePrice, slugify } from '@/utils/formatters';
 import { createPlaceholderArt } from '@/utils/imageArt';
@@ -31,7 +31,16 @@ export const productApi = {
       };
     });
     if (filters.onlyActive) {
-      list = list.filter(p => p.status === PRODUCT_STATUS.ACTIVE);
+      list = list.filter((p) => {
+        if (p.status !== PRODUCT_STATUS.ACTIVE) return false;
+        if (p.ownerType === PRODUCT_OWNER_TYPE.VENDOR && p.vendorId) {
+          const vendor = vndMap[p.vendorId];
+          if (vendor && [VENDOR_STATUS.SUSPENDED, VENDOR_STATUS.REJECTED].includes(vendor.status)) {
+            return false;
+          }
+        }
+        return true;
+      });
     }
     if (filters.categoryId) {
       list = list.filter(p => p.categoryId === filters.categoryId);

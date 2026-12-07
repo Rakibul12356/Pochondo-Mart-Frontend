@@ -5,7 +5,7 @@ import { Eye, Truck } from 'lucide-react';
 import toast from 'react-hot-toast';
 import { PageHeader } from '@/components/common/PaginationAndHeader';
 import { DataTable } from '@/components/tables/DataTable';
-import { StatusBadge } from '@/components/common/Badge';
+import { Badge, StatusBadge } from '@/components/common/Badge';
 import { Button } from '@/components/common/Button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/common/Card';
 import { Select } from '@/components/common/Inputs';
@@ -13,7 +13,7 @@ import { ErrorState, Skeleton } from '@/components/common/Feedback';
 import { useAuth } from '@/context/AuthContext';
 import { orderApi } from '@/features/orders/order.api';
 import { queryKeys } from '@/api/queryKeys';
-import { ORDER_STATUS } from '@/constants/orderStatus';
+import { COURIER_PROVIDERS, ORDER_STATUS } from '@/constants/orderStatus';
 import { getAllowedNextStatuses } from '@/utils/businessLogic';
 import { formatBDT, formatDateTime } from '@/utils/formatters';
 import { confirmAction, confirmWithReason } from '@/utils/swal';
@@ -103,6 +103,7 @@ export const VendorOrderDetailPage = () => {
     queryFn: () => orderApi.getSuborderById(suborderId),
     enabled: Boolean(suborderId)
   });
+  const [courierProvider, setCourierProvider] = useState('Pathao');
   const statusMutation = useMutation({
     mutationFn: ({
       nextStatus,
@@ -122,6 +123,15 @@ export const VendorOrderDetailPage = () => {
     },
     onError: err => toast.error(err.message)
   });
+  const courierMutation = useMutation({
+    mutationFn: () =>
+      orderApi.assignCourier(suborderId, { courierProvider }),
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: queryKeys.orders.suborderDetail(suborderId) });
+      toast.success('Courier assigned (mock logistics)');
+    },
+    onError: (err) => toast.error(err.message),
+  });
   if (isLoading) return <Skeleton className="h-80 w-full" />;
   if (isError || !suborder) return <ErrorState title="Suborder not found" onRetry={refetch} />;
   const allowedNext = getAllowedNextStatuses(suborder.status);
@@ -139,6 +149,10 @@ export const VendorOrderDetailPage = () => {
         nextStatus,
         reason
       });
+      return;
+    }
+    if (nextStatus === ORDER_STATUS.SHIPPED && !suborder.courierProvider) {
+      toast.error('Assign a courier first (Pathao / RedX / Steadfast / Platform Fleet).');
       return;
     }
     const ok = await confirmAction({
@@ -168,6 +182,50 @@ export const VendorOrderDetailPage = () => {
       {suborder.cancellationReason ? <div className="rounded-xl border border-rose-200 bg-rose-50 p-4 text-xs text-rose-800">
           <strong>Cancellation Reason:</strong> {suborder.cancellationReason}
         </div> : null}
+
+      {suborder.vendorSuspendedHold ? (
+        <div className="rounded-xl border border-amber-200 bg-amber-50 p-4 text-xs text-amber-900">
+          Store is suspended — fulfillment is on hold until admin reactivates your account.
+        </div>
+      ) : null}
+
+      <Card>
+        <CardHeader>
+          <CardTitle subtitle="Mock logistics only — Pathao / RedX / Steadfast real API later">
+            Courier assignment
+          </CardTitle>
+        </CardHeader>
+        <CardContent className="flex flex-wrap items-end gap-3">
+          {suborder.courierProvider ? (
+            <Badge variant="info">
+              {suborder.courierProvider} · AWB {suborder.courierAwb || suborder.trackingCode}
+            </Badge>
+          ) : (
+            <>
+              <Select
+                value={courierProvider}
+                onChange={(e) => setCourierProvider(e.target.value)}
+                className="w-48 text-xs"
+              >
+                {COURIER_PROVIDERS.map((c) => (
+                  <option key={c} value={c}>
+                    {c}
+                  </option>
+                ))}
+              </Select>
+              <Button
+                size="sm"
+                leftIcon={Truck}
+                loading={courierMutation.isPending}
+                onClick={() => courierMutation.mutate()}
+                disabled={['DELIVERED', 'CANCELLED'].includes(suborder.status)}
+              >
+                Assign Courier
+              </Button>
+            </>
+          )}
+        </CardContent>
+      </Card>
 
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         <Card>

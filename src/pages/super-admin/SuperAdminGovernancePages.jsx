@@ -222,12 +222,40 @@ export const PlatformSettingsPage = () => {
               </div>
             </div>
 
-            <div className="grid gap-4 sm:grid-cols-2">
+            <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
               <div>
                 <label className="block text-xs font-medium text-slate-700 mb-1">Min Withdrawal (৳)</label>
                 <Input type="number" value={current.minWithdrawalAmount ?? 500} onChange={e => setDraft({
                 ...current,
                 minWithdrawalAmount: Number(e.target.value)
+              })} />
+              </div>
+              <div>
+                <label className="block text-xs font-medium text-slate-700 mb-1">Withdrawal Fee Flat (৳)</label>
+                <Input type="number" value={current.withdrawalFeeFlat ?? 15} onChange={e => setDraft({
+                ...current,
+                withdrawalFeeFlat: Number(e.target.value)
+              })} />
+              </div>
+              <div>
+                <label className="block text-xs font-medium text-slate-700 mb-1">Withdrawal Fee %</label>
+                <Input type="number" value={current.withdrawalFeePercent ?? 0} onChange={e => setDraft({
+                ...current,
+                withdrawalFeePercent: Number(e.target.value)
+              })} />
+              </div>
+              <div>
+                <label className="block text-xs font-medium text-slate-700 mb-1">Max Pending Withdrawals</label>
+                <Input type="number" value={current.maxPendingWithdrawals ?? 1} onChange={e => setDraft({
+                ...current,
+                maxPendingWithdrawals: Number(e.target.value)
+              })} />
+              </div>
+              <div>
+                <label className="block text-xs font-medium text-slate-700 mb-1">Max Daily Withdrawal (৳)</label>
+                <Input type="number" value={current.maxDailyWithdrawalAmount ?? 50000} onChange={e => setDraft({
+                ...current,
+                maxDailyWithdrawalAmount: Number(e.target.value)
               })} />
               </div>
               <div>
@@ -247,6 +275,14 @@ export const PlatformSettingsPage = () => {
               <Switch label="Maintenance Mode" checked={Boolean(current.maintenanceMode)} onChange={val => setDraft({
               ...current,
               maintenanceMode: val
+            })} />
+              <Switch label="Mock Email Channel" checked={current.mockNotifyEmail !== false} onChange={val => setDraft({
+              ...current,
+              mockNotifyEmail: val
+            })} />
+              <Switch label="Mock SMS Channel" checked={current.mockNotifySms !== false} onChange={val => setDraft({
+              ...current,
+              mockNotifySms: val
             })} />
             </div>
 

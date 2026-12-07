@@ -31,6 +31,17 @@ export const queryKeys = {
     suborders: (filters) => ['orders', 'suborders', filters],
     suborderDetail: (id) => ['orders', 'suborder', id],
   },
+  returns: {
+    all: ['returns'],
+    list: (filters) => ['returns', 'list', filters],
+    detail: (id) => ['returns', 'detail', id],
+    byOrder: (orderId) => ['returns', 'order', orderId],
+  },
+  disputes: {
+    all: ['disputes'],
+    list: (filters) => ['disputes', 'list', filters],
+    detail: (id) => ['disputes', 'detail', id],
+  },
   wallets: {
     vendor: (vendorId) => ['wallets', 'vendor', vendorId],
     transactions: (filters) => ['wallets', 'transactions', filters],
