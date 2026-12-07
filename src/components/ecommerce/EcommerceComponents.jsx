@@ -162,8 +162,7 @@ export const ProductGallery = ({
 };
 export const ProductCard = ({
   product,
-  onNotifyMe,
-  onQuickView
+  onNotifyMe
 }) => {
   const pct = calculateDiscountPercentage(product.regularPrice, product.discountPrice);
   const effectivePrice = getEffectivePrice(product);
@@ -210,12 +209,15 @@ export const ProductCard = ({
             <AddToCartButton
               product={product}
               onNotifyMe={onNotifyMe}
-              fullWidth={!onQuickView}
-              className={onQuickView ? 'flex-1 min-w-0 shrink' : ''}
+              fullWidth={false}
+              className="flex-1 min-w-0 shrink"
             />
-            {onQuickView ? <Button variant="outline" size="sm" onClick={() => onQuickView(product)} className="shrink-0 px-2.5">
-                View
-              </Button> : null}
+            <Link
+              to={`/products/${product.id}`}
+              className="inline-flex h-8 shrink-0 items-center justify-center whitespace-nowrap rounded-lg border border-slate-300 bg-white px-2.5 text-xs font-medium text-slate-700 transition-colors duration-150 hover:bg-slate-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 focus-visible:ring-offset-1"
+            >
+              View
+            </Link>
           </div>
         </div>
       </div>
@@ -224,12 +226,11 @@ export const ProductCard = ({
 export const ProductGrid = ({
   products = [],
   onNotifyMe,
-  onQuickView,
   cols = 4
 }) => {
   const colClass = cols === 3 ? 'grid-cols-1 sm:grid-cols-2 lg:grid-cols-3' : 'grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4';
   return <div className={cn('grid gap-4', colClass)}>
-      {products.map(p => <ProductCard key={p.id} product={p} onNotifyMe={onNotifyMe} onQuickView={onQuickView} />)}
+      {products.map(p => <ProductCard key={p.id} product={p} onNotifyMe={onNotifyMe} />)}
     </div>;
 };
 export const VendorCard = ({

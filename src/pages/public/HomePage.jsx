@@ -5,8 +5,7 @@ import { ArrowRight, CheckCircle2 } from 'lucide-react';
 import toast from 'react-hot-toast';
 import { MainContainer } from '@/components/common/MainContainer';
 import { Button } from '@/components/common/Button';
-import { Modal } from '@/components/common/Modal';
-import { CategoryCard, PriceDisplay, ProductGrid, RatingStars, StockStatus, VendorCard } from '@/components/ecommerce/EcommerceComponents';
+import { CategoryCard, ProductGrid, VendorCard } from '@/components/ecommerce/EcommerceComponents';
 import { HeroOfferSlider } from '@/components/ecommerce/HeroOfferSlider';
 import { productApi } from '@/features/products/product.api';
 import { categoryApi } from '@/features/categories/category.api';
@@ -14,7 +13,6 @@ import { vendorApi } from '@/features/vendors/vendor.api';
 import { stockAlertApi } from '@/features/notifications/notification.api';
 import { queryKeys } from '@/api/queryKeys';
 import { useAuth } from '@/context/AuthContext';
-import { useCart } from '@/context/CartContext';
 import { VENDOR_STATUS } from '@/constants/orderStatus';
 const SectionHeader = ({
   title,
@@ -35,14 +33,10 @@ const SectionHeader = ({
 };
 export const HomePage = () => {
   const [newsletterEmail, setNewsletterEmail] = useState('');
-  const [quickProduct, setQuickProduct] = useState(null);
   const {
     user,
     isAuthenticated
   } = useAuth();
-  const {
-    addToCart
-  } = useCart();
   const navigate = useNavigate();
   const {
     data: products = []
@@ -109,19 +103,19 @@ export const HomePage = () => {
         {/* Featured Products */}
         <section>
           <SectionHeader title="Featured Products" subtitle="Handpicked items from Pochondo Official and top vendors" to="/products" />
-          <ProductGrid products={featuredProducts} onNotifyMe={handleNotifyMe} onQuickView={setQuickProduct} />
+          <ProductGrid products={featuredProducts} onNotifyMe={handleNotifyMe} />
         </section>
 
         {/* Trending Products */}
         <section>
           <SectionHeader title="Trending Now" subtitle="Most viewed and wishlisted items this week" to="/products?sort=rating" />
-          <ProductGrid products={trendingProducts} onNotifyMe={handleNotifyMe} onQuickView={setQuickProduct} />
+          <ProductGrid products={trendingProducts} onNotifyMe={handleNotifyMe} />
         </section>
 
         {/* Best Selling Products */}
         <section>
           <SectionHeader title="Best Selling Products" subtitle="Customer favorites with the highest verified orders" to="/products?sort=bestselling" />
-          <ProductGrid products={bestSelling} onNotifyMe={handleNotifyMe} onQuickView={setQuickProduct} />
+          <ProductGrid products={bestSelling} onNotifyMe={handleNotifyMe} />
         </section>
 
         {/* Top Vendors */}
@@ -135,13 +129,13 @@ export const HomePage = () => {
         {/* Discounted Products */}
         <section>
           <SectionHeader title="Special Deals & Discounts" subtitle="Limited-time price drops across active vendor stores" to="/products?discounted=true" />
-          <ProductGrid products={discounted} onNotifyMe={handleNotifyMe} onQuickView={setQuickProduct} />
+          <ProductGrid products={discounted} onNotifyMe={handleNotifyMe} />
         </section>
 
         {/* Recently Added */}
         <section>
           <SectionHeader title="Recently Added" subtitle="Fresh arrivals published across the marketplace" to="/products?sort=newest" />
-          <ProductGrid products={recentlyAdded} onNotifyMe={handleNotifyMe} onQuickView={setQuickProduct} />
+          <ProductGrid products={recentlyAdded} onNotifyMe={handleNotifyMe} />
         </section>
 
         {/* Newsletter */}
@@ -168,35 +162,5 @@ export const HomePage = () => {
           </div>
         </section>
       </MainContainer>
-
-      {/* Quick View Modal */}
-      <Modal open={Boolean(quickProduct)} onClose={() => setQuickProduct(null)} title={quickProduct?.name} subtitle={`${quickProduct?.categoryName} • ${quickProduct?.vendorName}`} size="md">
-        {quickProduct ? <div className="space-y-4">
-            <img src={quickProduct.images?.[0]} alt={quickProduct.name} className="h-56 w-full rounded-xl border border-slate-200 object-cover" />
-            <div className="flex items-center justify-between">
-              <PriceDisplay regularPrice={quickProduct.regularPrice} discountPrice={quickProduct.discountPrice} />
-              <StockStatus stock={quickProduct.stock} />
-            </div>
-            <RatingStars rating={quickProduct.rating} reviewCount={quickProduct.reviewCount} />
-            <p className="text-sm text-slate-600">{quickProduct.description}</p>
-            <div className="flex items-center gap-2 pt-2">
-              {quickProduct.stock > 0 ? <Button className="flex-1" onClick={() => {
-            if (addToCart(quickProduct, 1)) {
-              setQuickProduct(null);
-            }
-          }}>
-                  Add to Cart
-                </Button> : <Button variant="outline" className="flex-1" onClick={() => {
-            handleNotifyMe(quickProduct);
-            setQuickProduct(null);
-          }}>
-                  Notify Me When Restocked
-                </Button>}
-              <Link to={`/products/${quickProduct.id}`} onClick={() => setQuickProduct(null)}>
-                <Button variant="outline">Full Details</Button>
-              </Link>
-            </div>
-          </div> : null}
-      </Modal>
     </div>;
 };
