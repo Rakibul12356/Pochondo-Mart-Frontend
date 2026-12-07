@@ -121,23 +121,25 @@ export const AddToCartButton = ({
   quantity = 1,
   variant,
   onNotifyMe,
-  fullWidth = true
+  fullWidth = true,
+  className = ''
 }) => {
   const {
     addToCart
   } = useCart();
+  const widthClass = fullWidth ? 'w-full' : '';
   if (product.stock <= 0) {
     return <Button variant="outline" size="sm" leftIcon={BellRing} onClick={e => {
       e.preventDefault();
       onNotifyMe?.(product);
-    }} className={fullWidth ? 'w-full' : ''}>
+    }} className={cn(widthClass, className)}>
         Notify Me
       </Button>;
   }
   return <Button variant="primary" size="sm" leftIcon={ShoppingCart} onClick={e => {
     e.preventDefault();
     addToCart(product, quantity, variant);
-  }} className={fullWidth ? 'w-full' : ''}>
+  }} className={cn(widthClass, className)}>
       Add to Cart
     </Button>;
 };
@@ -205,7 +207,12 @@ export const ProductCard = ({
           </div>
 
           <div className="flex items-center gap-1.5">
-            <AddToCartButton product={product} onNotifyMe={onNotifyMe} />
+            <AddToCartButton
+              product={product}
+              onNotifyMe={onNotifyMe}
+              fullWidth={!onQuickView}
+              className={onQuickView ? 'flex-1 min-w-0 shrink' : ''}
+            />
             {onQuickView ? <Button variant="outline" size="sm" onClick={() => onQuickView(product)} className="shrink-0 px-2.5">
                 View
               </Button> : null}
