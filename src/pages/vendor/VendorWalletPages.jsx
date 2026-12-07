@@ -320,6 +320,7 @@ export const VendorWithdrawalsPage = () => {
     handleSubmit,
     reset,
     watch,
+    setValue,
     formState: {
       errors,
       isSubmitting
@@ -334,6 +335,13 @@ export const VendorWithdrawalsPage = () => {
   });
   const selectedId = watch('payoutMethodId');
   const selectedMethod = payoutMethods.find((m) => m.id === selectedId) || null;
+  const fillTotalWithdraw = () => {
+    if (availableBalance < minWithdrawal) {
+      toast.error(`Minimum withdrawal is ৳${minWithdrawal.toLocaleString()}`);
+      return;
+    }
+    setValue('amount', availableBalance, { shouldValidate: true, shouldDirty: true });
+  };
   const onSubmit = async values => {
     setServerError('');
     if (!payoutMethods.length) {
@@ -405,6 +413,7 @@ export const VendorWithdrawalsPage = () => {
     render: r => <span className="text-xs text-slate-500">{r.adminNotes || '—'}</span>
   }];
   const holdBalance = walletData?.summary?.holdBalance || 0;
+  const totalWithdrawn = walletData?.summary?.totalWithdrawn || 0;
   const minWithdrawal = 500;
 
   return <div className="space-y-6">
@@ -433,13 +442,15 @@ export const VendorWithdrawalsPage = () => {
             <p className="mt-1 text-[11px] text-slate-500">Release hole available e ashbe.</p>
           </CardContent>
         </Card>
-        <Card>
+        <Card className="border-indigo-200 bg-indigo-50/40">
           <CardContent className="p-4">
-            <p className="text-xs font-medium uppercase tracking-wide text-slate-500">
-              Max this request
+            <p className="text-xs font-medium uppercase tracking-wide text-indigo-700">
+              Total withdrawn
             </p>
-            <p className="mt-1 text-2xl font-bold text-slate-900">{formatBDT(availableBalance)}</p>
-            <p className="mt-1 text-[11px] text-slate-500">Form e available er beshi dile reject hobe.</p>
+            <p className="mt-1 text-2xl font-bold text-indigo-900">{formatBDT(totalWithdrawn)}</p>
+            <p className="mt-1 text-[11px] text-indigo-700/80">
+              Platform theke ekhon porjonto COMPLETED payout total.
+            </p>
           </CardContent>
         </Card>
       </div>
@@ -482,15 +493,25 @@ export const VendorWithdrawalsPage = () => {
                   {selectedMethod.accountName} · {selectedMethod.accountNumber}
                 </div>
               ) : null}
-              <FormInput
-                label="Withdrawal Amount (৳)"
-                name="amount"
-                type="number"
-                register={register}
-                error={errors.amount}
-                required
-                hint={`Max ${formatBDT(availableBalance)} · Min ৳${minWithdrawal.toLocaleString()}`}
-              />
+              <div className="space-y-1.5">
+                <FormInput
+                  label="Withdrawal Amount (৳)"
+                  name="amount"
+                  type="number"
+                  register={register}
+                  error={errors.amount}
+                  required
+                  hint={`Max ${formatBDT(availableBalance)} · Min ৳${minWithdrawal.toLocaleString()}`}
+                />
+                <button
+                  type="button"
+                  onClick={fillTotalWithdraw}
+                  className="text-[11px] font-semibold text-indigo-600 hover:underline"
+                  disabled={availableBalance < minWithdrawal}
+                >
+                  Withdraw total available ({formatBDT(availableBalance)})
+                </button>
+              </div>
               <FormTextarea label="Notes (Optional)" name="notes" register={register} error={errors.notes} rows={2} />
               <Button type="submit" className="w-full" loading={isSubmitting} disabled={availableBalance < minWithdrawal || !payoutMethods.length}>
                 Submit for Admin Approval
