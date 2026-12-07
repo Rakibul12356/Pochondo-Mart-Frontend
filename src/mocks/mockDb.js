@@ -27,9 +27,31 @@ const ensureHeroSlides = (db) => {
   };
 };
 
+const ensureVendorPayoutMethods = (db) => ({
+  ...db,
+  vendors: (db?.vendors || []).map((v) => {
+    if (Array.isArray(v.payoutMethods) && v.payoutMethods.length) return v;
+    const info = v.payoutInfo || {};
+    return {
+      ...v,
+      payoutMethods: [
+        {
+          id: `pm-${v.id}-1`,
+          method: info.method || 'bKash',
+          accountNumber: info.accountNumber || v.phone || '',
+          accountName: info.accountName || v.ownerName || v.storeName || '',
+          bankName: info.bankName || '',
+          label: info.method || 'Primary',
+          isDefault: true,
+        },
+      ],
+    };
+  }),
+});
+
 const ensureCollections = (db) => {
   const seeded = createInitialSeedData();
-  return {
+  return ensureVendorPayoutMethods({
     ...db,
     returnRequests: Array.isArray(db?.returnRequests) ? db.returnRequests : [],
     disputes: Array.isArray(db?.disputes) ? db.disputes : [],
@@ -37,7 +59,7 @@ const ensureCollections = (db) => {
       ...seeded.settings,
       ...(db?.settings || {}),
     },
-  };
+  });
 };
 
 const migrateDb = (db) => ensureCollections(ensureHeroSlides(db));

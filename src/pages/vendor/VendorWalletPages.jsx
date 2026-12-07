@@ -301,11 +301,25 @@ export const VendorWithdrawalsPage = () => {
     enabled: Boolean(vendorId)
   });
   const availableBalance = walletData?.summary?.availableBalance || 0;
-  const payoutDefaults = user?.vendorProfile?.payoutInfo || {};
+  const payoutMethods = user?.vendorProfile?.payoutMethods?.length
+    ? user.vendorProfile.payoutMethods
+    : user?.vendorProfile?.payoutInfo
+      ? [
+          {
+            id: 'legacy-default',
+            ...user.vendorProfile.payoutInfo,
+            label: user.vendorProfile.payoutInfo.method,
+            isDefault: true,
+          },
+        ]
+      : [];
+  const defaultMethodId =
+    payoutMethods.find((m) => m.isDefault)?.id || payoutMethods[0]?.id || '';
   const {
     register,
     handleSubmit,
     reset,
+    watch,
     formState: {
       errors,
       isSubmitting
@@ -313,21 +327,31 @@ export const VendorWithdrawalsPage = () => {
   } = useForm({
     resolver: zodResolver(withdrawalRequestSchema),
     defaultValues: {
-      method: payoutDefaults.method || 'bKash',
-      accountNumber: payoutDefaults.accountNumber || '',
-      accountName: payoutDefaults.accountName || user?.vendorProfile?.storeName || '',
-      amount: ''
+      payoutMethodId: defaultMethodId,
+      amount: '',
+      notes: '',
     }
   });
+  const selectedId = watch('payoutMethodId');
+  const selectedMethod = payoutMethods.find((m) => m.id === selectedId) || null;
   const onSubmit = async values => {
     setServerError('');
+    if (!payoutMethods.length) {
+      setServerError('Add a payout method in Store Settings first.');
+      return;
+    }
     if (Number(values.amount) > availableBalance) {
       setServerError(`Requested amount (${formatBDT(values.amount)}) exceeds Available Balance (${formatBDT(availableBalance)}).`);
       return;
     }
+    const pm = payoutMethods.find((m) => m.id === values.payoutMethodId);
+    if (!pm) {
+      setServerError('Select a saved payout method.');
+      return;
+    }
     const ok = await confirmAction({
       title: `Confirm Withdrawal of ${formatBDT(values.amount)}?`,
-      text: `Payout via ${values.method} to ${values.accountNumber} (${values.accountName}).`,
+      text: `Payout via ${pm.method} to ${pm.accountNumber} (${pm.accountName}). Admin must approve before money is sent.`,
       confirmText: 'Submit Request',
       icon: 'question'
     });
@@ -340,10 +364,11 @@ export const VendorWithdrawalsPage = () => {
       qc.invalidateQueries({
         queryKey: queryKeys.wallets.vendor(vendorId)
       });
-      showSuccessAlert('Withdrawal Submitted', 'Your payout request is now PENDING Admin review.');
+      showSuccessAlert('Withdrawal Submitted', 'Request is PENDING. Admin approval moves it into processing / payout.');
       reset({
-        ...values,
-        amount: ''
+        payoutMethodId: values.payoutMethodId,
+        amount: '',
+        notes: '',
       });
     } catch (err) {
       setServerError(err.message);
@@ -367,7 +392,7 @@ export const VendorWithdrawalsPage = () => {
     key: 'method',
     label: 'Payment Details',
     render: r => <div className="text-xs">
-          <p className="font-medium text-slate-900">{r.method}</p>
+          <p className="font-medium text-slate-900">{r.method}{r.bankName ? ` · ${r.bankName}` : ''}</p>
           <p className="text-slate-500">{r.accountNumber} ({r.accountName})</p>
         </div>
   }, {
@@ -379,13 +404,50 @@ export const VendorWithdrawalsPage = () => {
     label: 'Admin Notes',
     render: r => <span className="text-xs text-slate-500">{r.adminNotes || '—'}</span>
   }];
+  const holdBalance = walletData?.summary?.holdBalance || 0;
+  const minWithdrawal = 500;
+
   return <div className="space-y-6">
-      <PageHeader title="Withdrawals" subtitle="Request payouts from your Available Balance (minimum ৳500)." />
+      <PageHeader title="Withdrawals" subtitle="Pick a saved payout method from Store Settings. Admin approval starts the payout process." />
+
+      <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+        <Card className="border-emerald-200 bg-emerald-50/40">
+          <CardContent className="p-4">
+            <p className="text-xs font-medium uppercase tracking-wide text-emerald-700">
+              Available to withdraw
+            </p>
+            <p className="mt-1 text-2xl font-bold text-emerald-800">
+              {formatBDT(availableBalance)}
+            </p>
+            <p className="mt-1 text-[11px] text-emerald-700/80">
+              Ei amount porjonto request korte parben (min ৳{minWithdrawal.toLocaleString()}).
+            </p>
+          </CardContent>
+        </Card>
+        <Card>
+          <CardContent className="p-4">
+            <p className="text-xs font-medium uppercase tracking-wide text-slate-500">
+              On hold (72h escrow)
+            </p>
+            <p className="mt-1 text-2xl font-bold text-slate-900">{formatBDT(holdBalance)}</p>
+            <p className="mt-1 text-[11px] text-slate-500">Release hole available e ashbe.</p>
+          </CardContent>
+        </Card>
+        <Card>
+          <CardContent className="p-4">
+            <p className="text-xs font-medium uppercase tracking-wide text-slate-500">
+              Max this request
+            </p>
+            <p className="mt-1 text-2xl font-bold text-slate-900">{formatBDT(availableBalance)}</p>
+            <p className="mt-1 text-[11px] text-slate-500">Form e available er beshi dile reject hobe.</p>
+          </CardContent>
+        </Card>
+      </div>
 
       <div className="grid gap-6 lg:grid-cols-12">
         <Card className="lg:col-span-5">
           <CardHeader>
-            <CardTitle subtitle={`Available to withdraw: ${formatBDT(availableBalance)}`}>
+            <CardTitle subtitle={`You can withdraw up to ${formatBDT(availableBalance)}`}>
               Request Withdrawal
             </CardTitle>
           </CardHeader>
@@ -395,28 +457,46 @@ export const VendorWithdrawalsPage = () => {
                 <span>{serverError}</span>
               </div> : null}
 
+            {!payoutMethods.length ? (
+              <div className="rounded-lg border border-amber-200 bg-amber-50 p-3 text-xs text-amber-900">
+                No saved payout methods. Go to <strong>Store Settings</strong> and add bKash / Nagad / Bank first.
+              </div>
+            ) : (
             <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
-              <FormSelect label="Payout Method" name="method" register={register} error={errors.method} required options={[{
-              value: 'bKash',
-              label: 'bKash'
-            }, {
-              value: 'Nagad',
-              label: 'Nagad'
-            }, {
-              value: 'Rocket',
-              label: 'Rocket'
-            }, {
-              value: 'Bank Transfer',
-              label: 'Bank Transfer (BEFTN / NPSB)'
-            }]} />
-              <FormInput label="Account / Wallet Number" name="accountNumber" register={register} error={errors.accountNumber} required />
-              <FormInput label="Account Holder Name" name="accountName" register={register} error={errors.accountName} required />
-              <FormInput label="Withdrawal Amount (৳)" name="amount" type="number" register={register} error={errors.amount} required />
+              <FormSelect
+                label="Saved payout method"
+                name="payoutMethodId"
+                register={register}
+                error={errors.payoutMethodId}
+                required
+                options={payoutMethods.map((m) => ({
+                  value: m.id,
+                  label: `${m.label || m.method} — ${m.accountNumber}${m.isDefault ? ' (default)' : ''}`,
+                }))}
+              />
+              {selectedMethod ? (
+                <div className="rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-xs text-slate-600">
+                  <strong>{selectedMethod.method}</strong>
+                  {selectedMethod.bankName ? ` · ${selectedMethod.bankName}` : ''}
+                  <br />
+                  {selectedMethod.accountName} · {selectedMethod.accountNumber}
+                </div>
+              ) : null}
+              <FormInput
+                label="Withdrawal Amount (৳)"
+                name="amount"
+                type="number"
+                register={register}
+                error={errors.amount}
+                required
+                hint={`Max ${formatBDT(availableBalance)} · Min ৳${minWithdrawal.toLocaleString()}`}
+              />
               <FormTextarea label="Notes (Optional)" name="notes" register={register} error={errors.notes} rows={2} />
-              <Button type="submit" className="w-full" loading={isSubmitting} disabled={availableBalance < 500}>
-                Submit Withdrawal Request
+              <Button type="submit" className="w-full" loading={isSubmitting} disabled={availableBalance < minWithdrawal || !payoutMethods.length}>
+                Submit for Admin Approval
               </Button>
             </form>
+            )}
           </CardContent>
         </Card>
 

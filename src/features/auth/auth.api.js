@@ -117,6 +117,17 @@ export const authApi = {
         accountNumber: payload.phone,
         accountName: payload.ownerName
       },
+      payoutMethods: [
+        {
+          id: `pm-${vendorId}-1`,
+          method: 'bKash',
+          accountNumber: payload.phone,
+          accountName: payload.ownerName,
+          bankName: '',
+          label: 'Primary bKash',
+          isDefault: true,
+        },
+      ],
       joinedAt: new Date().toISOString()
     };
     const newUser = {

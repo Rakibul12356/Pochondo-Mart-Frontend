@@ -835,6 +835,32 @@ export const createInitialSeedData = () => {
     },
   ];
   vendors.forEach((v) => {
+    if (!Array.isArray(v.payoutMethods) || !v.payoutMethods.length) {
+      const info = v.payoutInfo || {};
+      v.payoutMethods = [
+        {
+          id: `pm-${v.id}-1`,
+          method: info.method || "bKash",
+          accountNumber: info.accountNumber || v.phone,
+          accountName: info.accountName || v.ownerName,
+          bankName: info.bankName || "",
+          label: info.method || "Primary",
+          isDefault: true,
+        },
+      ];
+      // Seed a second wallet option for approved demo vendors
+      if (v.status === VENDOR_STATUS.APPROVED && info.method !== "Nagad") {
+        v.payoutMethods.push({
+          id: `pm-${v.id}-2`,
+          method: "Nagad",
+          accountNumber: v.phone,
+          accountName: v.ownerName,
+          bankName: "",
+          label: "Nagad wallet",
+          isDefault: false,
+        });
+      }
+    }
     users.push({
       id: v.userId,
       vendorId: v.id,

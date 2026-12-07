@@ -148,11 +148,28 @@ export const checkoutSchema = z
 
 export const withdrawalRequestSchema = z.object({
   amount: z.coerce.number().min(1, 'Enter withdrawal amount'),
-  method: z.enum(['bKash', 'Nagad', 'Bank Transfer', 'Rocket']),
-  accountNumber: z.string().min(6, 'Valid account or wallet number is required'),
-  accountName: z.string().min(2, 'Account holder name is required'),
+  payoutMethodId: z.string().min(1, 'Select a saved payout method'),
   notes: z.string().optional(),
 });
+
+export const vendorPayoutMethodSchema = z
+  .object({
+    method: z.enum(['bKash', 'Nagad', 'Rocket', 'Bank Transfer']),
+    accountNumber: z.string().min(6, 'Valid account / wallet number required'),
+    accountName: z.string().min(2, 'Account holder name is required'),
+    bankName: z.string().optional(),
+    label: z.string().optional(),
+    isDefault: z.boolean().optional(),
+  })
+  .superRefine((data, ctx) => {
+    if (data.method === 'Bank Transfer' && (!data.bankName || data.bankName.trim().length < 2)) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        message: 'Bank name is required for Bank Transfer',
+        path: ['bankName'],
+      });
+    }
+  });
 
 export const disputeSchema = z.object({
   reason: z.string().min(4, 'Select or enter a reason'),

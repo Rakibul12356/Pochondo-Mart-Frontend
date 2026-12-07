@@ -78,6 +78,26 @@ export const withdrawalApi = {
       );
     }
 
+    const methods = Array.isArray(vendor.payoutMethods) ? vendor.payoutMethods : [];
+    let selected = null;
+    if (payload.payoutMethodId) {
+      selected = methods.find((m) => m.id === payload.payoutMethodId) || null;
+    }
+    if (!selected && payload.method && payload.accountNumber) {
+      selected = {
+        id: null,
+        method: payload.method,
+        accountNumber: payload.accountNumber,
+        accountName: payload.accountName,
+        bankName: payload.bankName || '',
+      };
+    }
+    if (!selected) {
+      throw new Error(
+        'Select a saved payout method from Store Settings (bKash / Nagad / Bank / Rocket).',
+      );
+    }
+
     const pendingCount = db.withdrawals.filter(
       (w) =>
         w.vendorId === vendorId &&
@@ -116,18 +136,15 @@ export const withdrawalApi = {
       amount,
       fee,
       netAmount,
-      method: payload.method,
-      accountNumber: payload.accountNumber,
-      accountName: payload.accountName,
+      payoutMethodId: selected.id || null,
+      method: selected.method,
+      accountNumber: selected.accountNumber,
+      accountName: selected.accountName,
+      bankName: selected.bankName || '',
       notes: payload.notes || '',
       status: WITHDRAWAL_STATUS.PENDING,
       adminNotes: '',
-      riskFlags:
-        amount >= maxDaily * 0.8
-          ? ['HIGH_AMOUNT']
-          : fee > 0
-            ? []
-            : [],
+      riskFlags: amount >= maxDaily * 0.8 ? ['HIGH_AMOUNT'] : [],
       requestedAt: new Date().toISOString(),
       processedAt: null,
     };
