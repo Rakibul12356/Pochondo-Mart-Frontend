@@ -227,8 +227,8 @@ export const ProfileSettingsPage = () => {
   return (
     <Card>
       <CardContent className="p-6 sm:p-8 space-y-8">
-        {/* Centered Avatar Upload Preview */}
-        <div className="flex flex-col items-center justify-center">
+        {/* Avatar — top-left */}
+        <div className="flex items-start justify-start">
           <div className="relative">
             <div className="flex h-24 w-24 items-center justify-center overflow-hidden rounded-full border-2 border-slate-200 bg-slate-50 text-slate-400">
               {form.avatar ? (
