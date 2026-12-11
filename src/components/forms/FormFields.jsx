@@ -1,5 +1,7 @@
-import { Upload, X } from 'lucide-react';
+import { useState } from 'react';
+import { Eye, EyeOff, Upload, X } from 'lucide-react';
 import { Checkbox, Input, Select, Textarea } from '@/components/common/Inputs';
+import { cn } from '@/utils/cn';
 export const FormError = ({
   message
 }) => {
@@ -30,10 +32,31 @@ export const FormInput = ({
   error,
   required,
   hint,
+  type,
+  className,
   ...props
 }) => {
+  const [showPassword, setShowPassword] = useState(false);
+  const isPassword = type === 'password';
+  const inputEl = <Input
+    type={isPassword ? (showPassword ? 'text' : 'password') : type}
+    error={Boolean(error)}
+    className={cn(isPassword && 'pr-10', className)}
+    {...register ? register(name) : {}}
+    {...props}
+  />;
   return <FieldWrapper label={label} required={required} hint={hint} error={error?.message || error}>
-      <Input error={Boolean(error)} {...register ? register(name) : {}} {...props} />
+      {isPassword ? <div className="relative">
+          {inputEl}
+          <button
+            type="button"
+            onClick={() => setShowPassword(v => !v)}
+            aria-label={showPassword ? 'Hide password' : 'Show password'}
+            className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 cursor-pointer"
+          >
+            {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+          </button>
+        </div> : inputEl}
     </FieldWrapper>;
 };
 export const FormTextarea = ({

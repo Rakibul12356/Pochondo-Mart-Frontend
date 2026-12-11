@@ -337,7 +337,7 @@ export const ProfileSettingsPage = () => {
             <span>Change Password</span>
           </h3>
           <form onSubmit={handlePwdSubmit(onChangePassword)} className="space-y-4">
-            <div className="grid gap-4 sm:grid-cols-3">
+            <div className="space-y-4">
               <FormInput
                 label="Current Password"
                 name="currentPassword"
@@ -364,7 +364,11 @@ export const ProfileSettingsPage = () => {
               />
             </div>
             <div className="flex justify-end">
-              <Button type="submit" variant="outline" loading={pwdSubmitting}>
+              <Button
+                type="submit"
+                loading={pwdSubmitting}
+                className="bg-blue-900 hover:bg-blue-800 px-6"
+              >
                 Change Password
               </Button>
             </div>
